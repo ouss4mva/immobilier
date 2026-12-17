@@ -1,0 +1,10 @@
+# Rôle : configuration de Prometheus (collecte des métriques des services).
+# Ticket Jira : IMMO-51
+# Les cibles /api/<service>/metrics seront ajoutées dans IMMO-51.
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']

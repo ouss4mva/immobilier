@@ -1,0 +1,23 @@
+{
+    "name": "immo/visites",
+    "type": "project",
+    "description": "Rôle : service visites : créneaux, rendez-vous, bons de visite et avis (application Laravel). Ticket Jira : IMMO-3",
+    "require": {
+        "php": "^8.4",
+        "laravel/framework": "^13.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    }
+}

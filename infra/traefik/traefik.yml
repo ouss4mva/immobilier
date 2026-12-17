@@ -1,0 +1,13 @@
+# Rôle : configuration statique de Traefik, l'API Gateway (route /api/<service> vers le bon conteneur).
+# Ticket Jira : IMMO-48
+entryPoints:
+  web:
+    address: ":80"
+
+providers:
+  docker:
+    exposedByDefault: false
+
+api:
+  dashboard: true
+  insecure: true

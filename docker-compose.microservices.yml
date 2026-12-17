@@ -1,0 +1,132 @@
+# Rôle : docker-compose unique de l'architecture microservices (ne remplace pas docker-compose.yml).
+# Ticket Jira : IMMO-47 (gateway : IMMO-48, secrets : IMMO-49, supervision : IMMO-51)
+# Lancement : docker compose -f docker-compose.microservices.yml up --build
+# Les secrets viennent de .env (copié depuis .env.example) et de services/<nom>/.env.
+# Ports choisis pour ne pas entrer en conflit avec docker-compose.yml de Projet-devops.
+
+services:
+  traefik:
+    image: traefik:v3.6
+    container_name: immo_traefik
+    ports:
+      - "8088:80"     # point d'entrée unique de l'API : http://localhost:8088/api/<service>
+      - "8089:8080"   # tableau de bord Traefik
+    volumes:
+      - ./infra/traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: immo_rabbitmq
+    ports:
+      - "15673:15672" # interface d'administration RabbitMQ
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    volumes:
+      - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/conf.d/20-immo.conf:ro
+
+  mysql:
+    image: mysql:8.0
+    container_name: immo_mysql
+    ports:
+      - "3310:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - ./infra/mysql/creer-bases.sql:/docker-entrypoint-initdb.d/01-creer-bases.sql:ro
+      - immo_mysql_data:/var/lib/mysql
+
+  auth:
+    build: ./services/auth
+    container_name: immo_auth
+    env_file:
+      - path: ./services/auth/.env
+        required: false
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.auth.rule=PathPrefix(`/api/auth`)"
+      - "traefik.http.services.auth.loadbalancer.server.port=80"
+    depends_on:
+      - mysql
+      - rabbitmq
+
+  biens:
+    build: ./services/biens
+    container_name: immo_biens
+    env_file:
+      - path: ./services/biens/.env
+        required: false
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.biens.rule=PathPrefix(`/api/biens`)"
+      - "traefik.http.services.biens.loadbalancer.server.port=80"
+    depends_on:
+      - mysql
+      - rabbitmq
+
+  visites:
+    build: ./services/visites
+    container_name: immo_visites
+    env_file:
+      - path: ./services/visites/.env
+        required: false
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.visites.rule=PathPrefix(`/api/visites`)"
+      - "traefik.http.services.visites.loadbalancer.server.port=80"
+    depends_on:
+      - mysql
+      - rabbitmq
+
+  paiements:
+    build: ./services/paiements
+    container_name: immo_paiements
+    env_file:
+      - path: ./services/paiements/.env
+        required: false
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.paiements.rule=PathPrefix(`/api/paiements`)"
+      - "traefik.http.services.paiements.loadbalancer.server.port=80"
+    depends_on:
+      - mysql
+      - rabbitmq
+
+  notifications:
+    build: ./services/notifications
+    container_name: immo_notifications
+    env_file:
+      - path: ./services/notifications/.env
+        required: false
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.notifications.rule=PathPrefix(`/api/notifications`)"
+      - "traefik.http.services.notifications.loadbalancer.server.port=80"
+    depends_on:
+      - mysql
+      - rabbitmq
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: immo_prometheus
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: immo_grafana
+    ports:
+      - "3002:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  immo_mysql_data:

@@ -1,0 +1,964 @@
+# STRUCTURE — architecture microservices Immobilier
+
+Squelette de la future architecture (5 services Laravel 13 / PHP 8.4, frontend React + Vite en JSX).
+Aucun fichier ne contient de logique métier : chaque classe ou composant est vide et porte en commentaire son rôle et son ticket Jira.
+L'application actuelle reste dans `Projet-devops/`, non modifiée.
+
+**Conventions**
+- Backend : chaque service suit `services/<nom>/app/Http/Controllers` (requête), `Http/Requests` (validation), `Services` (logique métier), `Models` (tables), `Policies` (droits), `Events`, `Listeners`, `Jobs`, puis `database/migrations`, `routes/api.php`, `tests/Feature`.
+- Frontend : `frontend/src/features/<nom>/{pages,components,api}`. Le code partagé existant (`src/api/axios.js`, `src/context/AuthContext.jsx`, `src/components/`, `src/styles/`) sera repris de `Projet-devops/frontend` sans être recréé ; `src/shared/` ne reçoit que ce qui sert à plusieurs features.
+- Gateway : Traefik route `http://localhost:8088/api/<nom>` vers le service `<nom>`.
+- Un dossier sans fichier contient un `.gitkeep` qui explique à quoi il servira.
+
+## 1. Arborescence complète
+
+```
+immobilier/
+├── frontend/
+│   └── src/
+│       ├── features/
+│       │   ├── auth/
+│       │   │   ├── api/
+│       │   │   │   └── authApi.js   (IMMO-8, IMMO-9, IMMO-10, IMMO-11, IMMO-12)
+│       │   │   ├── components/
+│       │   │   │   └── .gitkeep   (IMMO-1)
+│       │   │   └── pages/
+│       │   │       ├── ConnexionPage.jsx   (IMMO-8, IMMO-9)
+│       │   │       ├── InscriptionPage.jsx   (IMMO-8)
+│       │   │       ├── MotDePasseOubliePage.jsx   (IMMO-10)
+│       │   │       └── ProfilPage.jsx   (IMMO-10, IMMO-12)
+│       │   ├── biens/
+│       │   │   ├── api/
+│       │   │   │   └── biensApi.js   (IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21)
+│       │   │   ├── components/
+│       │   │   │   ├── CarteInteractive.jsx   (IMMO-18)
+│       │   │   │   ├── FiltresBiens.jsx   (IMMO-17)
+│       │   │   │   ├── GaleriePhotos.jsx   (IMMO-19)
+│       │   │   │   └── Visionneuse3D.jsx   (IMMO-20)
+│       │   │   └── pages/
+│       │   │       ├── DetailBienPage.jsx   (IMMO-16, IMMO-19, IMMO-20)
+│       │   │       └── ListeBiensPage.jsx   (IMMO-16, IMMO-17, IMMO-18)
+│       │   ├── paiements/
+│       │   │   ├── api/
+│       │   │   │   └── paiementsApi.js   (IMMO-33, IMMO-34, IMMO-35, IMMO-36, IMMO-37)
+│       │   │   ├── components/
+│       │   │   │   ├── EnregistrerCarte.jsx   (IMMO-33)
+│       │   │   │   └── SignatureContrat.jsx   (IMMO-36)
+│       │   │   └── pages/
+│       │   │       ├── MesFacturesPage.jsx   (IMMO-37)
+│       │   │       └── MesLocationsPage.jsx   (IMMO-34, IMMO-35)
+│       │   └── visites/
+│       │       ├── api/
+│       │       │   └── visitesApi.js   (IMMO-25, IMMO-26, IMMO-27, IMMO-28, IMMO-29)
+│       │       ├── components/
+│       │       │   ├── ChoixCreneau.jsx   (IMMO-25, IMMO-26)
+│       │       │   └── FormulaireAvis.jsx   (IMMO-29)
+│       │       └── pages/
+│       │           ├── CalendrierAgencePage.jsx   (IMMO-25, IMMO-27)
+│       │           └── MesVisitesPage.jsx   (IMMO-26, IMMO-28)
+│       └── shared/
+│           └── .gitkeep   (IMMO-1, IMMO-2, IMMO-3, IMMO-4)
+├── infra/
+│   ├── grafana/
+│   │   └── provisioning/
+│   │       └── datasources/
+│   │           └── prometheus.yml   (IMMO-51)
+│   ├── mysql/
+│   │   └── creer-bases.sql   (IMMO-7, IMMO-15, IMMO-24, IMMO-32, IMMO-40)
+│   ├── prometheus/
+│   │   └── prometheus.yml   (IMMO-51)
+│   ├── rabbitmq/
+│   │   └── rabbitmq.conf   (IMMO-41, IMMO-47)
+│   └── traefik/
+│       └── traefik.yml   (IMMO-48)
+├── services/
+│   ├── auth/
+│   │   ├── app/
+│   │   │   ├── Events/
+│   │   │   │   ├── AgenceCreee.php   (IMMO-11)
+│   │   │   │   ├── AgentCree.php   (IMMO-11)
+│   │   │   │   ├── ReinitialisationMotDePasseDemandee.php   (IMMO-10, IMMO-41)
+│   │   │   │   └── UtilisateurInscrit.php   (IMMO-8, IMMO-41)
+│   │   │   ├── Http/
+│   │   │   │   ├── Controllers/
+│   │   │   │   │   ├── AgenceController.php   (IMMO-11)
+│   │   │   │   │   ├── AgentController.php   (IMMO-11)
+│   │   │   │   │   ├── ConnexionController.php   (IMMO-8)
+│   │   │   │   │   ├── Controller.php   (IMMO-1)
+│   │   │   │   │   ├── GoogleController.php   (IMMO-9)
+│   │   │   │   │   ├── InscriptionController.php   (IMMO-8, IMMO-10)
+│   │   │   │   │   ├── MotDePasseController.php   (IMMO-10)
+│   │   │   │   │   └── ProfilController.php   (IMMO-10, IMMO-12)
+│   │   │   │   └── Requests/
+│   │   │   │       ├── ConnexionRequest.php   (IMMO-8)
+│   │   │   │       ├── CreerAgenceRequest.php   (IMMO-11)
+│   │   │   │       ├── CreerAgentRequest.php   (IMMO-11)
+│   │   │   │       ├── InscriptionRequest.php   (IMMO-8)
+│   │   │   │       ├── ModifierAgenceRequest.php   (IMMO-11)
+│   │   │   │       ├── ModifierAgentRequest.php   (IMMO-11)
+│   │   │   │       ├── ModifierProfilRequest.php   (IMMO-10, IMMO-12)
+│   │   │   │       ├── MotDePasseOublieRequest.php   (IMMO-10)
+│   │   │   │       └── ReinitialiserMotDePasseRequest.php   (IMMO-10)
+│   │   │   ├── Jobs/
+│   │   │   │   └── .gitkeep   (IMMO-1)
+│   │   │   ├── Listeners/
+│   │   │   │   └── .gitkeep   (IMMO-1)
+│   │   │   ├── Models/
+│   │   │   │   ├── Agence.php   (IMMO-11)
+│   │   │   │   ├── Agent.php   (IMMO-11)
+│   │   │   │   ├── Client.php   (IMMO-8, IMMO-12)
+│   │   │   │   ├── CompteSocial.php   (IMMO-9)
+│   │   │   │   ├── JetonReinitialisation.php   (IMMO-10)
+│   │   │   │   └── Utilisateur.php   (IMMO-8, IMMO-11)
+│   │   │   ├── Policies/
+│   │   │   │   └── .gitkeep   (IMMO-1)
+│   │   │   └── Services/
+│   │   │       ├── ChiffrementCinService.php   (IMMO-12)
+│   │   │       └── JwtService.php   (IMMO-8)
+│   │   ├── database/
+│   │   │   └── migrations/
+│   │   │       ├── 2026_12_17_000001_create_utilisateurs_table.php   (IMMO-7, IMMO-8)
+│   │   │       ├── 2026_12_17_000002_create_agences_table.php   (IMMO-7, IMMO-11)
+│   │   │       ├── 2026_12_17_000003_create_clients_table.php   (IMMO-7, IMMO-8, IMMO-12)
+│   │   │       ├── 2026_12_17_000004_create_agents_table.php   (IMMO-7, IMMO-11)
+│   │   │       ├── 2026_12_17_000005_create_comptes_sociaux_table.php   (IMMO-7, IMMO-9)
+│   │   │       └── 2026_12_17_000006_create_jetons_reinitialisation_table.php   (IMMO-7, IMMO-10)
+│   │   ├── routes/
+│   │   │   └── api.php   (IMMO-1)
+│   │   ├── tests/
+│   │   │   ├── Feature/
+│   │   │   │   ├── AgenceTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-11)
+│   │   │   │   ├── AgentTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-11)
+│   │   │   │   ├── ChiffrementCinTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-12)
+│   │   │   │   ├── ConnexionTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-8)
+│   │   │   │   ├── GoogleTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-9)
+│   │   │   │   ├── InscriptionTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-8, IMMO-10)
+│   │   │   │   ├── MotDePasseTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-10)
+│   │   │   │   └── ProfilTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-10)
+│   │   │   └── TestCase.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11)
+│   │   ├── .env.example   (IMMO-7, IMMO-49)
+│   │   ├── composer.json   (IMMO-1)
+│   │   └── Dockerfile   (IMMO-13)
+│   ├── biens/
+│   │   ├── app/
+│   │   │   ├── Events/
+│   │   │   │   ├── BienCree.php   (IMMO-16)
+│   │   │   │   ├── BienModifie.php   (IMMO-16)
+│   │   │   │   ├── BienSupprime.php   (IMMO-16)
+│   │   │   │   └── Modele3dConverti.php   (IMMO-20)
+│   │   │   ├── Http/
+│   │   │   │   ├── Controllers/
+│   │   │   │   │   ├── BienController.php   (IMMO-16)
+│   │   │   │   │   ├── Controller.php   (IMMO-2)
+│   │   │   │   │   ├── DescriptionController.php   (IMMO-21)
+│   │   │   │   │   ├── MediaController.php   (IMMO-19)
+│   │   │   │   │   ├── Modele3dController.php   (IMMO-20)
+│   │   │   │   │   └── RechercheBienController.php   (IMMO-17, IMMO-18)
+│   │   │   │   └── Requests/
+│   │   │   │       ├── AjouterMediaRequest.php   (IMMO-19)
+│   │   │   │       ├── AjouterModele3dRequest.php   (IMMO-20)
+│   │   │   │       ├── AutourDeMoiRequest.php   (IMMO-18)
+│   │   │   │       ├── CreerBienRequest.php   (IMMO-16)
+│   │   │   │       ├── GenererDescriptionRequest.php   (IMMO-21)
+│   │   │   │       ├── ModifierBienRequest.php   (IMMO-16)
+│   │   │   │       └── RechercheBienRequest.php   (IMMO-17)
+│   │   │   ├── Jobs/
+│   │   │   │   └── .gitkeep   (IMMO-2)
+│   │   │   ├── Listeners/
+│   │   │   │   └── .gitkeep   (IMMO-2)
+│   │   │   ├── Models/
+│   │   │   │   ├── Bien.php   (IMMO-16)
+│   │   │   │   ├── Caracteristique.php   (IMMO-16)
+│   │   │   │   ├── Localisation.php   (IMMO-18)
+│   │   │   │   ├── Media.php   (IMMO-19)
+│   │   │   │   └── Modele3d.php   (IMMO-20)
+│   │   │   ├── Policies/
+│   │   │   │   └── BienPolicy.php   (IMMO-16)
+│   │   │   └── Services/
+│   │   │       ├── AutourDeMoiService.php   (IMMO-18)
+│   │   │       ├── Conversion3dService.php   (IMMO-20)
+│   │   │       ├── DescriptionIaService.php   (IMMO-21)
+│   │   │       └── FiltreBienService.php   (IMMO-17)
+│   │   ├── database/
+│   │   │   ├── migrations/
+│   │   │   │   ├── 2026_12_17_000007_create_biens_table.php   (IMMO-15, IMMO-16)
+│   │   │   │   ├── 2026_12_17_000008_create_caracteristiques_table.php   (IMMO-15, IMMO-16)
+│   │   │   │   ├── 2026_12_17_000009_create_localisations_table.php   (IMMO-15, IMMO-18)
+│   │   │   │   ├── 2026_12_17_000010_create_medias_table.php   (IMMO-15, IMMO-19)
+│   │   │   │   └── 2026_12_17_000011_create_modeles_3d_table.php   (IMMO-15, IMMO-20)
+│   │   │   └── seeders/
+│   │   │       └── DatasetBiensSeeder.php   (IMMO-15)
+│   │   ├── routes/
+│   │   │   └── api.php   (IMMO-2)
+│   │   ├── tests/
+│   │   │   ├── Feature/
+│   │   │   │   ├── BienTest.php   (BienTest,teste le CRUD des annonces.,16,RechercheBienTest,teste les filtres et la recherche « autour de moi ».,17,18,MediaTest,teste la galerie de photos et le plan 2D.,19,Modele3dTest,teste les vues 3D.,20,DescriptionTest,teste la description automatique.,21, IMMO-16)
+│   │   │   │   ├── DescriptionTest.php   (BienTest,teste le CRUD des annonces.,16,RechercheBienTest,teste les filtres et la recherche « autour de moi ».,17,18,MediaTest,teste la galerie de photos et le plan 2D.,19,Modele3dTest,teste les vues 3D.,20,DescriptionTest,teste la description automatique.,21, IMMO-21)
+│   │   │   │   ├── MediaTest.php   (BienTest,teste le CRUD des annonces.,16,RechercheBienTest,teste les filtres et la recherche « autour de moi ».,17,18,MediaTest,teste la galerie de photos et le plan 2D.,19,Modele3dTest,teste les vues 3D.,20,DescriptionTest,teste la description automatique.,21, IMMO-19)
+│   │   │   │   ├── Modele3dTest.php   (BienTest,teste le CRUD des annonces.,16,RechercheBienTest,teste les filtres et la recherche « autour de moi ».,17,18,MediaTest,teste la galerie de photos et le plan 2D.,19,Modele3dTest,teste les vues 3D.,20,DescriptionTest,teste la description automatique.,21, IMMO-20)
+│   │   │   │   └── RechercheBienTest.php   (BienTest,teste le CRUD des annonces.,16,RechercheBienTest,teste les filtres et la recherche « autour de moi ».,17,18,MediaTest,teste la galerie de photos et le plan 2D.,19,Modele3dTest,teste les vues 3D.,20,DescriptionTest,teste la description automatique.,21, IMMO-17, IMMO-18)
+│   │   │   └── TestCase.php   (BienTest,teste le CRUD des annonces.,16,RechercheBienTest,teste les filtres et la recherche « autour de moi ».,17,18,MediaTest,teste la galerie de photos et le plan 2D.,19,Modele3dTest,teste les vues 3D.,20,DescriptionTest,teste la description automatique.,21)
+│   │   ├── .env.example   (IMMO-15, IMMO-49)
+│   │   ├── composer.json   (IMMO-2)
+│   │   └── Dockerfile   (IMMO-22)
+│   ├── notifications/
+│   │   ├── app/
+│   │   │   ├── Console/
+│   │   │   │   └── Commands/
+│   │   │   │       └── EcouterRabbitmqCommand.php   (IMMO-41)
+│   │   │   ├── Events/
+│   │   │   │   ├── EmailEnvoye.php   (IMMO-42)
+│   │   │   │   └── RappelEnvoye.php   (IMMO-43)
+│   │   │   ├── Http/
+│   │   │   │   ├── Controllers/
+│   │   │   │   │   ├── Controller.php   (IMMO-5)
+│   │   │   │   │   └── SanteController.php   (IMMO-45, IMMO-51)
+│   │   │   │   └── Requests/
+│   │   │   │       └── .gitkeep   (IMMO-5)
+│   │   │   ├── Jobs/
+│   │   │   │   └── EnvoyerRappelVisiteJob.php   (IMMO-43)
+│   │   │   ├── Listeners/
+│   │   │   │   ├── EnvoyerEmailContrat.php   (IMMO-41, IMMO-42)
+│   │   │   │   ├── EnvoyerEmailPaiement.php   (IMMO-41, IMMO-42)
+│   │   │   │   ├── EnvoyerEmailVerification.php   (IMMO-41, IMMO-42)
+│   │   │   │   └── EnvoyerEmailVisite.php   (IMMO-41, IMMO-42)
+│   │   │   ├── Models/
+│   │   │   │   ├── ModeleMessage.php   (IMMO-42)
+│   │   │   │   ├── Notification.php   (IMMO-42)
+│   │   │   │   └── Rappel.php   (IMMO-43)
+│   │   │   ├── Policies/
+│   │   │   │   └── .gitkeep   (IMMO-5)
+│   │   │   └── Services/
+│   │   │       ├── CalendrierIcsService.php   (IMMO-44)
+│   │   │       ├── EmailService.php   (IMMO-42)
+│   │   │       └── RappelVisiteService.php   (IMMO-43)
+│   │   ├── database/
+│   │   │   └── migrations/
+│   │   │       ├── 2026_12_17_000023_create_modeles_messages_table.php   (IMMO-40, IMMO-42)
+│   │   │       ├── 2026_12_17_000024_create_notifications_table.php   (IMMO-40, IMMO-42)
+│   │   │       └── 2026_12_17_000025_create_rappels_table.php   (IMMO-40, IMMO-43)
+│   │   ├── routes/
+│   │   │   └── api.php   (IMMO-5)
+│   │   ├── tests/
+│   │   │   ├── Feature/
+│   │   │   │   ├── CalendrierIcsTest.php   (SanteTest,teste la route de santé.,45,EmailTest,teste l'envoi des emails automatiques.,41,42,RappelVisiteTest,teste le rappel 24h avant la visite.,43,CalendrierIcsTest,teste le fichier .ics pour Google Calendar.,44, IMMO-44)
+│   │   │   │   ├── EmailTest.php   (SanteTest,teste la route de santé.,45,EmailTest,teste l'envoi des emails automatiques.,41,42,RappelVisiteTest,teste le rappel 24h avant la visite.,43,CalendrierIcsTest,teste le fichier .ics pour Google Calendar.,44, IMMO-41, IMMO-42)
+│   │   │   │   ├── RappelVisiteTest.php   (SanteTest,teste la route de santé.,45,EmailTest,teste l'envoi des emails automatiques.,41,42,RappelVisiteTest,teste le rappel 24h avant la visite.,43,CalendrierIcsTest,teste le fichier .ics pour Google Calendar.,44, IMMO-43)
+│   │   │   │   └── SanteTest.php   (SanteTest,teste la route de santé.,45,EmailTest,teste l'envoi des emails automatiques.,41,42,RappelVisiteTest,teste le rappel 24h avant la visite.,43,CalendrierIcsTest,teste le fichier .ics pour Google Calendar.,44, IMMO-45)
+│   │   │   └── TestCase.php   (SanteTest,teste la route de santé.,45,EmailTest,teste l'envoi des emails automatiques.,41,42,RappelVisiteTest,teste le rappel 24h avant la visite.,43,CalendrierIcsTest,teste le fichier .ics pour Google Calendar.,44)
+│   │   ├── .env.example   (IMMO-40, IMMO-49)
+│   │   ├── composer.json   (IMMO-5)
+│   │   └── Dockerfile   (IMMO-45)
+│   ├── paiements/
+│   │   ├── app/
+│   │   │   ├── Events/
+│   │   │   │   ├── ContratSigne.php   (IMMO-36, IMMO-41)
+│   │   │   │   ├── FactureEmise.php   (IMMO-37, IMMO-41)
+│   │   │   │   ├── MoyenPaiementEnregistre.php   (IMMO-33)
+│   │   │   │   ├── PaiementEchoue.php   (IMMO-34, IMMO-35, IMMO-41)
+│   │   │   │   └── PaiementReussi.php   (IMMO-34, IMMO-35, IMMO-41)
+│   │   │   ├── Http/
+│   │   │   │   ├── Controllers/
+│   │   │   │   │   ├── ContratController.php   (IMMO-36)
+│   │   │   │   │   ├── Controller.php   (IMMO-4)
+│   │   │   │   │   ├── FactureController.php   (IMMO-37)
+│   │   │   │   │   ├── LocationController.php   (IMMO-34, IMMO-35)
+│   │   │   │   │   ├── MoyenPaiementController.php   (IMMO-33)
+│   │   │   │   │   └── WebhookPayzoneController.php   (IMMO-33, IMMO-34, IMMO-35)
+│   │   │   │   └── Requests/
+│   │   │   │       ├── CreerContratRequest.php   (IMMO-36)
+│   │   │   │       ├── CreerLocationRequest.php   (IMMO-34, IMMO-35)
+│   │   │   │       ├── EnregistrerMoyenPaiementRequest.php   (IMMO-33)
+│   │   │   │       └── WebhookPayzoneRequest.php   (IMMO-33, IMMO-34, IMMO-35)
+│   │   │   ├── Jobs/
+│   │   │   │   └── PreleverEcheanceJob.php   (IMMO-35)
+│   │   │   ├── Listeners/
+│   │   │   │   └── .gitkeep   (IMMO-4)
+│   │   │   ├── Models/
+│   │   │   │   ├── Contrat.php   (IMMO-36)
+│   │   │   │   ├── Echeance.php   (IMMO-35)
+│   │   │   │   ├── Facture.php   (IMMO-37)
+│   │   │   │   ├── Location.php   (IMMO-34, IMMO-35)
+│   │   │   │   ├── MoyenPaiement.php   (IMMO-33)
+│   │   │   │   └── Transaction.php   (IMMO-34, IMMO-35)
+│   │   │   ├── Policies/
+│   │   │   │   └── .gitkeep   (IMMO-4)
+│   │   │   └── Services/
+│   │   │       ├── DocuSealService.php   (IMMO-36)
+│   │   │       ├── FacturePdfService.php   (IMMO-37)
+│   │   │       ├── PayzoneService.php   (IMMO-33)
+│   │   │       ├── PrelevementCourtService.php   (IMMO-34)
+│   │   │       └── PrelevementMensuelService.php   (IMMO-35)
+│   │   ├── database/
+│   │   │   └── migrations/
+│   │   │       ├── 2026_12_17_000017_create_moyens_paiement_table.php   (IMMO-32, IMMO-33)
+│   │   │       ├── 2026_12_17_000018_create_locations_table.php   (IMMO-32, IMMO-34, IMMO-35)
+│   │   │       ├── 2026_12_17_000019_create_echeances_table.php   (IMMO-32, IMMO-35)
+│   │   │       ├── 2026_12_17_000020_create_transactions_table.php   (IMMO-32, IMMO-34, IMMO-35)
+│   │   │       ├── 2026_12_17_000021_create_contrats_table.php   (IMMO-32, IMMO-36)
+│   │   │       └── 2026_12_17_000022_create_factures_table.php   (IMMO-32, IMMO-37)
+│   │   ├── routes/
+│   │   │   └── api.php   (IMMO-4)
+│   │   ├── tests/
+│   │   │   ├── Feature/
+│   │   │   │   ├── ContratTest.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35, IMMO-36)
+│   │   │   │   ├── FactureTest.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35, IMMO-37)
+│   │   │   │   ├── LocationTest.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35, IMMO-34, IMMO-35)
+│   │   │   │   ├── MoyenPaiementTest.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35, IMMO-33)
+│   │   │   │   ├── PreleverEcheanceTest.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35, IMMO-35)
+│   │   │   │   └── WebhookPayzoneTest.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35, IMMO-33, IMMO-34, IMMO-35)
+│   │   │   └── TestCase.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35)
+│   │   ├── .env.example   (IMMO-32, IMMO-49)
+│   │   ├── composer.json   (IMMO-4)
+│   │   └── Dockerfile   (IMMO-38)
+│   └── visites/
+│       ├── app/
+│       │   ├── Events/
+│       │   │   ├── AvisPublie.php   (IMMO-29)
+│       │   │   ├── VisiteAnnulee.php   (IMMO-26, IMMO-41)
+│       │   │   ├── VisiteConfirmee.php   (IMMO-26, IMMO-41, IMMO-43)
+│       │   │   ├── VisiteReportee.php   (IMMO-26, IMMO-41)
+│       │   │   └── VisiteReservee.php   (IMMO-26, IMMO-41)
+│       │   ├── Http/
+│       │   │   ├── Controllers/
+│       │   │   │   ├── AvisController.php   (IMMO-29)
+│       │   │   │   ├── BonVisiteController.php   (IMMO-28)
+│       │   │   │   ├── Controller.php   (IMMO-3)
+│       │   │   │   ├── CreneauController.php   (IMMO-25)
+│       │   │   │   └── VisiteController.php   (IMMO-26, IMMO-27)
+│       │   │   └── Requests/
+│       │   │       ├── AnnulerVisiteRequest.php   (IMMO-26)
+│       │   │       ├── CalendrierVisitesRequest.php   (IMMO-27)
+│       │   │       ├── CreerAvisRequest.php   (IMMO-29)
+│       │   │       ├── CreerCreneauRequest.php   (IMMO-25)
+│       │   │       ├── ModifierCreneauRequest.php   (IMMO-25)
+│       │   │       ├── ReporterVisiteRequest.php   (IMMO-26)
+│       │   │       └── ReserverVisiteRequest.php   (IMMO-26)
+│       │   ├── Jobs/
+│       │   │   └── .gitkeep   (IMMO-3)
+│       │   ├── Listeners/
+│       │   │   └── .gitkeep   (IMMO-3)
+│       │   ├── Models/
+│       │   │   ├── Avis.php   (IMMO-29)
+│       │   │   ├── BonVisite.php   (IMMO-28)
+│       │   │   ├── Creneau.php   (IMMO-25)
+│       │   │   ├── HistoriqueVisite.php   (IMMO-26)
+│       │   │   └── Visite.php   (IMMO-26)
+│       │   ├── Policies/
+│       │   │   └── VisitePolicy.php   (IMMO-26)
+│       │   └── Services/
+│       │       ├── BonVisitePdfService.php   (IMMO-28)
+│       │       └── ReservationVisiteService.php   (IMMO-26, IMMO-27)
+│       ├── database/
+│       │   └── migrations/
+│       │       ├── 2026_12_17_000012_create_creneaux_table.php   (IMMO-24, IMMO-25)
+│       │       ├── 2026_12_17_000013_create_visites_table.php   (IMMO-24, IMMO-26)
+│       │       ├── 2026_12_17_000014_create_historiques_visites_table.php   (IMMO-24, IMMO-26)
+│       │       ├── 2026_12_17_000015_create_avis_table.php   (IMMO-24, IMMO-29)
+│       │       └── 2026_12_17_000016_create_bons_visite_table.php   (IMMO-24, IMMO-28)
+│       ├── routes/
+│       │   └── api.php   (IMMO-3)
+│       ├── tests/
+│       │   ├── Feature/
+│       │   │   ├── AvisTest.php   (CreneauTest,teste la gestion des créneaux.,25,VisiteTest,teste la réservation, la confirmation, l’annulation, le report et le calendrier.,26,27,BonVisiteTest,teste le bon de visite en PDF.,28,AvisTest,teste les avis après visite.,29, IMMO-29)
+│       │   │   ├── BonVisiteTest.php   (CreneauTest,teste la gestion des créneaux.,25,VisiteTest,teste la réservation, la confirmation, l’annulation, le report et le calendrier.,26,27,BonVisiteTest,teste le bon de visite en PDF.,28,AvisTest,teste les avis après visite.,29, IMMO-28)
+│       │   │   ├── CreneauTest.php   (CreneauTest,teste la gestion des créneaux.,25,VisiteTest,teste la réservation, la confirmation, l’annulation, le report et le calendrier.,26,27,BonVisiteTest,teste le bon de visite en PDF.,28,AvisTest,teste les avis après visite.,29, IMMO-25)
+│       │   │   └── VisiteTest.php   (CreneauTest,teste la gestion des créneaux.,25,VisiteTest,teste la réservation, la confirmation, l’annulation, le report et le calendrier.,26,27,BonVisiteTest,teste le bon de visite en PDF.,28,AvisTest,teste les avis après visite.,29, IMMO-26, IMMO-27)
+│       │   └── TestCase.php   (CreneauTest,teste la gestion des créneaux.,25,VisiteTest,teste la réservation, la confirmation, l’annulation, le report et le calendrier.,26,27,BonVisiteTest,teste le bon de visite en PDF.,28,AvisTest,teste les avis après visite.,29)
+│       ├── .env.example   (IMMO-24, IMMO-49)
+│       ├── composer.json   (IMMO-3)
+│       └── Dockerfile   (IMMO-30)
+├── .env.example   (IMMO-49)
+├── docker-compose.microservices.yml   (IMMO-47, IMMO-48, IMMO-49, IMMO-51)
+└── STRUCTURE.md   (IMMO-1, IMMO-2, IMMO-3, IMMO-4, IMMO-5, IMMO-6)
+```
+
+## 2. Je veux modifier X → j'ouvre ces fichiers
+
+Ordre de lecture : page React → appel API → route → controller → service → model → migration → test.
+Les chemins backend sont relatifs à `services/<service>/` (dossiers standard ci-dessus) ; les pages et composants sont dans `frontend/src/features/<service>/`. Migrations : `database/migrations/*_<nom>_table.php`.
+
+| Fonctionnalité | Ticket | Service | Page React | Appel API | Route | Controller (+ Request) | Service | Model | Migration | Test |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Inscription | IMMO-8 | auth | InscriptionPage.jsx | authApi.js | routes/api.php | InscriptionController + InscriptionRequest | JwtService | Utilisateur, Client | create_utilisateurs, create_clients | InscriptionTest |
+| Connexion / déconnexion | IMMO-8 | auth | ConnexionPage.jsx | authApi.js | routes/api.php | ConnexionController + ConnexionRequest | JwtService | Utilisateur | create_utilisateurs | ConnexionTest |
+| Connexion Google | IMMO-9 | auth | ConnexionPage.jsx | authApi.js | routes/api.php | GoogleController | JwtService | CompteSocial, Utilisateur | create_comptes_sociaux | GoogleTest |
+| Vérification email | IMMO-10 | auth → notifications | — (lien dans l’email) | — | routes/api.php | InscriptionController (émet UtilisateurInscrit) | EmailService (notifications, via EnvoyerEmailVerification) | Utilisateur | create_utilisateurs | InscriptionTest, EmailTest |
+| Mot de passe oublié | IMMO-10 | auth | MotDePasseOubliePage.jsx | authApi.js | routes/api.php | MotDePasseController + MotDePasseOublieRequest, ReinitialiserMotDePasseRequest | — | JetonReinitialisation | create_jetons_reinitialisation | MotDePasseTest |
+| Profil | IMMO-10 | auth | ProfilPage.jsx | authApi.js | routes/api.php | ProfilController + ModifierProfilRequest | — | Utilisateur, Client | create_clients | ProfilTest |
+| CIN et date de naissance chiffrés | IMMO-12 | auth | ProfilPage.jsx | authApi.js | routes/api.php | ProfilController + ModifierProfilRequest | ChiffrementCinService | Client | create_clients | ChiffrementCinTest |
+| Agences (super admin) | IMMO-11 | auth | — (pas de page prévue) | authApi.js | routes/api.php | AgenceController + CreerAgenceRequest, ModifierAgenceRequest | — | Agence | create_agences | AgenceTest |
+| Agents d’une agence | IMMO-11 | auth | — (pas de page prévue) | authApi.js | routes/api.php | AgentController + CreerAgentRequest, ModifierAgentRequest | — | Agent, Utilisateur | create_agents | AgentTest |
+| Import du dataset | IMMO-15 | biens | — | — | — | — (seeder DatasetBiensSeeder) | — | Bien, Caracteristique, Localisation | toutes les migrations de biens | — |
+| Annonces (CRUD) | IMMO-16 | biens | ListeBiensPage.jsx, DetailBienPage.jsx | biensApi.js | routes/api.php | BienController + CreerBienRequest, ModifierBienRequest (droits : BienPolicy) | — | Bien, Caracteristique | create_biens, create_caracteristiques | BienTest |
+| Filtres de recherche | IMMO-17 | biens | ListeBiensPage.jsx + FiltresBiens.jsx | biensApi.js | routes/api.php | RechercheBienController + RechercheBienRequest | FiltreBienService | Bien, Caracteristique | create_biens, create_caracteristiques | RechercheBienTest |
+| Carte / autour de moi | IMMO-18 | biens | ListeBiensPage.jsx + CarteInteractive.jsx | biensApi.js | routes/api.php | RechercheBienController + AutourDeMoiRequest | AutourDeMoiService | Localisation | create_localisations | RechercheBienTest |
+| Galerie photos / plan 2D | IMMO-19 | biens | DetailBienPage.jsx + GaleriePhotos.jsx | biensApi.js | routes/api.php | MediaController + AjouterMediaRequest | — | Media | create_medias | MediaTest |
+| Vue 3D | IMMO-20 | biens | DetailBienPage.jsx + Visionneuse3D.jsx | biensApi.js | routes/api.php | Modele3dController + AjouterModele3dRequest | Conversion3dService | Modele3d | create_modeles_3d | Modele3dTest |
+| Description automatique (Ollama) | IMMO-21 | biens | — (formulaire agence à créer) | biensApi.js | routes/api.php | DescriptionController + GenererDescriptionRequest | DescriptionIaService | Bien | create_biens | DescriptionTest |
+| Créneaux des agents | IMMO-25 | visites | CalendrierAgencePage.jsx + ChoixCreneau.jsx | visitesApi.js | routes/api.php | CreneauController + CreerCreneauRequest, ModifierCreneauRequest | — | Creneau | create_creneaux | CreneauTest |
+| Réserver / confirmer / annuler / reporter | IMMO-26 | visites | MesVisitesPage.jsx + ChoixCreneau.jsx | visitesApi.js | routes/api.php | VisiteController + ReserverVisiteRequest, ReporterVisiteRequest, AnnulerVisiteRequest (droits : VisitePolicy) | ReservationVisiteService | Visite, HistoriqueVisite | create_visites, create_historiques_visites | VisiteTest |
+| Calendrier de l’agence | IMMO-27 | visites | CalendrierAgencePage.jsx | visitesApi.js | routes/api.php | VisiteController + CalendrierVisitesRequest | ReservationVisiteService | Visite | create_visites | VisiteTest |
+| Bon de visite PDF | IMMO-28 | visites | MesVisitesPage.jsx | visitesApi.js | routes/api.php | BonVisiteController | BonVisitePdfService | BonVisite | create_bons_visite | BonVisiteTest |
+| Avis après visite | IMMO-29 | visites | MesVisitesPage.jsx + FormulaireAvis.jsx | visitesApi.js | routes/api.php | AvisController + CreerAvisRequest | — | Avis | create_avis | AvisTest |
+| Enregistrer la carte | IMMO-33 | paiements | MesLocationsPage.jsx + EnregistrerCarte.jsx | paiementsApi.js | routes/api.php | MoyenPaiementController + EnregistrerMoyenPaiementRequest | PayzoneService | MoyenPaiement | create_moyens_paiement | MoyenPaiementTest |
+| Location courte (checkout) | IMMO-34 | paiements | MesLocationsPage.jsx | paiementsApi.js | routes/api.php | LocationController + CreerLocationRequest ; WebhookPayzoneController + WebhookPayzoneRequest | PrelevementCourtService, PayzoneService | Location, Transaction | create_locations, create_transactions | LocationTest, WebhookPayzoneTest |
+| Location longue (mensuel) | IMMO-35 | paiements | MesLocationsPage.jsx | paiementsApi.js | routes/api.php | LocationController + CreerLocationRequest (job : PreleverEcheanceJob) | PrelevementMensuelService | Echeance, Transaction | create_echeances, create_transactions | PreleverEcheanceTest |
+| Contrat et signature | IMMO-36 | paiements | MesLocationsPage.jsx + SignatureContrat.jsx | paiementsApi.js | routes/api.php | ContratController + CreerContratRequest | DocuSealService | Contrat | create_contrats | ContratTest |
+| Factures PDF | IMMO-37 | paiements | MesFacturesPage.jsx | paiementsApi.js | routes/api.php | FactureController | FacturePdfService | Facture | create_factures | FactureTest |
+| Emails automatiques | IMMO-41, IMMO-42 | notifications | — | — | — | — (EcouterRabbitmqCommand → Listeners/EnvoyerEmail*) | EmailService | ModeleMessage, Notification | create_modeles_messages, create_notifications | EmailTest |
+| Rappel 24h avant la visite | IMMO-43 | notifications | — | — | — | — (EnvoyerRappelVisiteJob) | RappelVisiteService | Rappel | create_rappels | RappelVisiteTest |
+| Ajout à Google Calendar | IMMO-44 | notifications | — (fichier .ics joint à l’email) | — | — | — | CalendrierIcsService | — | — | CalendrierIcsTest |
+| Santé du service | IMMO-45 | notifications | — | — | routes/api.php | SanteController | — | — | — | SanteTest |
+
+## 3. J'ai un bug sur X → je regarde d'abord ici, puis ici
+
+Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.microservices.yml exec <service> tail -f storage/logs/laravel.log`
+
+| Symptôme | D'abord | Puis | Logs du service |
+| --- | --- | --- | --- |
+| Connexion refusée / erreur 401 | auth : ConnexionController | JwtService, ConnexionRequest, Utilisateur | `docker compose -f docker-compose.microservices.yml logs -f auth` |
+| Connexion Google en échec | auth : GoogleController | CompteSocial, variables GOOGLE_* du .env | `docker compose -f docker-compose.microservices.yml logs -f auth` |
+| Email de vérification ou de mot de passe non reçu | notifications : Listeners/EnvoyerEmailVerification | auth : Events/UtilisateurInscrit, puis EmailService | `docker compose -f docker-compose.microservices.yml logs -f notifications rabbitmq` |
+| CIN illisible ou mal enregistré | auth : ChiffrementCinService | ModifierProfilRequest, Client, CIN_CLE_CHIFFREMENT | `docker compose -f docker-compose.microservices.yml logs -f auth` |
+| Erreur 403 sur une action agence | auth : AgenceController / AgentController | Utilisateur (rôle), puis la Policy du service appelé | `docker compose -f docker-compose.microservices.yml logs -f auth` |
+| Annonce non enregistrée | biens : CreerBienRequest / ModifierBienRequest | BienController, BienPolicy | `docker compose -f docker-compose.microservices.yml logs -f biens` |
+| Les filtres ne renvoient rien | biens : FiltreBienService | RechercheBienRequest, features/biens/components/FiltresBiens.jsx | `docker compose -f docker-compose.microservices.yml logs -f biens` |
+| Carte vide / « autour de moi » faux | features/biens/components/CarteInteractive.jsx | biens : AutourDeMoiService, Localisation | `docker compose -f docker-compose.microservices.yml logs -f biens` |
+| Photos ou plan 2D absents | features/biens/components/GaleriePhotos.jsx | biens : MediaController, Media | `docker compose -f docker-compose.microservices.yml logs -f biens` |
+| Vue 3D ne s’affiche pas | features/biens/components/Visionneuse3D.jsx | biens : Conversion3dService, Modele3d | `docker compose -f docker-compose.microservices.yml logs -f biens` |
+| Description automatique vide | biens : DescriptionIaService | DescriptionController, OLLAMA_URL | `docker compose -f docker-compose.microservices.yml logs -f biens` |
+| Impossible de réserver une visite | visites : ReserverVisiteRequest | ReservationVisiteService, VisitePolicy, Creneau | `docker compose -f docker-compose.microservices.yml logs -f visites` |
+| Calendrier agence incomplet | features/visites/pages/CalendrierAgencePage.jsx | visites : VisiteController, CalendrierVisitesRequest | `docker compose -f docker-compose.microservices.yml logs -f visites` |
+| Bon de visite PDF vide | visites : BonVisitePdfService | BonVisiteController, BonVisite | `docker compose -f docker-compose.microservices.yml logs -f visites` |
+| Email de visite non reçu | notifications : Listeners/EnvoyerEmailVisite | visites : Events/Visite*, puis EmailService | `docker compose -f docker-compose.microservices.yml logs -f notifications rabbitmq` |
+| Rappel 24h non envoyé | notifications : Jobs/EnvoyerRappelVisiteJob | RappelVisiteService, Rappel | `docker compose -f docker-compose.microservices.yml logs -f notifications` |
+| Fichier .ics incorrect | notifications : CalendrierIcsService | EnvoyerEmailVisite | `docker compose -f docker-compose.microservices.yml logs -f notifications` |
+| Carte bancaire refusée | paiements : PayzoneService | MoyenPaiementController, EnregistrerMoyenPaiementRequest | `docker compose -f docker-compose.microservices.yml logs -f paiements` |
+| Paiement non confirmé | paiements : WebhookPayzoneController | WebhookPayzoneRequest, Transaction | `docker compose -f docker-compose.microservices.yml logs -f paiements` |
+| Prélèvement mensuel manquant | paiements : Jobs/PreleverEcheanceJob | PrelevementMensuelService, Echeance | `docker compose -f docker-compose.microservices.yml logs -f paiements` |
+| Contrat jamais signé | paiements : DocuSealService | ContratController, Contrat | `docker compose -f docker-compose.microservices.yml logs -f paiements` |
+| Facture PDF incorrecte | paiements : FacturePdfService | FactureController, Facture | `docker compose -f docker-compose.microservices.yml logs -f paiements` |
+| 404 ou 502 sur /api/<service> | infra/traefik/traefik.yml | labels traefik du service dans docker-compose.microservices.yml | `docker compose -f docker-compose.microservices.yml logs -f traefik` |
+| Événement émis mais jamais reçu | infra/rabbitmq/rabbitmq.conf | notifications : Console/Commands/EcouterRabbitmqCommand | `docker compose -f docker-compose.microservices.yml logs -f rabbitmq notifications` |
+| Base de données injoignable | services/<nom>/.env (DB_*) | infra/mysql/creer-bases.sql, .env (MYSQL_ROOT_PASSWORD) | `docker compose -f docker-compose.microservices.yml logs -f mysql` |
+| Métriques absentes dans Grafana | infra/prometheus/prometheus.yml | infra/grafana/provisioning/datasources/prometheus.yml | `docker compose -f docker-compose.microservices.yml logs -f prometheus grafana` |
+
+## 4. Correspondance ticket Jira ↔ fichiers
+
+### IMMO-1 — Service auth : utilisateurs, rôles, agences
+
+- `services/auth/composer.json`
+- `services/auth/routes/api.php`
+- `services/auth/app/Http/Controllers/Controller.php`
+- `services/auth/app/Policies/.gitkeep`
+- `services/auth/app/Listeners/.gitkeep`
+- `services/auth/app/Jobs/.gitkeep`
+- `frontend/src/features/auth/components/.gitkeep`
+- `frontend/src/shared/.gitkeep`
+- `STRUCTURE.md`
+
+### IMMO-2 — Service biens : annonces, recherche, 3D
+
+- `services/biens/composer.json`
+- `services/biens/routes/api.php`
+- `services/biens/app/Http/Controllers/Controller.php`
+- `services/biens/app/Listeners/.gitkeep`
+- `services/biens/app/Jobs/.gitkeep`
+- `frontend/src/shared/.gitkeep`
+- `STRUCTURE.md`
+
+### IMMO-3 — Service visites : créneaux, rendez-vous, avis
+
+- `services/visites/composer.json`
+- `services/visites/routes/api.php`
+- `services/visites/app/Http/Controllers/Controller.php`
+- `services/visites/app/Listeners/.gitkeep`
+- `services/visites/app/Jobs/.gitkeep`
+- `frontend/src/shared/.gitkeep`
+- `STRUCTURE.md`
+
+### IMMO-4 — Service paiements : locations, contrats, prélèvements
+
+- `services/paiements/composer.json`
+- `services/paiements/routes/api.php`
+- `services/paiements/app/Http/Controllers/Controller.php`
+- `services/paiements/app/Policies/.gitkeep`
+- `services/paiements/app/Listeners/.gitkeep`
+- `frontend/src/shared/.gitkeep`
+- `STRUCTURE.md`
+
+### IMMO-5 — Service notifications : emails et rappels
+
+- `services/notifications/composer.json`
+- `services/notifications/routes/api.php`
+- `services/notifications/app/Http/Controllers/Controller.php`
+- `services/notifications/app/Http/Requests/.gitkeep`
+- `services/notifications/app/Policies/.gitkeep`
+- `STRUCTURE.md`
+
+### IMMO-6 — Infrastructure commune : Docker Compose, Gateway, CI, supervision
+
+- `STRUCTURE.md`
+
+### IMMO-7 — [auth] Créer la base auth_db
+
+- `services/auth/.env.example`
+- `services/auth/database/migrations/2026_12_17_000001_create_utilisateurs_table.php`
+- `services/auth/database/migrations/2026_12_17_000002_create_agences_table.php`
+- `services/auth/database/migrations/2026_12_17_000003_create_clients_table.php`
+- `services/auth/database/migrations/2026_12_17_000004_create_agents_table.php`
+- `services/auth/database/migrations/2026_12_17_000005_create_comptes_sociaux_table.php`
+- `services/auth/database/migrations/2026_12_17_000006_create_jetons_reinitialisation_table.php`
+- `infra/mysql/creer-bases.sql`
+
+### IMMO-8 — [auth] Inscription, connexion et déconnexion avec JWT
+
+- `services/auth/app/Http/Controllers/ConnexionController.php`
+- `services/auth/app/Http/Controllers/InscriptionController.php`
+- `services/auth/app/Http/Requests/ConnexionRequest.php`
+- `services/auth/app/Http/Requests/InscriptionRequest.php`
+- `services/auth/app/Services/JwtService.php`
+- `services/auth/app/Models/Utilisateur.php`
+- `services/auth/app/Models/Client.php`
+- `services/auth/app/Events/UtilisateurInscrit.php`
+- `services/auth/database/migrations/2026_12_17_000001_create_utilisateurs_table.php`
+- `services/auth/database/migrations/2026_12_17_000003_create_clients_table.php`
+- `services/auth/tests/Feature/ConnexionTest.php`
+- `services/auth/tests/Feature/InscriptionTest.php`
+- `frontend/src/features/auth/pages/ConnexionPage.jsx`
+- `frontend/src/features/auth/pages/InscriptionPage.jsx`
+- `frontend/src/features/auth/api/authApi.js`
+
+### IMMO-9 — [auth] Connexion avec Google
+
+- `services/auth/app/Http/Controllers/GoogleController.php`
+- `services/auth/app/Models/CompteSocial.php`
+- `services/auth/database/migrations/2026_12_17_000005_create_comptes_sociaux_table.php`
+- `services/auth/tests/Feature/GoogleTest.php`
+- `frontend/src/features/auth/pages/ConnexionPage.jsx`
+- `frontend/src/features/auth/api/authApi.js`
+
+### IMMO-10 — [auth] Vérification email, mot de passe oublié, profil
+
+- `services/auth/app/Http/Controllers/InscriptionController.php`
+- `services/auth/app/Http/Controllers/MotDePasseController.php`
+- `services/auth/app/Http/Controllers/ProfilController.php`
+- `services/auth/app/Http/Requests/MotDePasseOublieRequest.php`
+- `services/auth/app/Http/Requests/ReinitialiserMotDePasseRequest.php`
+- `services/auth/app/Http/Requests/ModifierProfilRequest.php`
+- `services/auth/app/Models/JetonReinitialisation.php`
+- `services/auth/app/Events/ReinitialisationMotDePasseDemandee.php`
+- `services/auth/database/migrations/2026_12_17_000006_create_jetons_reinitialisation_table.php`
+- `services/auth/tests/Feature/InscriptionTest.php`
+- `services/auth/tests/Feature/MotDePasseTest.php`
+- `services/auth/tests/Feature/ProfilTest.php`
+- `frontend/src/features/auth/pages/MotDePasseOubliePage.jsx`
+- `frontend/src/features/auth/pages/ProfilPage.jsx`
+- `frontend/src/features/auth/api/authApi.js`
+
+### IMMO-11 — [auth] Rôles, agences, agents et super admin
+
+- `services/auth/app/Http/Controllers/AgenceController.php`
+- `services/auth/app/Http/Controllers/AgentController.php`
+- `services/auth/app/Http/Requests/CreerAgenceRequest.php`
+- `services/auth/app/Http/Requests/ModifierAgenceRequest.php`
+- `services/auth/app/Http/Requests/CreerAgentRequest.php`
+- `services/auth/app/Http/Requests/ModifierAgentRequest.php`
+- `services/auth/app/Models/Utilisateur.php`
+- `services/auth/app/Models/Agence.php`
+- `services/auth/app/Models/Agent.php`
+- `services/auth/app/Events/AgenceCreee.php`
+- `services/auth/app/Events/AgentCree.php`
+- `services/auth/database/migrations/2026_12_17_000002_create_agences_table.php`
+- `services/auth/database/migrations/2026_12_17_000004_create_agents_table.php`
+- `services/auth/tests/Feature/AgenceTest.php`
+- `services/auth/tests/Feature/AgentTest.php`
+- `frontend/src/features/auth/api/authApi.js`
+
+### IMMO-12 — [auth] Chiffrer le CIN et la date de naissance
+
+- `services/auth/app/Http/Controllers/ProfilController.php`
+- `services/auth/app/Http/Requests/ModifierProfilRequest.php`
+- `services/auth/app/Services/ChiffrementCinService.php`
+- `services/auth/app/Models/Client.php`
+- `services/auth/database/migrations/2026_12_17_000003_create_clients_table.php`
+- `services/auth/tests/Feature/ChiffrementCinTest.php`
+- `frontend/src/features/auth/pages/ProfilPage.jsx`
+- `frontend/src/features/auth/api/authApi.js`
+
+### IMMO-13 — [auth] Dockerfile du service
+
+- `services/auth/Dockerfile`
+
+### IMMO-14 — [auth] Tests du service
+
+- (aucun fichier)
+
+### IMMO-15 — [biens] Créer la base biens_db et importer le dataset
+
+- `services/biens/.env.example`
+- `services/biens/database/migrations/2026_12_17_000007_create_biens_table.php`
+- `services/biens/database/migrations/2026_12_17_000008_create_caracteristiques_table.php`
+- `services/biens/database/migrations/2026_12_17_000009_create_localisations_table.php`
+- `services/biens/database/migrations/2026_12_17_000010_create_medias_table.php`
+- `services/biens/database/migrations/2026_12_17_000011_create_modeles_3d_table.php`
+- `services/biens/database/seeders/DatasetBiensSeeder.php`
+- `infra/mysql/creer-bases.sql`
+
+### IMMO-16 — [biens] CRUD des annonces avec caractéristiques
+
+- `services/biens/app/Http/Controllers/BienController.php`
+- `services/biens/app/Http/Requests/CreerBienRequest.php`
+- `services/biens/app/Http/Requests/ModifierBienRequest.php`
+- `services/biens/app/Models/Bien.php`
+- `services/biens/app/Models/Caracteristique.php`
+- `services/biens/app/Policies/BienPolicy.php`
+- `services/biens/app/Events/BienCree.php`
+- `services/biens/app/Events/BienModifie.php`
+- `services/biens/app/Events/BienSupprime.php`
+- `services/biens/database/migrations/2026_12_17_000007_create_biens_table.php`
+- `services/biens/database/migrations/2026_12_17_000008_create_caracteristiques_table.php`
+- `services/biens/tests/Feature/BienTest.php`
+- `frontend/src/features/biens/pages/ListeBiensPage.jsx`
+- `frontend/src/features/biens/pages/DetailBienPage.jsx`
+- `frontend/src/features/biens/api/biensApi.js`
+
+### IMMO-17 — [biens] Filtres de recherche
+
+- `services/biens/app/Http/Controllers/RechercheBienController.php`
+- `services/biens/app/Http/Requests/RechercheBienRequest.php`
+- `services/biens/app/Services/FiltreBienService.php`
+- `services/biens/tests/Feature/RechercheBienTest.php`
+- `frontend/src/features/biens/pages/ListeBiensPage.jsx`
+- `frontend/src/features/biens/components/FiltresBiens.jsx`
+- `frontend/src/features/biens/api/biensApi.js`
+
+### IMMO-18 — [biens] Carte interactive et « autour de moi »
+
+- `services/biens/app/Http/Controllers/RechercheBienController.php`
+- `services/biens/app/Http/Requests/AutourDeMoiRequest.php`
+- `services/biens/app/Services/AutourDeMoiService.php`
+- `services/biens/app/Models/Localisation.php`
+- `services/biens/database/migrations/2026_12_17_000009_create_localisations_table.php`
+- `services/biens/tests/Feature/RechercheBienTest.php`
+- `frontend/src/features/biens/pages/ListeBiensPage.jsx`
+- `frontend/src/features/biens/components/CarteInteractive.jsx`
+- `frontend/src/features/biens/api/biensApi.js`
+
+### IMMO-19 — [biens] Galerie de photos et plan 2D
+
+- `services/biens/app/Http/Controllers/MediaController.php`
+- `services/biens/app/Http/Requests/AjouterMediaRequest.php`
+- `services/biens/app/Models/Media.php`
+- `services/biens/database/migrations/2026_12_17_000010_create_medias_table.php`
+- `services/biens/tests/Feature/MediaTest.php`
+- `frontend/src/features/biens/pages/DetailBienPage.jsx`
+- `frontend/src/features/biens/components/GaleriePhotos.jsx`
+- `frontend/src/features/biens/api/biensApi.js`
+
+### IMMO-20 — [biens] Vue 3D intérieure et vue extérieure
+
+- `services/biens/app/Http/Controllers/Modele3dController.php`
+- `services/biens/app/Http/Requests/AjouterModele3dRequest.php`
+- `services/biens/app/Services/Conversion3dService.php`
+- `services/biens/app/Models/Modele3d.php`
+- `services/biens/app/Events/Modele3dConverti.php`
+- `services/biens/database/migrations/2026_12_17_000011_create_modeles_3d_table.php`
+- `services/biens/tests/Feature/Modele3dTest.php`
+- `frontend/src/features/biens/pages/DetailBienPage.jsx`
+- `frontend/src/features/biens/components/Visionneuse3D.jsx`
+- `frontend/src/features/biens/api/biensApi.js`
+
+### IMMO-21 — [biens] Description automatique avec Ollama
+
+- `services/biens/app/Http/Controllers/DescriptionController.php`
+- `services/biens/app/Http/Requests/GenererDescriptionRequest.php`
+- `services/biens/app/Services/DescriptionIaService.php`
+- `services/biens/tests/Feature/DescriptionTest.php`
+- `frontend/src/features/biens/api/biensApi.js`
+
+### IMMO-22 — [biens] Dockerfile du service
+
+- `services/biens/Dockerfile`
+
+### IMMO-23 — [biens] Tests du service
+
+- (aucun fichier)
+
+### IMMO-24 — [visites] Créer la base visites_db
+
+- `services/visites/.env.example`
+- `services/visites/database/migrations/2026_12_17_000012_create_creneaux_table.php`
+- `services/visites/database/migrations/2026_12_17_000013_create_visites_table.php`
+- `services/visites/database/migrations/2026_12_17_000014_create_historiques_visites_table.php`
+- `services/visites/database/migrations/2026_12_17_000015_create_avis_table.php`
+- `services/visites/database/migrations/2026_12_17_000016_create_bons_visite_table.php`
+- `infra/mysql/creer-bases.sql`
+
+### IMMO-25 — [visites] Créneaux de disponibilité des agents
+
+- `services/visites/app/Http/Controllers/CreneauController.php`
+- `services/visites/app/Http/Requests/CreerCreneauRequest.php`
+- `services/visites/app/Http/Requests/ModifierCreneauRequest.php`
+- `services/visites/app/Models/Creneau.php`
+- `services/visites/database/migrations/2026_12_17_000012_create_creneaux_table.php`
+- `services/visites/tests/Feature/CreneauTest.php`
+- `frontend/src/features/visites/pages/CalendrierAgencePage.jsx`
+- `frontend/src/features/visites/components/ChoixCreneau.jsx`
+- `frontend/src/features/visites/api/visitesApi.js`
+
+### IMMO-26 — [visites] Réservation, confirmation, annulation et report
+
+- `services/visites/app/Http/Controllers/VisiteController.php`
+- `services/visites/app/Http/Requests/ReserverVisiteRequest.php`
+- `services/visites/app/Http/Requests/ReporterVisiteRequest.php`
+- `services/visites/app/Http/Requests/AnnulerVisiteRequest.php`
+- `services/visites/app/Services/ReservationVisiteService.php`
+- `services/visites/app/Models/Visite.php`
+- `services/visites/app/Models/HistoriqueVisite.php`
+- `services/visites/app/Policies/VisitePolicy.php`
+- `services/visites/app/Events/VisiteReservee.php`
+- `services/visites/app/Events/VisiteConfirmee.php`
+- `services/visites/app/Events/VisiteAnnulee.php`
+- `services/visites/app/Events/VisiteReportee.php`
+- `services/visites/database/migrations/2026_12_17_000013_create_visites_table.php`
+- `services/visites/database/migrations/2026_12_17_000014_create_historiques_visites_table.php`
+- `services/visites/tests/Feature/VisiteTest.php`
+- `frontend/src/features/visites/pages/MesVisitesPage.jsx`
+- `frontend/src/features/visites/components/ChoixCreneau.jsx`
+- `frontend/src/features/visites/api/visitesApi.js`
+
+### IMMO-27 — [visites] Calendrier des visites pour l'agence
+
+- `services/visites/app/Http/Controllers/VisiteController.php`
+- `services/visites/app/Http/Requests/CalendrierVisitesRequest.php`
+- `services/visites/app/Services/ReservationVisiteService.php`
+- `services/visites/tests/Feature/VisiteTest.php`
+- `frontend/src/features/visites/pages/CalendrierAgencePage.jsx`
+- `frontend/src/features/visites/api/visitesApi.js`
+
+### IMMO-28 — [visites] Bon de visite en PDF
+
+- `services/visites/app/Http/Controllers/BonVisiteController.php`
+- `services/visites/app/Services/BonVisitePdfService.php`
+- `services/visites/app/Models/BonVisite.php`
+- `services/visites/database/migrations/2026_12_17_000016_create_bons_visite_table.php`
+- `services/visites/tests/Feature/BonVisiteTest.php`
+- `frontend/src/features/visites/pages/MesVisitesPage.jsx`
+- `frontend/src/features/visites/api/visitesApi.js`
+
+### IMMO-29 — [visites] Avis après visite
+
+- `services/visites/app/Http/Controllers/AvisController.php`
+- `services/visites/app/Http/Requests/CreerAvisRequest.php`
+- `services/visites/app/Models/Avis.php`
+- `services/visites/app/Events/AvisPublie.php`
+- `services/visites/database/migrations/2026_12_17_000015_create_avis_table.php`
+- `services/visites/tests/Feature/AvisTest.php`
+- `frontend/src/features/visites/components/FormulaireAvis.jsx`
+- `frontend/src/features/visites/api/visitesApi.js`
+
+### IMMO-30 — [visites] Dockerfile du service
+
+- `services/visites/Dockerfile`
+
+### IMMO-31 — [visites] Tests du service
+
+- (aucun fichier)
+
+### IMMO-32 — [paiements] Créer la base paiements_db
+
+- `services/paiements/.env.example`
+- `services/paiements/database/migrations/2026_12_17_000017_create_moyens_paiement_table.php`
+- `services/paiements/database/migrations/2026_12_17_000018_create_locations_table.php`
+- `services/paiements/database/migrations/2026_12_17_000019_create_echeances_table.php`
+- `services/paiements/database/migrations/2026_12_17_000020_create_transactions_table.php`
+- `services/paiements/database/migrations/2026_12_17_000021_create_contrats_table.php`
+- `services/paiements/database/migrations/2026_12_17_000022_create_factures_table.php`
+- `infra/mysql/creer-bases.sql`
+
+### IMMO-33 — [paiements] Enregistrement de la carte (tokenisation)
+
+- `services/paiements/app/Http/Controllers/MoyenPaiementController.php`
+- `services/paiements/app/Http/Controllers/WebhookPayzoneController.php`
+- `services/paiements/app/Http/Requests/EnregistrerMoyenPaiementRequest.php`
+- `services/paiements/app/Http/Requests/WebhookPayzoneRequest.php`
+- `services/paiements/app/Services/PayzoneService.php`
+- `services/paiements/app/Models/MoyenPaiement.php`
+- `services/paiements/app/Events/MoyenPaiementEnregistre.php`
+- `services/paiements/database/migrations/2026_12_17_000017_create_moyens_paiement_table.php`
+- `services/paiements/tests/Feature/MoyenPaiementTest.php`
+- `services/paiements/tests/Feature/WebhookPayzoneTest.php`
+- `frontend/src/features/paiements/components/EnregistrerCarte.jsx`
+- `frontend/src/features/paiements/api/paiementsApi.js`
+
+### IMMO-34 — [paiements] Location courte : prélèvement au checkout
+
+- `services/paiements/app/Http/Controllers/LocationController.php`
+- `services/paiements/app/Http/Controllers/WebhookPayzoneController.php`
+- `services/paiements/app/Http/Requests/CreerLocationRequest.php`
+- `services/paiements/app/Http/Requests/WebhookPayzoneRequest.php`
+- `services/paiements/app/Services/PrelevementCourtService.php`
+- `services/paiements/app/Models/Location.php`
+- `services/paiements/app/Models/Transaction.php`
+- `services/paiements/app/Events/PaiementReussi.php`
+- `services/paiements/app/Events/PaiementEchoue.php`
+- `services/paiements/database/migrations/2026_12_17_000018_create_locations_table.php`
+- `services/paiements/database/migrations/2026_12_17_000020_create_transactions_table.php`
+- `services/paiements/tests/Feature/LocationTest.php`
+- `services/paiements/tests/Feature/WebhookPayzoneTest.php`
+- `frontend/src/features/paiements/pages/MesLocationsPage.jsx`
+- `frontend/src/features/paiements/api/paiementsApi.js`
+
+### IMMO-35 — [paiements] Location longue : prélèvement mensuel
+
+- `services/paiements/app/Http/Controllers/LocationController.php`
+- `services/paiements/app/Http/Controllers/WebhookPayzoneController.php`
+- `services/paiements/app/Http/Requests/CreerLocationRequest.php`
+- `services/paiements/app/Http/Requests/WebhookPayzoneRequest.php`
+- `services/paiements/app/Services/PrelevementMensuelService.php`
+- `services/paiements/app/Models/Location.php`
+- `services/paiements/app/Models/Echeance.php`
+- `services/paiements/app/Models/Transaction.php`
+- `services/paiements/app/Events/PaiementReussi.php`
+- `services/paiements/app/Events/PaiementEchoue.php`
+- `services/paiements/app/Jobs/PreleverEcheanceJob.php`
+- `services/paiements/database/migrations/2026_12_17_000018_create_locations_table.php`
+- `services/paiements/database/migrations/2026_12_17_000019_create_echeances_table.php`
+- `services/paiements/database/migrations/2026_12_17_000020_create_transactions_table.php`
+- `services/paiements/tests/Feature/LocationTest.php`
+- `services/paiements/tests/Feature/PreleverEcheanceTest.php`
+- `services/paiements/tests/Feature/WebhookPayzoneTest.php`
+- `frontend/src/features/paiements/pages/MesLocationsPage.jsx`
+- `frontend/src/features/paiements/api/paiementsApi.js`
+
+### IMMO-36 — [paiements] Contrat et signature électronique
+
+- `services/paiements/app/Http/Controllers/ContratController.php`
+- `services/paiements/app/Http/Requests/CreerContratRequest.php`
+- `services/paiements/app/Services/DocuSealService.php`
+- `services/paiements/app/Models/Contrat.php`
+- `services/paiements/app/Events/ContratSigne.php`
+- `services/paiements/database/migrations/2026_12_17_000021_create_contrats_table.php`
+- `services/paiements/tests/Feature/ContratTest.php`
+- `frontend/src/features/paiements/components/SignatureContrat.jsx`
+- `frontend/src/features/paiements/api/paiementsApi.js`
+
+### IMMO-37 — [paiements] Factures PDF
+
+- `services/paiements/app/Http/Controllers/FactureController.php`
+- `services/paiements/app/Services/FacturePdfService.php`
+- `services/paiements/app/Models/Facture.php`
+- `services/paiements/app/Events/FactureEmise.php`
+- `services/paiements/database/migrations/2026_12_17_000022_create_factures_table.php`
+- `services/paiements/tests/Feature/FactureTest.php`
+- `frontend/src/features/paiements/pages/MesFacturesPage.jsx`
+- `frontend/src/features/paiements/api/paiementsApi.js`
+
+### IMMO-38 — [paiements] Dockerfile du service
+
+- `services/paiements/Dockerfile`
+
+### IMMO-39 — [paiements] Tests du service
+
+- (aucun fichier)
+
+### IMMO-40 — [notifications] Créer la base notifications_db
+
+- `services/notifications/.env.example`
+- `services/notifications/database/migrations/2026_12_17_000023_create_modeles_messages_table.php`
+- `services/notifications/database/migrations/2026_12_17_000024_create_notifications_table.php`
+- `services/notifications/database/migrations/2026_12_17_000025_create_rappels_table.php`
+- `infra/mysql/creer-bases.sql`
+
+### IMMO-41 — [notifications] Écouter les événements RabbitMQ
+
+- `services/auth/app/Events/UtilisateurInscrit.php`
+- `services/auth/app/Events/ReinitialisationMotDePasseDemandee.php`
+- `services/visites/app/Events/VisiteReservee.php`
+- `services/visites/app/Events/VisiteConfirmee.php`
+- `services/visites/app/Events/VisiteAnnulee.php`
+- `services/visites/app/Events/VisiteReportee.php`
+- `services/paiements/app/Events/PaiementReussi.php`
+- `services/paiements/app/Events/PaiementEchoue.php`
+- `services/paiements/app/Events/ContratSigne.php`
+- `services/paiements/app/Events/FactureEmise.php`
+- `services/notifications/app/Listeners/EnvoyerEmailVerification.php`
+- `services/notifications/app/Listeners/EnvoyerEmailVisite.php`
+- `services/notifications/app/Listeners/EnvoyerEmailContrat.php`
+- `services/notifications/app/Listeners/EnvoyerEmailPaiement.php`
+- `services/notifications/app/Console/Commands/EcouterRabbitmqCommand.php`
+- `services/notifications/tests/Feature/EmailTest.php`
+- `infra/rabbitmq/rabbitmq.conf`
+
+### IMMO-42 — [notifications] Envoi des emails automatiques
+
+- `services/notifications/app/Services/EmailService.php`
+- `services/notifications/app/Models/ModeleMessage.php`
+- `services/notifications/app/Models/Notification.php`
+- `services/notifications/app/Events/EmailEnvoye.php`
+- `services/notifications/app/Listeners/EnvoyerEmailVerification.php`
+- `services/notifications/app/Listeners/EnvoyerEmailVisite.php`
+- `services/notifications/app/Listeners/EnvoyerEmailContrat.php`
+- `services/notifications/app/Listeners/EnvoyerEmailPaiement.php`
+- `services/notifications/database/migrations/2026_12_17_000023_create_modeles_messages_table.php`
+- `services/notifications/database/migrations/2026_12_17_000024_create_notifications_table.php`
+- `services/notifications/tests/Feature/EmailTest.php`
+
+### IMMO-43 — [notifications] Rappel 24h avant la visite
+
+- `services/visites/app/Events/VisiteConfirmee.php`
+- `services/notifications/app/Services/RappelVisiteService.php`
+- `services/notifications/app/Models/Rappel.php`
+- `services/notifications/app/Events/RappelEnvoye.php`
+- `services/notifications/app/Jobs/EnvoyerRappelVisiteJob.php`
+- `services/notifications/database/migrations/2026_12_17_000025_create_rappels_table.php`
+- `services/notifications/tests/Feature/RappelVisiteTest.php`
+
+### IMMO-44 — [notifications] Ajout à Google Calendar
+
+- `services/notifications/app/Services/CalendrierIcsService.php`
+- `services/notifications/tests/Feature/CalendrierIcsTest.php`
+
+### IMMO-45 — [notifications] Dockerfile du service
+
+- `services/notifications/Dockerfile`
+- `services/notifications/app/Http/Controllers/SanteController.php`
+- `services/notifications/tests/Feature/SanteTest.php`
+
+### IMMO-46 — [notifications] Tests du service
+
+- (aucun fichier)
+
+### IMMO-47 — [infra] Le docker-compose.yml unique
+
+- `docker-compose.microservices.yml`
+- `infra/rabbitmq/rabbitmq.conf`
+
+### IMMO-48 — [infra] API Gateway avec Traefik
+
+- `docker-compose.microservices.yml`
+- `infra/traefik/traefik.yml`
+
+### IMMO-49 — [infra] Secrets dans .env
+
+- `services/auth/.env.example`
+- `services/biens/.env.example`
+- `services/visites/.env.example`
+- `services/paiements/.env.example`
+- `services/notifications/.env.example`
+- `docker-compose.microservices.yml`
+- `.env.example`
+
+### IMMO-50 — [infra] Pipeline CI Jenkins
+
+- Aucun fichier créé ici : le `Jenkinsfile` et le `Dockerfile.jenkins` existants de `Projet-devops/` seront repris puis adaptés aux 5 services.
+
+### IMMO-51 — [infra] Supervision Prometheus et Grafana
+
+- `services/notifications/app/Http/Controllers/SanteController.php`
+- `docker-compose.microservices.yml`
+- `infra/prometheus/prometheus.yml`
+- `infra/grafana/provisioning/datasources/prometheus.yml`
+
