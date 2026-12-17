@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Services;
+
+use App\Auth\UtilisateurJwt;
+use App\Events\BienCree;
+use App\Events\BienModifie;
+use App\Events\BienSupprime;
+use App\Models\Bien;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Rôle : crée, modifie et supprime une annonce avec ses caractéristiques et sa localisation.
+ * Ticket Jira : IMMO-16
+ *
+ * Chaque écriture se fait dans une transaction : un bien n'existe jamais sans ses caractéristiques.
+ * Les événements partent après le commit, pour ne jamais annoncer un bien qui n'a pas été enregistré.
+ */
+class BienService
+{
+    private const RELATIONS = ['caracteristiques', 'localisation'];
+
+    public function creer(UtilisateurJwt $auteur, array $donnees): Bien
+    {
+        $bien = DB::transaction(function () use ($auteur, $donnees) {
+            $bien = new Bien(Arr::except($donnees, self::RELATIONS));
+            // Le propriétaire vient du jeton, jamais du corps de la requête.
+            $bien->agence_id = $auteur->agenceId;
+            $bien->agent_id = $auteur->role === 'agent' ? $auteur->id : null;
+            $bien->save();
+
+            $bien->caracteristique()->create($donnees['caracteristiques']);
+            $bien->localisation()->create($donnees['localisation']);
+
+            return $bien;
+        });
+
+        BienCree::dispatch($bien->id, $bien->agence_id);
+
+        // refresh : relit les valeurs par défaut posées par MySQL (statut = brouillon) au lieu de renvoyer null.
+        return $bien->refresh()->load(['caracteristique', 'localisation']);
+    }
+
+    public function modifier(Bien $bien, array $donnees): Bien
+    {
+        DB::transaction(function () use ($bien, $donnees) {
+            $bien->fill(Arr::except($donnees, self::RELATIONS))->save();
+
+            if (isset($donnees['caracteristiques'])) {
+                $bien->caracteristique()->updateOrCreate([], $donnees['caracteristiques']);
+            }
+
+            if (isset($donnees['localisation'])) {
+                $bien->localisation()->updateOrCreate([], $donnees['localisation']);
+            }
+        });
+
+        BienModifie::dispatch($bien->id, $bien->agence_id);
+
+        return $bien->refresh()->load(['caracteristique', 'localisation']);
+    }
+
+    public function supprimer(Bien $bien): void
+    {
+        $bienId = $bien->id;
+        $agenceId = $bien->agence_id;
+
+        // Caractéristiques, localisation, médias et modèles 3D sont supprimés par la base (ON DELETE CASCADE).
+        $bien->delete();
+
+        BienSupprime::dispatch($bienId, $agenceId);
+    }
+}

@@ -15,7 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Pas de page de connexion dans un service API : un visiteur non authentifié reçoit 401, sans redirection.
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Service API uniquement : toutes les erreurs sont rendues en JSON.
