@@ -1,0 +1,8 @@
+/* Rôle : complément de style de la carte d'annonce (la base .carte-bien vient de src/styles/composants.css).
+   Tickets Jira : IMMO-16, IMMO-17 */
+
+.carte-annonce-details {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}

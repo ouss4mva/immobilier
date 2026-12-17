@@ -9,7 +9,7 @@ L'application actuelle reste dans `Projet-devops/`, non modifiée.
 - Frontend : `frontend/src/features/<nom>/{pages,components,api}`. Le code partagé existant (`src/api/axios.js`, `src/context/AuthContext.jsx`, `src/components/`, `src/styles/`) sera repris de `Projet-devops/frontend` sans être recréé ; `src/shared/` ne reçoit que ce qui sert à plusieurs features.
 - Gateway : Traefik route `http://localhost:8088/api/<nom>` vers le service `<nom>`.
 - Un dossier sans fichier contient un `.gitkeep` qui explique à quoi il servira.
-- Service biens (IMMO-15 et IMMO-16 faits) : application Laravel complète ; ses tests tournent sur MySQL 8 (base `biens_test`), car le schéma utilise un index spatial et `ST_Distance_Sphere`.
+- Service biens (IMMO-15, IMMO-16 et IMMO-17 faits) : application Laravel complète ; ses tests tournent sur MySQL 8 (base `biens_test`), car le schéma utilise un index spatial et `ST_Distance_Sphere`.
 - JWT entre services : le service auth signe en RS256 avec sa clé privée ; chaque service vérifie avec la clé publique (`AUTH_JWT_PUBLIC_KEY`). Claims attendus : `sub` (id utilisateur), `role` (client, agent, admin_agence, super_admin), `agence_id` (ou null), `exp`.
 - Commandes git de chaque branche, de sa création au pull : `gitcmd.md`.
 
@@ -34,12 +34,16 @@ immobilier/
 │       │   │   ├── api/
 │       │   │   │   └── biensApi.js   (IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21)
 │       │   │   ├── components/
+│       │   │   │   ├── CarteAnnonce.css   (IMMO-16, IMMO-17)
+│       │   │   │   ├── CarteAnnonce.jsx   (IMMO-16, IMMO-17)
 │       │   │   │   ├── CarteInteractive.jsx   (IMMO-18)
+│       │   │   │   ├── FiltresBiens.css   (IMMO-16, IMMO-17)
 │       │   │   │   ├── FiltresBiens.jsx   (IMMO-17)
 │       │   │   │   ├── GaleriePhotos.jsx   (IMMO-19)
 │       │   │   │   └── Visionneuse3D.jsx   (IMMO-20)
 │       │   │   └── pages/
 │       │   │       ├── DetailBienPage.jsx   (IMMO-16, IMMO-19, IMMO-20)
+│       │   │       ├── ListeBiensPage.css   (IMMO-16, IMMO-17)
 │       │   │       └── ListeBiensPage.jsx   (IMMO-16, IMMO-17, IMMO-18)
 │       │   ├── paiements/
 │       │   │   ├── api/
@@ -211,7 +215,7 @@ immobilier/
 │   │   │   ├── .htaccess   (IMMO-2)
 │   │   │   └── index.php   (IMMO-2, IMMO-15)
 │   │   ├── routes/
-│   │   │   └── api.php   (IMMO-2, IMMO-16)
+│   │   │   └── api.php   (IMMO-2, IMMO-16, IMMO-17)
 │   │   ├── storage/
 │   │   │   ├── app/
 │   │   │   │   ├── private/
@@ -234,6 +238,8 @@ immobilier/
 │   │   │   └── logs/
 │   │   │       └── .gitignore   (IMMO-2)
 │   │   ├── tests/
+│   │   │   ├── Concerns/
+│   │   │   │   └── CreeDesBiens.php   (IMMO-23, IMMO-16, IMMO-17)
 │   │   │   ├── Feature/
 │   │   │   │   ├── BaseBiensTest.php   (IMMO-15, IMMO-23)
 │   │   │   │   ├── BienTest.php   (IMMO-23, IMMO-16)
@@ -442,7 +448,7 @@ Les chemins backend sont relatifs à `services/<service>/` (dossiers standard ci
 | Import du dataset | IMMO-15 | biens | — | — | — | — (seeder DatasetBiensSeeder) | — | Bien, Caracteristique, Localisation | toutes les migrations de biens | — |
 | Annonces (CRUD) | IMMO-16 | biens | ListeBiensPage.jsx, DetailBienPage.jsx | biensApi.js | routes/api.php | BienController + CreerBienRequest, ModifierBienRequest (droits : BienPolicy ; JSON : BienResource) | BienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | BienTest |
 | Vérification du JWT dans biens | IMMO-16 (émis par IMMO-8) | biens | — | — | routes/api.php (middleware auth:jwt) | — (AuthJwtServiceProvider, config/jwt.php, config/auth.php) | VerificationJwtService | UtilisateurJwt (app/Auth, pas de table) | — | BienTest |
-| Filtres de recherche | IMMO-17 | biens | ListeBiensPage.jsx + FiltresBiens.jsx | biensApi.js | routes/api.php | RechercheBienController + RechercheBienRequest | FiltreBienService | Bien, Caracteristique | create_biens, create_caracteristiques | RechercheBienTest |
+| Filtres de recherche | IMMO-17 | biens | ListeBiensPage.jsx + FiltresBiens.jsx, CarteAnnonce.jsx | biensApi.js | routes/api.php (GET /api/biens/recherche) | RechercheBienController + RechercheBienRequest (JSON : BienResource) | FiltreBienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | RechercheBienTest |
 | Carte / autour de moi | IMMO-18 | biens | ListeBiensPage.jsx + CarteInteractive.jsx | biensApi.js | routes/api.php | RechercheBienController + AutourDeMoiRequest | AutourDeMoiService | Localisation | create_localisations | RechercheBienTest |
 | Galerie photos / plan 2D | IMMO-19 | biens | DetailBienPage.jsx + GaleriePhotos.jsx | biensApi.js | routes/api.php | MediaController + AjouterMediaRequest | — | Media | create_medias | MediaTest |
 | Vue 3D | IMMO-20 | biens | DetailBienPage.jsx + Visionneuse3D.jsx | biensApi.js | routes/api.php | Modele3dController + AjouterModele3dRequest | Conversion3dService | Modele3d | create_modeles_3d | Modele3dTest |
@@ -733,9 +739,15 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/app/Services/BienService.php`
 - `services/biens/app/Providers/AuthJwtServiceProvider.php`
 - `services/biens/app/Http/Resources/BienResource.php`
+- `services/biens/tests/Concerns/CreeDesBiens.php`
+- `frontend/src/features/biens/components/CarteAnnonce.jsx`
+- `frontend/src/features/biens/components/CarteAnnonce.css`
+- `frontend/src/features/biens/components/FiltresBiens.css`
+- `frontend/src/features/biens/pages/ListeBiensPage.css`
 
 ### IMMO-17 — [biens] Filtres de recherche
 
+- `services/biens/routes/api.php`
 - `services/biens/app/Http/Controllers/RechercheBienController.php`
 - `services/biens/app/Http/Requests/RechercheBienRequest.php`
 - `services/biens/app/Services/FiltreBienService.php`
@@ -743,6 +755,11 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `frontend/src/features/biens/pages/ListeBiensPage.jsx`
 - `frontend/src/features/biens/components/FiltresBiens.jsx`
 - `frontend/src/features/biens/api/biensApi.js`
+- `services/biens/tests/Concerns/CreeDesBiens.php`
+- `frontend/src/features/biens/components/CarteAnnonce.jsx`
+- `frontend/src/features/biens/components/CarteAnnonce.css`
+- `frontend/src/features/biens/components/FiltresBiens.css`
+- `frontend/src/features/biens/pages/ListeBiensPage.css`
 
 ### IMMO-18 — [biens] Carte interactive et « autour de moi »
 
@@ -802,6 +819,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/tests/Feature/DescriptionTest.php`
 - `services/biens/phpunit.xml`
 - `services/biens/tests/Feature/BaseBiensTest.php`
+- `services/biens/tests/Concerns/CreeDesBiens.php`
 
 ### IMMO-24 — [visites] Créer la base visites_db
 

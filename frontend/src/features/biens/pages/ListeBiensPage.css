@@ -1,0 +1,18 @@
+/* Rôle : mise en page propre à la liste des annonces (pagination).
+   Tickets Jira : IMMO-16, IMMO-17 */
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 20px;
+  margin-top: 32px;
+  color: var(--ink-2);
+}
+
+.pagination .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}

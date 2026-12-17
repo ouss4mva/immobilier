@@ -24,8 +24,8 @@ Dépôt : https://github.com/ouss4mva/immobilier · Branche principale : `main` 
 | IMMO-13 | Dockerfile du service | `IMMO-13-dockerfile-du-service` | À faire |
 | IMMO-14 | Tests du service | `IMMO-14-tests-du-service` | À faire |
 | IMMO-15 | Créer la base biens_db et importer le dataset | `ServiceBiens` | Fusionnée (PR #1) |
-| IMMO-16 | CRUD des annonces avec caractéristiques | `CRUD-biens` | En cours |
-| IMMO-17 | Filtres de recherche | `IMMO-17-filtres-de-recherche` | À faire |
+| IMMO-16 | CRUD des annonces avec caractéristiques | `CRUD-biens` | Fusionnée (PR #2) |
+| IMMO-17 | Filtres de recherche | `filtre-recherche` | En cours |
 | IMMO-18 | Carte interactive et « autour de moi » | `IMMO-18-carte-interactive-et-autour-de-moi` | À faire |
 | IMMO-19 | Galerie de photos et plan 2D | `IMMO-19-galerie-de-photos-et-plan-2d` | À faire |
 | IMMO-20 | Vue 3D intérieure et vue extérieure | `IMMO-20-vue-3d-interieure-et-vue-exterieure` | À faire |
@@ -412,9 +412,9 @@ git push origin --delete ServiceBiens
 
 ### IMMO-16 — CRUD des annonces avec caractéristiques
 
-Branche : `CRUD-biens` · État : **En cours**
+Branche : `CRUD-biens` · État : **Fusionnée (PR #2)**
 
-> Branche déjà créée depuis `main` à jour (étapes 1 et 2 faites). Reprendre à l'étape 3.
+> Déjà fusionnée dans `main` (PR #2). Il ne reste que l'étape 8 (supprimer la branche).
 
 ```bash
 # 1. Partir d'un main à jour
@@ -452,7 +452,9 @@ git push origin --delete CRUD-biens
 
 ### IMMO-17 — Filtres de recherche
 
-Branche : `IMMO-17-filtres-de-recherche` · État : **À faire**
+Branche : `filtre-recherche` · État : **En cours**
+
+> Branche déjà créée depuis `main` à jour (étapes 1 et 2 faites). Reprendre à l'étape 3.
 
 ```bash
 # 1. Partir d'un main à jour
@@ -460,14 +462,14 @@ git checkout main
 git pull origin main
 
 # 2. Créer la branche et aller dessus
-git checkout -b IMMO-17-filtres-de-recherche
+git checkout -b filtre-recherche
 
 # 3. Après le travail : voir ce qui a changé
 git status
 git diff
 
 # 4. Ajouter uniquement les dossiers du ticket, puis commiter
-git add services/biens frontend/src/features/biens STRUCTURE.md
+git add services/biens frontend/src/features/biens gitcmd.md STRUCTURE.md
 git status
 git commit -m "IMMO-17 : Filtres de recherche"
 
@@ -476,16 +478,16 @@ git fetch origin
 git merge origin/main
 
 # 6. Pousser la branche (-u seulement au premier push)
-git push -u origin IMMO-17-filtres-de-recherche
+git push -u origin filtre-recherche
 
 # 7. Ouvrir la pull request vers main
-#    https://github.com/ouss4mva/immobilier/compare/main...IMMO-17-filtres-de-recherche?expand=1
+#    https://github.com/ouss4mva/immobilier/compare/main...filtre-recherche?expand=1
 
 # 8. Après la fusion sur GitHub : revenir sur main, récupérer, supprimer la branche
 git checkout main
 git pull origin main
-git branch -d IMMO-17-filtres-de-recherche
-git push origin --delete IMMO-17-filtres-de-recherche
+git branch -d filtre-recherche
+git push origin --delete filtre-recherche
 ```
 
 ### IMMO-18 — Carte interactive et « autour de moi »

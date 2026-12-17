@@ -9,6 +9,7 @@ use App\Models\Bien;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Tests\Concerns\CreeDesBiens;
 use Tests\TestCase;
 
 /**
@@ -17,6 +18,7 @@ use Tests\TestCase;
  */
 class BienTest extends TestCase
 {
+    use CreeDesBiens;
     use RefreshDatabase;
 
     private const AGENCE_A = 10;
@@ -255,21 +257,5 @@ class BienTest extends TestCase
                 'longitude' => -7.6320,
             ],
         ];
-    }
-
-    private function creerBien(int $agenceId, array $valeurs = []): Bien
-    {
-        $bien = new Bien($valeurs + [
-            'titre' => 'Appartement 3 pièces',
-            'type_bien' => 'appartement',
-            'transaction' => 'location_longue',
-            'prix' => 6500,
-        ]);
-        $bien->agence_id = $agenceId;
-        $bien->save();
-        $bien->caracteristique()->create(['surface' => 85, 'nb_chambres' => 2, 'nb_salles_bain' => 1]);
-        $bien->localisation()->create(['ville' => 'Casablanca', 'latitude' => 33.5850, 'longitude' => -7.6320]);
-
-        return $bien;
     }
 }
