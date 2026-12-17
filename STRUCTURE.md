@@ -1,7 +1,7 @@
 # STRUCTURE — architecture microservices Immobilier
 
 Squelette de la future architecture (5 services Laravel 13 / PHP 8.4, frontend React + Vite en JSX).
-Aucun fichier ne contient de logique métier : chaque classe ou composant est vide et porte en commentaire son rôle et son ticket Jira.
+Hors tickets déjà faits (listés dans les conventions), chaque classe ou composant est vide et porte en commentaire son rôle et son ticket Jira.
 L'application actuelle reste dans `Projet-devops/`, non modifiée.
 
 **Conventions**
@@ -9,6 +9,7 @@ L'application actuelle reste dans `Projet-devops/`, non modifiée.
 - Frontend : `frontend/src/features/<nom>/{pages,components,api}`. Le code partagé existant (`src/api/axios.js`, `src/context/AuthContext.jsx`, `src/components/`, `src/styles/`) sera repris de `Projet-devops/frontend` sans être recréé ; `src/shared/` ne reçoit que ce qui sert à plusieurs features.
 - Gateway : Traefik route `http://localhost:8088/api/<nom>` vers le service `<nom>`.
 - Un dossier sans fichier contient un `.gitkeep` qui explique à quoi il servira.
+- Service biens (IMMO-15 fait) : application Laravel complète ; ses tests tournent sur MySQL 8 (base `biens_test`), car le schéma utilise un index spatial et `ST_Distance_Sphere`.
 
 ## 1. Arborescence complète
 
@@ -127,15 +128,15 @@ immobilier/
 │   │   │   └── api.php   (IMMO-1)
 │   │   ├── tests/
 │   │   │   ├── Feature/
-│   │   │   │   ├── AgenceTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-11)
-│   │   │   │   ├── AgentTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-11)
-│   │   │   │   ├── ChiffrementCinTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-12)
-│   │   │   │   ├── ConnexionTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-8)
-│   │   │   │   ├── GoogleTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-9)
-│   │   │   │   ├── InscriptionTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-8, IMMO-10)
-│   │   │   │   ├── MotDePasseTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-10)
-│   │   │   │   └── ProfilTest.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11, IMMO-10)
-│   │   │   └── TestCase.php   (ConnexionTest,teste la connexion et la déconnexion.,8,InscriptionTest,teste l'inscription et la vérification de l'email.,8,10,GoogleTest,teste la connexion avec Google.,9,MotDePasseTest,teste le mot de passe oublié et la réinitialisation.,10,ProfilTest,teste la consultation et la modification du profil.,10,ChiffrementCinTest,teste le chiffrement du CIN et de la date de naissance.,12,AgenceTest,teste la gestion des agences.,11,AgentTest,teste la gestion des agents.,11)
+│   │   │   │   ├── AgenceTest.php   (IMMO-14, IMMO-11)
+│   │   │   │   ├── AgentTest.php   (IMMO-14, IMMO-11)
+│   │   │   │   ├── ChiffrementCinTest.php   (IMMO-14, IMMO-12)
+│   │   │   │   ├── ConnexionTest.php   (IMMO-14, IMMO-8)
+│   │   │   │   ├── GoogleTest.php   (IMMO-14, IMMO-9)
+│   │   │   │   ├── InscriptionTest.php   (IMMO-14, IMMO-8, IMMO-10)
+│   │   │   │   ├── MotDePasseTest.php   (IMMO-14, IMMO-10)
+│   │   │   │   └── ProfilTest.php   (IMMO-14, IMMO-10)
+│   │   │   └── TestCase.php   (IMMO-14)
 │   │   ├── .env.example   (IMMO-7, IMMO-49)
 │   │   ├── composer.json   (IMMO-1)
 │   │   └── Dockerfile   (IMMO-13)
@@ -167,11 +168,11 @@ immobilier/
 │   │   │   ├── Listeners/
 │   │   │   │   └── .gitkeep   (IMMO-2)
 │   │   │   ├── Models/
-│   │   │   │   ├── Bien.php   (IMMO-16)
-│   │   │   │   ├── Caracteristique.php   (IMMO-16)
-│   │   │   │   ├── Localisation.php   (IMMO-18)
-│   │   │   │   ├── Media.php   (IMMO-19)
-│   │   │   │   └── Modele3d.php   (IMMO-20)
+│   │   │   │   ├── Bien.php   (IMMO-15, IMMO-16)
+│   │   │   │   ├── Caracteristique.php   (IMMO-15, IMMO-16)
+│   │   │   │   ├── Localisation.php   (IMMO-15, IMMO-18)
+│   │   │   │   ├── Media.php   (IMMO-15, IMMO-19)
+│   │   │   │   └── Modele3d.php   (IMMO-15, IMMO-20)
 │   │   │   ├── Policies/
 │   │   │   │   └── BienPolicy.php   (IMMO-16)
 │   │   │   └── Services/
@@ -179,6 +180,11 @@ immobilier/
 │   │   │       ├── Conversion3dService.php   (IMMO-20)
 │   │   │       ├── DescriptionIaService.php   (IMMO-21)
 │   │   │       └── FiltreBienService.php   (IMMO-17)
+│   │   ├── bootstrap/
+│   │   │   ├── cache/
+│   │   │   │   └── .gitignore   (IMMO-2)
+│   │   │   ├── app.php   (IMMO-2, IMMO-15)
+│   │   │   └── providers.php   (IMMO-2)
 │   │   ├── database/
 │   │   │   ├── migrations/
 │   │   │   │   ├── 2026_12_17_000007_create_biens_table.php   (IMMO-15, IMMO-16)
@@ -188,19 +194,49 @@ immobilier/
 │   │   │   │   └── 2026_12_17_000011_create_modeles_3d_table.php   (IMMO-15, IMMO-20)
 │   │   │   └── seeders/
 │   │   │       └── DatasetBiensSeeder.php   (IMMO-15)
+│   │   ├── public/
+│   │   │   ├── .htaccess   (IMMO-2)
+│   │   │   └── index.php   (IMMO-2, IMMO-15)
 │   │   ├── routes/
 │   │   │   └── api.php   (IMMO-2)
+│   │   ├── storage/
+│   │   │   ├── app/
+│   │   │   │   ├── private/
+│   │   │   │   │   └── .gitignore   (IMMO-2)
+│   │   │   │   ├── public/
+│   │   │   │   │   └── .gitignore   (IMMO-2)
+│   │   │   │   └── .gitignore   (IMMO-2)
+│   │   │   ├── framework/
+│   │   │   │   ├── cache/
+│   │   │   │   │   ├── data/
+│   │   │   │   │   │   └── .gitignore   (IMMO-2)
+│   │   │   │   │   └── .gitignore   (IMMO-2)
+│   │   │   │   ├── sessions/
+│   │   │   │   │   └── .gitignore   (IMMO-2)
+│   │   │   │   ├── testing/
+│   │   │   │   │   └── .gitignore   (IMMO-2)
+│   │   │   │   ├── views/
+│   │   │   │   │   └── .gitignore   (IMMO-2)
+│   │   │   │   └── .gitignore   (IMMO-2)
+│   │   │   └── logs/
+│   │   │       └── .gitignore   (IMMO-2)
 │   │   ├── tests/
 │   │   │   ├── Feature/
-│   │   │   │   ├── BienTest.php   (BienTest,teste le CRUD des annonces.,16,RechercheBienTest,teste les filtres et la recherche « autour de moi ».,17,18,MediaTest,teste la galerie de photos et le plan 2D.,19,Modele3dTest,teste les vues 3D.,20,DescriptionTest,teste la description automatique.,21, IMMO-16)
-│   │   │   │   ├── DescriptionTest.php   (BienTest,teste le CRUD des annonces.,16,RechercheBienTest,teste les filtres et la recherche « autour de moi ».,17,18,MediaTest,teste la galerie de photos et le plan 2D.,19,Modele3dTest,teste les vues 3D.,20,DescriptionTest,teste la description automatique.,21, IMMO-21)
-│   │   │   │   ├── MediaTest.php   (BienTest,teste le CRUD des annonces.,16,RechercheBienTest,teste les filtres et la recherche « autour de moi ».,17,18,MediaTest,teste la galerie de photos et le plan 2D.,19,Modele3dTest,teste les vues 3D.,20,DescriptionTest,teste la description automatique.,21, IMMO-19)
-│   │   │   │   ├── Modele3dTest.php   (BienTest,teste le CRUD des annonces.,16,RechercheBienTest,teste les filtres et la recherche « autour de moi ».,17,18,MediaTest,teste la galerie de photos et le plan 2D.,19,Modele3dTest,teste les vues 3D.,20,DescriptionTest,teste la description automatique.,21, IMMO-20)
-│   │   │   │   └── RechercheBienTest.php   (BienTest,teste le CRUD des annonces.,16,RechercheBienTest,teste les filtres et la recherche « autour de moi ».,17,18,MediaTest,teste la galerie de photos et le plan 2D.,19,Modele3dTest,teste les vues 3D.,20,DescriptionTest,teste la description automatique.,21, IMMO-17, IMMO-18)
-│   │   │   └── TestCase.php   (BienTest,teste le CRUD des annonces.,16,RechercheBienTest,teste les filtres et la recherche « autour de moi ».,17,18,MediaTest,teste la galerie de photos et le plan 2D.,19,Modele3dTest,teste les vues 3D.,20,DescriptionTest,teste la description automatique.,21)
+│   │   │   │   ├── BaseBiensTest.php   (IMMO-15, IMMO-23)
+│   │   │   │   ├── BienTest.php   (IMMO-23, IMMO-16)
+│   │   │   │   ├── DescriptionTest.php   (IMMO-23, IMMO-21)
+│   │   │   │   ├── MediaTest.php   (IMMO-23, IMMO-19)
+│   │   │   │   ├── Modele3dTest.php   (IMMO-23, IMMO-20)
+│   │   │   │   └── RechercheBienTest.php   (IMMO-23, IMMO-17, IMMO-18)
+│   │   │   └── TestCase.php   (IMMO-23)
+│   │   ├── .editorconfig   (IMMO-2)
 │   │   ├── .env.example   (IMMO-15, IMMO-49)
-│   │   ├── composer.json   (IMMO-2)
-│   │   └── Dockerfile   (IMMO-22)
+│   │   ├── .gitignore   (IMMO-2)
+│   │   ├── artisan   (IMMO-2, IMMO-15)
+│   │   ├── composer.json   (IMMO-2, IMMO-15)
+│   │   ├── composer.lock   (IMMO-2, IMMO-15)
+│   │   ├── Dockerfile   (IMMO-22)
+│   │   └── phpunit.xml   (IMMO-15, IMMO-23)
 │   ├── notifications/
 │   │   ├── app/
 │   │   │   ├── Console/
@@ -241,11 +277,11 @@ immobilier/
 │   │   │   └── api.php   (IMMO-5)
 │   │   ├── tests/
 │   │   │   ├── Feature/
-│   │   │   │   ├── CalendrierIcsTest.php   (SanteTest,teste la route de santé.,45,EmailTest,teste l'envoi des emails automatiques.,41,42,RappelVisiteTest,teste le rappel 24h avant la visite.,43,CalendrierIcsTest,teste le fichier .ics pour Google Calendar.,44, IMMO-44)
-│   │   │   │   ├── EmailTest.php   (SanteTest,teste la route de santé.,45,EmailTest,teste l'envoi des emails automatiques.,41,42,RappelVisiteTest,teste le rappel 24h avant la visite.,43,CalendrierIcsTest,teste le fichier .ics pour Google Calendar.,44, IMMO-41, IMMO-42)
-│   │   │   │   ├── RappelVisiteTest.php   (SanteTest,teste la route de santé.,45,EmailTest,teste l'envoi des emails automatiques.,41,42,RappelVisiteTest,teste le rappel 24h avant la visite.,43,CalendrierIcsTest,teste le fichier .ics pour Google Calendar.,44, IMMO-43)
-│   │   │   │   └── SanteTest.php   (SanteTest,teste la route de santé.,45,EmailTest,teste l'envoi des emails automatiques.,41,42,RappelVisiteTest,teste le rappel 24h avant la visite.,43,CalendrierIcsTest,teste le fichier .ics pour Google Calendar.,44, IMMO-45)
-│   │   │   └── TestCase.php   (SanteTest,teste la route de santé.,45,EmailTest,teste l'envoi des emails automatiques.,41,42,RappelVisiteTest,teste le rappel 24h avant la visite.,43,CalendrierIcsTest,teste le fichier .ics pour Google Calendar.,44)
+│   │   │   │   ├── CalendrierIcsTest.php   (IMMO-46, IMMO-44)
+│   │   │   │   ├── EmailTest.php   (IMMO-46, IMMO-41, IMMO-42)
+│   │   │   │   ├── RappelVisiteTest.php   (IMMO-46, IMMO-43)
+│   │   │   │   └── SanteTest.php   (IMMO-46, IMMO-45)
+│   │   │   └── TestCase.php   (IMMO-46)
 │   │   ├── .env.example   (IMMO-40, IMMO-49)
 │   │   ├── composer.json   (IMMO-5)
 │   │   └── Dockerfile   (IMMO-45)
@@ -301,13 +337,13 @@ immobilier/
 │   │   │   └── api.php   (IMMO-4)
 │   │   ├── tests/
 │   │   │   ├── Feature/
-│   │   │   │   ├── ContratTest.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35, IMMO-36)
-│   │   │   │   ├── FactureTest.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35, IMMO-37)
-│   │   │   │   ├── LocationTest.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35, IMMO-34, IMMO-35)
-│   │   │   │   ├── MoyenPaiementTest.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35, IMMO-33)
-│   │   │   │   ├── PreleverEcheanceTest.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35, IMMO-35)
-│   │   │   │   └── WebhookPayzoneTest.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35, IMMO-33, IMMO-34, IMMO-35)
-│   │   │   └── TestCase.php   (MoyenPaiementTest,teste l'enregistrement de la carte.,33,LocationTest,teste les locations courtes et longues.,34,35,PreleverEcheanceTest,teste le prélèvement mensuel.,35,ContratTest,teste le contrat et la signature.,36,FactureTest,teste les factures PDF.,37,WebhookPayzoneTest,teste la réception des webhooks Payzone.,33,34,35)
+│   │   │   │   ├── ContratTest.php   (IMMO-39, IMMO-36)
+│   │   │   │   ├── FactureTest.php   (IMMO-39, IMMO-37)
+│   │   │   │   ├── LocationTest.php   (IMMO-39, IMMO-34, IMMO-35)
+│   │   │   │   ├── MoyenPaiementTest.php   (IMMO-39, IMMO-33)
+│   │   │   │   ├── PreleverEcheanceTest.php   (IMMO-39, IMMO-35)
+│   │   │   │   └── WebhookPayzoneTest.php   (IMMO-39, IMMO-33, IMMO-34, IMMO-35)
+│   │   │   └── TestCase.php   (IMMO-39)
 │   │   ├── .env.example   (IMMO-32, IMMO-49)
 │   │   ├── composer.json   (IMMO-4)
 │   │   └── Dockerfile   (IMMO-38)
@@ -360,11 +396,11 @@ immobilier/
 │       │   └── api.php   (IMMO-3)
 │       ├── tests/
 │       │   ├── Feature/
-│       │   │   ├── AvisTest.php   (CreneauTest,teste la gestion des créneaux.,25,VisiteTest,teste la réservation, la confirmation, l’annulation, le report et le calendrier.,26,27,BonVisiteTest,teste le bon de visite en PDF.,28,AvisTest,teste les avis après visite.,29, IMMO-29)
-│       │   │   ├── BonVisiteTest.php   (CreneauTest,teste la gestion des créneaux.,25,VisiteTest,teste la réservation, la confirmation, l’annulation, le report et le calendrier.,26,27,BonVisiteTest,teste le bon de visite en PDF.,28,AvisTest,teste les avis après visite.,29, IMMO-28)
-│       │   │   ├── CreneauTest.php   (CreneauTest,teste la gestion des créneaux.,25,VisiteTest,teste la réservation, la confirmation, l’annulation, le report et le calendrier.,26,27,BonVisiteTest,teste le bon de visite en PDF.,28,AvisTest,teste les avis après visite.,29, IMMO-25)
-│       │   │   └── VisiteTest.php   (CreneauTest,teste la gestion des créneaux.,25,VisiteTest,teste la réservation, la confirmation, l’annulation, le report et le calendrier.,26,27,BonVisiteTest,teste le bon de visite en PDF.,28,AvisTest,teste les avis après visite.,29, IMMO-26, IMMO-27)
-│       │   └── TestCase.php   (CreneauTest,teste la gestion des créneaux.,25,VisiteTest,teste la réservation, la confirmation, l’annulation, le report et le calendrier.,26,27,BonVisiteTest,teste le bon de visite en PDF.,28,AvisTest,teste les avis après visite.,29)
+│       │   │   ├── AvisTest.php   (IMMO-31, IMMO-29)
+│       │   │   ├── BonVisiteTest.php   (IMMO-31, IMMO-28)
+│       │   │   ├── CreneauTest.php   (IMMO-31, IMMO-25)
+│       │   │   └── VisiteTest.php   (IMMO-31, IMMO-26, IMMO-27)
+│       │   └── TestCase.php   (IMMO-31)
 │       ├── .env.example   (IMMO-24, IMMO-49)
 │       ├── composer.json   (IMMO-3)
 │       └── Dockerfile   (IMMO-30)
@@ -441,6 +477,8 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 | Facture PDF incorrecte | paiements : FacturePdfService | FactureController, Facture | `docker compose -f docker-compose.microservices.yml logs -f paiements` |
 | 404 ou 502 sur /api/<service> | infra/traefik/traefik.yml | labels traefik du service dans docker-compose.microservices.yml | `docker compose -f docker-compose.microservices.yml logs -f traefik` |
 | Événement émis mais jamais reçu | infra/rabbitmq/rabbitmq.conf | notifications : Console/Commands/EcouterRabbitmqCommand | `docker compose -f docker-compose.microservices.yml logs -f rabbitmq notifications` |
+| Migration de biens_db en échec | services/biens/database/migrations/ (fichier signalé par artisan) | infra/mysql/creer-bases.sql, services/biens/.env (DB_*) | `docker compose -f docker-compose.microservices.yml logs -f biens mysql` |
+| Les tests biens touchent la base de dev | services/biens/phpunit.xml (DB_DATABASE=biens_test en force + <server>) | tests/Feature/BaseBiensTest (test garde-fou) | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Base de données injoignable | services/<nom>/.env (DB_*) | infra/mysql/creer-bases.sql, .env (MYSQL_ROOT_PASSWORD) | `docker compose -f docker-compose.microservices.yml logs -f mysql` |
 | Métriques absentes dans Grafana | infra/prometheus/prometheus.yml | infra/grafana/provisioning/datasources/prometheus.yml | `docker compose -f docker-compose.microservices.yml logs -f prometheus grafana` |
 
@@ -467,6 +505,25 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/app/Jobs/.gitkeep`
 - `frontend/src/shared/.gitkeep`
 - `STRUCTURE.md`
+- `services/biens/artisan`
+- `services/biens/.gitignore`
+- `services/biens/.editorconfig`
+- `services/biens/composer.lock`
+- `services/biens/bootstrap/app.php`
+- `services/biens/bootstrap/providers.php`
+- `services/biens/bootstrap/cache/.gitignore`
+- `services/biens/public/index.php`
+- `services/biens/public/.htaccess`
+- `services/biens/storage/app/.gitignore`
+- `services/biens/storage/app/private/.gitignore`
+- `services/biens/storage/app/public/.gitignore`
+- `services/biens/storage/framework/.gitignore`
+- `services/biens/storage/framework/cache/.gitignore`
+- `services/biens/storage/framework/cache/data/.gitignore`
+- `services/biens/storage/framework/sessions/.gitignore`
+- `services/biens/storage/framework/testing/.gitignore`
+- `services/biens/storage/framework/views/.gitignore`
+- `services/biens/storage/logs/.gitignore`
 
 ### IMMO-3 — Service visites : créneaux, rendez-vous, avis
 
@@ -593,11 +650,25 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 
 ### IMMO-14 — [auth] Tests du service
 
-- (aucun fichier)
+- `services/auth/tests/TestCase.php`
+- `services/auth/tests/Feature/ConnexionTest.php`
+- `services/auth/tests/Feature/InscriptionTest.php`
+- `services/auth/tests/Feature/GoogleTest.php`
+- `services/auth/tests/Feature/MotDePasseTest.php`
+- `services/auth/tests/Feature/ProfilTest.php`
+- `services/auth/tests/Feature/ChiffrementCinTest.php`
+- `services/auth/tests/Feature/AgenceTest.php`
+- `services/auth/tests/Feature/AgentTest.php`
 
 ### IMMO-15 — [biens] Créer la base biens_db et importer le dataset
 
 - `services/biens/.env.example`
+- `services/biens/composer.json`
+- `services/biens/app/Models/Bien.php`
+- `services/biens/app/Models/Caracteristique.php`
+- `services/biens/app/Models/Localisation.php`
+- `services/biens/app/Models/Media.php`
+- `services/biens/app/Models/Modele3d.php`
 - `services/biens/database/migrations/2026_12_17_000007_create_biens_table.php`
 - `services/biens/database/migrations/2026_12_17_000008_create_caracteristiques_table.php`
 - `services/biens/database/migrations/2026_12_17_000009_create_localisations_table.php`
@@ -605,6 +676,12 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/database/migrations/2026_12_17_000011_create_modeles_3d_table.php`
 - `services/biens/database/seeders/DatasetBiensSeeder.php`
 - `infra/mysql/creer-bases.sql`
+- `services/biens/artisan`
+- `services/biens/composer.lock`
+- `services/biens/phpunit.xml`
+- `services/biens/bootstrap/app.php`
+- `services/biens/public/index.php`
+- `services/biens/tests/Feature/BaseBiensTest.php`
 
 ### IMMO-16 — [biens] CRUD des annonces avec caractéristiques
 
@@ -684,7 +761,14 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 
 ### IMMO-23 — [biens] Tests du service
 
-- (aucun fichier)
+- `services/biens/tests/TestCase.php`
+- `services/biens/tests/Feature/BienTest.php`
+- `services/biens/tests/Feature/RechercheBienTest.php`
+- `services/biens/tests/Feature/MediaTest.php`
+- `services/biens/tests/Feature/Modele3dTest.php`
+- `services/biens/tests/Feature/DescriptionTest.php`
+- `services/biens/phpunit.xml`
+- `services/biens/tests/Feature/BaseBiensTest.php`
 
 ### IMMO-24 — [visites] Créer la base visites_db
 
@@ -765,7 +849,11 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 
 ### IMMO-31 — [visites] Tests du service
 
-- (aucun fichier)
+- `services/visites/tests/TestCase.php`
+- `services/visites/tests/Feature/CreneauTest.php`
+- `services/visites/tests/Feature/VisiteTest.php`
+- `services/visites/tests/Feature/BonVisiteTest.php`
+- `services/visites/tests/Feature/AvisTest.php`
 
 ### IMMO-32 — [paiements] Créer la base paiements_db
 
@@ -862,7 +950,13 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 
 ### IMMO-39 — [paiements] Tests du service
 
-- (aucun fichier)
+- `services/paiements/tests/TestCase.php`
+- `services/paiements/tests/Feature/MoyenPaiementTest.php`
+- `services/paiements/tests/Feature/LocationTest.php`
+- `services/paiements/tests/Feature/PreleverEcheanceTest.php`
+- `services/paiements/tests/Feature/ContratTest.php`
+- `services/paiements/tests/Feature/FactureTest.php`
+- `services/paiements/tests/Feature/WebhookPayzoneTest.php`
 
 ### IMMO-40 — [notifications] Créer la base notifications_db
 
@@ -929,7 +1023,11 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 
 ### IMMO-46 — [notifications] Tests du service
 
-- (aucun fichier)
+- `services/notifications/tests/TestCase.php`
+- `services/notifications/tests/Feature/SanteTest.php`
+- `services/notifications/tests/Feature/EmailTest.php`
+- `services/notifications/tests/Feature/RappelVisiteTest.php`
+- `services/notifications/tests/Feature/CalendrierIcsTest.php`
 
 ### IMMO-47 — [infra] Le docker-compose.yml unique
 

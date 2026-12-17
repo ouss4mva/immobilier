@@ -1,13 +1,19 @@
 {
+    "$schema": "https://getcomposer.org/schema.json",
     "name": "immo/biens",
     "type": "project",
-    "description": "Rôle : service biens : annonces, recherche, carte, médias et 3D (application Laravel). Ticket Jira : IMMO-2",
+    "description": "Rôle : service biens : annonces, recherche, carte, médias et 3D (application Laravel). Tickets Jira : IMMO-2, IMMO-15",
+    "license": "proprietary",
     "require": {
         "php": "^8.4",
-        "laravel/framework": "^13.0"
+        "laravel/framework": "^13.17"
     },
     "require-dev": {
-        "phpunit/phpunit": "^12.0"
+        "fakerphp/faker": "^1.23",
+        "laravel/pint": "^1.27",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.6",
+        "phpunit/phpunit": "^12.5.12"
     },
     "autoload": {
         "psr-4": {
@@ -19,5 +25,25 @@
         "psr-4": {
             "Tests\\": "tests/"
         }
-    }
+    },
+    "scripts": {
+        "test": [
+            "@php artisan config:clear --ansi @no_additional_args",
+            "@php artisan test"
+        ],
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "platform": {
+            "php": "8.4.0"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
 }
