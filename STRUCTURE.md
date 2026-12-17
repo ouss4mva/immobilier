@@ -9,7 +9,9 @@ L'application actuelle reste dans `Projet-devops/`, non modifiée.
 - Frontend : `frontend/src/features/<nom>/{pages,components,api}`. Le code partagé existant (`src/api/axios.js`, `src/context/AuthContext.jsx`, `src/components/`, `src/styles/`) sera repris de `Projet-devops/frontend` sans être recréé ; `src/shared/` ne reçoit que ce qui sert à plusieurs features.
 - Gateway : Traefik route `http://localhost:8088/api/<nom>` vers le service `<nom>`.
 - Un dossier sans fichier contient un `.gitkeep` qui explique à quoi il servira.
-- Service biens (IMMO-15 fait) : application Laravel complète ; ses tests tournent sur MySQL 8 (base `biens_test`), car le schéma utilise un index spatial et `ST_Distance_Sphere`.
+- Service biens (IMMO-15 et IMMO-16 faits) : application Laravel complète ; ses tests tournent sur MySQL 8 (base `biens_test`), car le schéma utilise un index spatial et `ST_Distance_Sphere`.
+- JWT entre services : le service auth signe en RS256 avec sa clé privée ; chaque service vérifie avec la clé publique (`AUTH_JWT_PUBLIC_KEY`). Claims attendus : `sub` (id utilisateur), `role` (client, agent, admin_agence, super_admin), `agence_id` (ou null), `exp`.
+- Commandes git de chaque branche, de sa création au pull : `gitcmd.md`.
 
 ## 1. Arborescence complète
 
@@ -142,6 +144,8 @@ immobilier/
 │   │   └── Dockerfile   (IMMO-13)
 │   ├── biens/
 │   │   ├── app/
+│   │   │   ├── Auth/
+│   │   │   │   └── UtilisateurJwt.php   (IMMO-16)
 │   │   │   ├── Events/
 │   │   │   │   ├── BienCree.php   (IMMO-16)
 │   │   │   │   ├── BienModifie.php   (IMMO-16)
@@ -155,14 +159,16 @@ immobilier/
 │   │   │   │   │   ├── MediaController.php   (IMMO-19)
 │   │   │   │   │   ├── Modele3dController.php   (IMMO-20)
 │   │   │   │   │   └── RechercheBienController.php   (IMMO-17, IMMO-18)
-│   │   │   │   └── Requests/
-│   │   │   │       ├── AjouterMediaRequest.php   (IMMO-19)
-│   │   │   │       ├── AjouterModele3dRequest.php   (IMMO-20)
-│   │   │   │       ├── AutourDeMoiRequest.php   (IMMO-18)
-│   │   │   │       ├── CreerBienRequest.php   (IMMO-16)
-│   │   │   │       ├── GenererDescriptionRequest.php   (IMMO-21)
-│   │   │   │       ├── ModifierBienRequest.php   (IMMO-16)
-│   │   │   │       └── RechercheBienRequest.php   (IMMO-17)
+│   │   │   │   ├── Requests/
+│   │   │   │   │   ├── AjouterMediaRequest.php   (IMMO-19)
+│   │   │   │   │   ├── AjouterModele3dRequest.php   (IMMO-20)
+│   │   │   │   │   ├── AutourDeMoiRequest.php   (IMMO-18)
+│   │   │   │   │   ├── CreerBienRequest.php   (IMMO-16)
+│   │   │   │   │   ├── GenererDescriptionRequest.php   (IMMO-21)
+│   │   │   │   │   ├── ModifierBienRequest.php   (IMMO-16)
+│   │   │   │   │   └── RechercheBienRequest.php   (IMMO-17)
+│   │   │   │   └── Resources/
+│   │   │   │       └── BienResource.php   (IMMO-16)
 │   │   │   ├── Jobs/
 │   │   │   │   └── .gitkeep   (IMMO-2)
 │   │   │   ├── Listeners/
@@ -175,16 +181,23 @@ immobilier/
 │   │   │   │   └── Modele3d.php   (IMMO-15, IMMO-20)
 │   │   │   ├── Policies/
 │   │   │   │   └── BienPolicy.php   (IMMO-16)
+│   │   │   ├── Providers/
+│   │   │   │   └── AuthJwtServiceProvider.php   (IMMO-16)
 │   │   │   └── Services/
 │   │   │       ├── AutourDeMoiService.php   (IMMO-18)
+│   │   │       ├── BienService.php   (IMMO-16)
 │   │   │       ├── Conversion3dService.php   (IMMO-20)
 │   │   │       ├── DescriptionIaService.php   (IMMO-21)
-│   │   │       └── FiltreBienService.php   (IMMO-17)
+│   │   │       ├── FiltreBienService.php   (IMMO-17)
+│   │   │       └── VerificationJwtService.php   (IMMO-16, IMMO-8)
 │   │   ├── bootstrap/
 │   │   │   ├── cache/
 │   │   │   │   └── .gitignore   (IMMO-2)
-│   │   │   ├── app.php   (IMMO-2, IMMO-15)
-│   │   │   └── providers.php   (IMMO-2)
+│   │   │   ├── app.php   (IMMO-2, IMMO-15, IMMO-16)
+│   │   │   └── providers.php   (IMMO-2, IMMO-16)
+│   │   ├── config/
+│   │   │   ├── auth.php   (IMMO-16)
+│   │   │   └── jwt.php   (IMMO-16, IMMO-8)
 │   │   ├── database/
 │   │   │   ├── migrations/
 │   │   │   │   ├── 2026_12_17_000007_create_biens_table.php   (IMMO-15, IMMO-16)
@@ -198,7 +211,7 @@ immobilier/
 │   │   │   ├── .htaccess   (IMMO-2)
 │   │   │   └── index.php   (IMMO-2, IMMO-15)
 │   │   ├── routes/
-│   │   │   └── api.php   (IMMO-2)
+│   │   │   └── api.php   (IMMO-2, IMMO-16)
 │   │   ├── storage/
 │   │   │   ├── app/
 │   │   │   │   ├── private/
@@ -228,13 +241,13 @@ immobilier/
 │   │   │   │   ├── MediaTest.php   (IMMO-23, IMMO-19)
 │   │   │   │   ├── Modele3dTest.php   (IMMO-23, IMMO-20)
 │   │   │   │   └── RechercheBienTest.php   (IMMO-23, IMMO-17, IMMO-18)
-│   │   │   └── TestCase.php   (IMMO-23)
+│   │   │   └── TestCase.php   (IMMO-23, IMMO-16)
 │   │   ├── .editorconfig   (IMMO-2)
-│   │   ├── .env.example   (IMMO-15, IMMO-49)
+│   │   ├── .env.example   (IMMO-15, IMMO-49, IMMO-16)
 │   │   ├── .gitignore   (IMMO-2)
 │   │   ├── artisan   (IMMO-2, IMMO-15)
-│   │   ├── composer.json   (IMMO-2, IMMO-15)
-│   │   ├── composer.lock   (IMMO-2, IMMO-15)
+│   │   ├── composer.json   (IMMO-2, IMMO-15, IMMO-16)
+│   │   ├── composer.lock   (IMMO-2, IMMO-15, IMMO-16)
 │   │   ├── Dockerfile   (IMMO-22)
 │   │   └── phpunit.xml   (IMMO-15, IMMO-23)
 │   ├── notifications/
@@ -406,6 +419,7 @@ immobilier/
 │       └── Dockerfile   (IMMO-30)
 ├── .env.example   (IMMO-49)
 ├── docker-compose.microservices.yml   (IMMO-47, IMMO-48, IMMO-49, IMMO-51)
+├── gitcmd.md
 └── STRUCTURE.md   (IMMO-1, IMMO-2, IMMO-3, IMMO-4, IMMO-5, IMMO-6)
 ```
 
@@ -426,7 +440,8 @@ Les chemins backend sont relatifs à `services/<service>/` (dossiers standard ci
 | Agences (super admin) | IMMO-11 | auth | — (pas de page prévue) | authApi.js | routes/api.php | AgenceController + CreerAgenceRequest, ModifierAgenceRequest | — | Agence | create_agences | AgenceTest |
 | Agents d’une agence | IMMO-11 | auth | — (pas de page prévue) | authApi.js | routes/api.php | AgentController + CreerAgentRequest, ModifierAgentRequest | — | Agent, Utilisateur | create_agents | AgentTest |
 | Import du dataset | IMMO-15 | biens | — | — | — | — (seeder DatasetBiensSeeder) | — | Bien, Caracteristique, Localisation | toutes les migrations de biens | — |
-| Annonces (CRUD) | IMMO-16 | biens | ListeBiensPage.jsx, DetailBienPage.jsx | biensApi.js | routes/api.php | BienController + CreerBienRequest, ModifierBienRequest (droits : BienPolicy) | — | Bien, Caracteristique | create_biens, create_caracteristiques | BienTest |
+| Annonces (CRUD) | IMMO-16 | biens | ListeBiensPage.jsx, DetailBienPage.jsx | biensApi.js | routes/api.php | BienController + CreerBienRequest, ModifierBienRequest (droits : BienPolicy ; JSON : BienResource) | BienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | BienTest |
+| Vérification du JWT dans biens | IMMO-16 (émis par IMMO-8) | biens | — | — | routes/api.php (middleware auth:jwt) | — (AuthJwtServiceProvider, config/jwt.php, config/auth.php) | VerificationJwtService | UtilisateurJwt (app/Auth, pas de table) | — | BienTest |
 | Filtres de recherche | IMMO-17 | biens | ListeBiensPage.jsx + FiltresBiens.jsx | biensApi.js | routes/api.php | RechercheBienController + RechercheBienRequest | FiltreBienService | Bien, Caracteristique | create_biens, create_caracteristiques | RechercheBienTest |
 | Carte / autour de moi | IMMO-18 | biens | ListeBiensPage.jsx + CarteInteractive.jsx | biensApi.js | routes/api.php | RechercheBienController + AutourDeMoiRequest | AutourDeMoiService | Localisation | create_localisations | RechercheBienTest |
 | Galerie photos / plan 2D | IMMO-19 | biens | DetailBienPage.jsx + GaleriePhotos.jsx | biensApi.js | routes/api.php | MediaController + AjouterMediaRequest | — | Media | create_medias | MediaTest |
@@ -457,6 +472,8 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 | Connexion Google en échec | auth : GoogleController | CompteSocial, variables GOOGLE_* du .env | `docker compose -f docker-compose.microservices.yml logs -f auth` |
 | Email de vérification ou de mot de passe non reçu | notifications : Listeners/EnvoyerEmailVerification | auth : Events/UtilisateurInscrit, puis EmailService | `docker compose -f docker-compose.microservices.yml logs -f notifications rabbitmq` |
 | CIN illisible ou mal enregistré | auth : ChiffrementCinService | ModifierProfilRequest, Client, CIN_CLE_CHIFFREMENT | `docker compose -f docker-compose.microservices.yml logs -f auth` |
+| 401 sur toutes les routes protégées de biens | biens : Services/VerificationJwtService (log « Jeton JWT refusé » + raison) | AUTH_JWT_PUBLIC_KEY du .env de biens, claims sub / role / agence_id / exp du jeton | `docker compose -f docker-compose.microservices.yml logs -f biens` |
+| 403 en modifiant ou supprimant un bien | biens : Policies/BienPolicy (agence propriétaire ?) | Auth/UtilisateurJwt::estMembreDAgence (rôle agent ou admin_agence + agence_id) | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Erreur 403 sur une action agence | auth : AgenceController / AgentController | Utilisateur (rôle), puis la Policy du service appelé | `docker compose -f docker-compose.microservices.yml logs -f auth` |
 | Annonce non enregistrée | biens : CreerBienRequest / ModifierBienRequest | BienController, BienPolicy | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Les filtres ne renvoient rien | biens : FiltreBienService | RechercheBienRequest, features/biens/components/FiltresBiens.jsx | `docker compose -f docker-compose.microservices.yml logs -f biens` |
@@ -586,6 +603,8 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `frontend/src/features/auth/pages/ConnexionPage.jsx`
 - `frontend/src/features/auth/pages/InscriptionPage.jsx`
 - `frontend/src/features/auth/api/authApi.js`
+- `services/biens/config/jwt.php`
+- `services/biens/app/Services/VerificationJwtService.php`
 
 ### IMMO-9 — [auth] Connexion avec Google
 
@@ -685,6 +704,9 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 
 ### IMMO-16 — [biens] CRUD des annonces avec caractéristiques
 
+- `services/biens/.env.example`
+- `services/biens/composer.json`
+- `services/biens/routes/api.php`
 - `services/biens/app/Http/Controllers/BienController.php`
 - `services/biens/app/Http/Requests/CreerBienRequest.php`
 - `services/biens/app/Http/Requests/ModifierBienRequest.php`
@@ -696,10 +718,21 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/app/Events/BienSupprime.php`
 - `services/biens/database/migrations/2026_12_17_000007_create_biens_table.php`
 - `services/biens/database/migrations/2026_12_17_000008_create_caracteristiques_table.php`
+- `services/biens/tests/TestCase.php`
 - `services/biens/tests/Feature/BienTest.php`
 - `frontend/src/features/biens/pages/ListeBiensPage.jsx`
 - `frontend/src/features/biens/pages/DetailBienPage.jsx`
 - `frontend/src/features/biens/api/biensApi.js`
+- `services/biens/composer.lock`
+- `services/biens/bootstrap/app.php`
+- `services/biens/bootstrap/providers.php`
+- `services/biens/config/jwt.php`
+- `services/biens/config/auth.php`
+- `services/biens/app/Auth/UtilisateurJwt.php`
+- `services/biens/app/Services/VerificationJwtService.php`
+- `services/biens/app/Services/BienService.php`
+- `services/biens/app/Providers/AuthJwtServiceProvider.php`
+- `services/biens/app/Http/Resources/BienResource.php`
 
 ### IMMO-17 — [biens] Filtres de recherche
 

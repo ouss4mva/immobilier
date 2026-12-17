@@ -9,9 +9,24 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * Rôle : table biens : annonce immobilière. Base biens_db.
  * Tickets Jira : IMMO-15, IMMO-16
+ *
+ * @property int $id
+ * @property int $agence_id
+ * @property int|null $agent_id
+ * @property string $statut
  */
 class Bien extends Model
 {
+    // Valeurs autorisées : identiques aux ENUM de la migration create_biens_table.
+    public const TYPES = ['appartement', 'maison', 'villa', 'riad', 'studio', 'duplex', 'terrain', 'bureau', 'local_commercial'];
+
+    public const TRANSACTIONS = ['vente', 'location_courte', 'location_longue'];
+
+    public const STATUTS = ['brouillon', 'disponible', 'reserve', 'loue', 'vendu'];
+
+    // Statuts qu'une agence peut choisir à la création ; reserve, loue et vendu viennent ensuite.
+    public const STATUTS_A_LA_CREATION = ['brouillon', 'disponible'];
+
     protected $table = 'biens';
 
     // agence_id et agent_id ne sont pas remplissables en masse : ils viennent du JWT

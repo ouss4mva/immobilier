@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Caracteristique extends Model
 {
+    // Valeurs autorisées : identiques à l'ENUM de la migration create_caracteristiques_table.
+    public const ETATS = ['neuf', 'bon_etat', 'a_renover'];
+
     protected $table = 'caracteristiques';
 
     protected $primaryKey = 'bien_id';
