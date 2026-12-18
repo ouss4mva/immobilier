@@ -172,7 +172,7 @@ immobilier/
 │   │   │   │   │   ├── ModifierBienRequest.php   (IMMO-16)
 │   │   │   │   │   └── RechercheBienRequest.php   (IMMO-17)
 │   │   │   │   └── Resources/
-│   │   │   │       └── BienResource.php   (IMMO-16)
+│   │   │   │       └── BienResource.php   (IMMO-16, IMMO-18)
 │   │   │   ├── Jobs/
 │   │   │   │   └── .gitkeep   (IMMO-2)
 │   │   │   ├── Listeners/
@@ -216,7 +216,7 @@ immobilier/
 │   │   │   ├── .htaccess   (IMMO-2)
 │   │   │   └── index.php   (IMMO-2, IMMO-15)
 │   │   ├── routes/
-│   │   │   └── api.php   (IMMO-2, IMMO-16, IMMO-17)
+│   │   │   └── api.php   (IMMO-2, IMMO-16, IMMO-17, IMMO-18)
 │   │   ├── storage/
 │   │   │   ├── app/
 │   │   │   │   ├── private/
@@ -242,6 +242,7 @@ immobilier/
 │   │   │   ├── Concerns/
 │   │   │   │   └── CreeDesBiens.php   (IMMO-23, IMMO-16, IMMO-17)
 │   │   │   ├── Feature/
+│   │   │   │   ├── AutourDeMoiTest.php   (IMMO-18, IMMO-23)
 │   │   │   │   ├── BaseBiensTest.php   (IMMO-15, IMMO-23)
 │   │   │   │   ├── BienTest.php   (IMMO-23, IMMO-16)
 │   │   │   │   ├── DescriptionTest.php   (IMMO-23, IMMO-21)
@@ -450,7 +451,7 @@ Les chemins backend sont relatifs à `services/<service>/` (dossiers standard ci
 | Annonces (CRUD) | IMMO-16 | biens | ListeBiensPage.jsx, DetailBienPage.jsx | biensApi.js | routes/api.php | BienController + CreerBienRequest, ModifierBienRequest (droits : BienPolicy ; JSON : BienResource) | BienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | BienTest |
 | Vérification du JWT dans biens | IMMO-16 (émis par IMMO-8) | biens | — | — | routes/api.php (middleware auth:jwt) | — (AuthJwtServiceProvider, config/jwt.php, config/auth.php) | VerificationJwtService | UtilisateurJwt (app/Auth, pas de table) | — | BienTest |
 | Filtres de recherche | IMMO-17 | biens | ListeBiensPage.jsx + FiltresBiens.jsx, CarteAnnonce.jsx | biensApi.js | routes/api.php (GET /api/biens/recherche) | RechercheBienController + RechercheBienRequest (JSON : BienResource) | FiltreBienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | RechercheBienTest |
-| Carte / autour de moi | IMMO-18 | biens | ListeBiensPage.jsx + CarteInteractive.jsx | biensApi.js | routes/api.php | RechercheBienController + AutourDeMoiRequest | AutourDeMoiService | Localisation | create_localisations | RechercheBienTest |
+| Carte / autour de moi | IMMO-18 | biens | ListeBiensPage.jsx + CarteInteractive.jsx | biensApi.js | routes/api.php (GET /api/biens/autour-de-moi, GET /api/biens/carte) | RechercheBienController + AutourDeMoiRequest, RechercheBienRequest (JSON : BienResource avec distance_km) | AutourDeMoiService, FiltreBienService | Bien, Localisation | create_localisations (index spatial sur position) | AutourDeMoiTest |
 | Galerie photos / plan 2D | IMMO-19 | biens | DetailBienPage.jsx + GaleriePhotos.jsx | biensApi.js | routes/api.php | MediaController + AjouterMediaRequest | — | Media | create_medias | MediaTest |
 | Vue 3D | IMMO-20 | biens | DetailBienPage.jsx + Visionneuse3D.jsx | biensApi.js | routes/api.php | Modele3dController + AjouterModele3dRequest | Conversion3dService | Modele3d | create_modeles_3d | Modele3dTest |
 | Description automatique (Ollama) | IMMO-21 | biens | — (formulaire agence à créer) | biensApi.js | routes/api.php | DescriptionController + GenererDescriptionRequest | DescriptionIaService | Bien | create_biens | DescriptionTest |
@@ -770,7 +771,9 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/app/Models/Localisation.php`
 - `services/biens/database/migrations/2026_12_17_000009_create_localisations_table.php`
 - `services/biens/database/seeders/BiensDemoSeeder.php`
-- `services/biens/tests/Feature/RechercheBienTest.php`
+- `services/biens/routes/api.php`
+- `services/biens/app/Http/Resources/BienResource.php`
+- `services/biens/tests/Feature/AutourDeMoiTest.php`
 - `frontend/src/features/biens/pages/ListeBiensPage.jsx`
 - `frontend/src/features/biens/components/CarteInteractive.jsx`
 - `frontend/src/features/biens/api/biensApi.js`
