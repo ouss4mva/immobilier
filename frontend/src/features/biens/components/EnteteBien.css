@@ -1,0 +1,23 @@
+/* Rôle : mise en page de l'en-tête de la fiche d'un bien (étiquette, titre, lieu).
+   Ticket Jira : IMMO-16 */
+
+.entete-bien {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.entete-bien h1 {
+  font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem);
+}
+
+/* L'étiquette est en position absolue sur les cartes (photo) ; ici, elle reste dans le texte. */
+.entete-bien .etiquette-annonce {
+  position: static;
+  color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.entete-bien .lieu {
+  font-size: 1.0625rem;
+}

@@ -1,0 +1,17 @@
+/* Rôle : petite carte de la section « Localisation » de la fiche.
+   Ticket Jira : IMMO-18 */
+
+/* Leaflet exige une hauteur explicite, sinon la carte ne s'affiche pas. */
+.localisation-bien-carte {
+  height: 320px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  /* Garde les contrôles Leaflet (z-index 400 à 1000) sous la barre de navigation. */
+  isolation: isolate;
+}
+
+@media (max-width: 560px) {
+  .localisation-bien-carte {
+    height: 240px;
+  }
+}

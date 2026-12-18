@@ -1,56 +1,133 @@
-/* Rôle : mise en page du formulaire de filtres de recherche (variables et boutons : src/shared/styles/).
+/* Rôle : mise en page de la barre des filtres de recherche (variables et boutons : src/shared/styles/).
    Ticket Jira : IMMO-17 */
 
 .filtres-biens {
   display: grid;
-  gap: 16px;
-  margin-bottom: 28px;
-  padding: 16px;
+  gap: 14px;
+  margin-bottom: 24px;
+  padding: 14px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--r-l);
   box-shadow: var(--ombre);
 }
 
-.filtres-biens .segmente {
-  justify-self: start;
-}
-
-.filtres-biens-grille {
+/* Écran étroit : Tout / Louer / Acheter sur toute la largeur, les champs par deux, puis les boutons. */
+.filtres-biens-ligne {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
 }
 
-.filtres-biens-grille label {
-  display: block;
-  margin-bottom: 6px;
-  font-weight: 500;
+.filtres-biens-transaction {
+  display: flex;
+  grid-column: 1 / -1;
+}
+
+.filtres-biens-transaction button {
+  flex: 1;
+  padding-inline: 14px;
+}
+
+.filtre-champ label {
+  margin-bottom: 4px;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--ink-2);
 }
 
-.filtres-biens-pied {
-  display: flex;
-  flex-wrap: wrap;
+.filtres-biens .btn {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 14px;
+}
+
+/* Sans cela, une icône SVG rétrécit jusqu'à disparaître quand le bouton manque de place. */
+.filtres-biens .btn svg {
+  flex-shrink: 0;
+}
+
+.filtres-biens-pastille {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+/* « Plus de filtres » : surface, chambres, équipements et « Réinitialiser ». */
+.filtres-biens-avances {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
   gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
 }
 
 .filtres-biens-equipements {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 20px;
+  grid-column: 1 / -1;
+  gap: 4px 20px;
 }
 
-.filtres-biens-actions {
-  display: flex;
-  gap: 10px;
+.filtres-biens-reinitialiser {
+  grid-column: 1 / -1;
+  justify-self: start;
 }
 
-@media (max-width: 560px) {
-  .filtres-biens-actions,
-  .filtres-biens-actions .btn {
-    width: 100%;
+/* Tablette : les quatre champs sur une ligne. */
+@media (min-width: 700px) {
+  .filtres-biens-ligne {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .filtres-biens-plus,
+  .filtres-biens-chercher {
+    grid-column: span 2;
+  }
+
+  .filtres-biens-avances {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  }
+
+  .filtres-biens-equipements {
+    grid-column: 1 / 4;
+    min-height: 46px;
+    align-items: center;
+  }
+
+  .filtres-biens-reinitialiser {
+    grid-column: auto;
+    justify-self: end;
+  }
+}
+
+/* Ordinateur : tout sur une seule ligne. */
+@media (min-width: 1180px) {
+  .filtres-biens-ligne {
+    grid-template-columns: auto repeat(4, minmax(110px, 1fr)) auto auto;
+  }
+
+  .filtres-biens-transaction,
+  .filtres-biens-plus,
+  .filtres-biens-chercher {
+    grid-column: auto;
+  }
+
+  .filtres-biens-avances {
+    grid-template-columns: repeat(3, minmax(110px, 180px)) 1fr auto;
+  }
+
+  .filtres-biens-equipements {
+    grid-column: auto;
   }
 }

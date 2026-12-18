@@ -46,6 +46,51 @@ const CHEMINS = {
       <path d="M10 20v-6h4v6" />
     </>
   ),
+  surface: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 9h4M3 15h4M9 3v4M15 3v4" />
+    </>
+  ),
+  lit: (
+    <>
+      <path d="M3 19v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7M3 16h18" />
+      <path d="M7 10V7h4v3" />
+    </>
+  ),
+  bain: (
+    <>
+      <path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3Z" />
+      <path d="M6 12V6a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2" />
+    </>
+  ),
+  etage: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 13 9 5 9-5" />
+    </>
+  ),
+  filtres: (
+    <>
+      <path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" />
+      <circle cx="15" cy="6" r="2" />
+      <circle cx="9" cy="12" r="2" />
+      <circle cx="17" cy="18" r="2" />
+    </>
+  ),
+  carte: (
+    <>
+      <path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2-6-2Z" />
+      <path d="M9 4v14M15 6v14" />
+    </>
+  ),
+  liste: <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />,
+  cube: (
+    <>
+      <path d="m12 3 8 4.500v9L12 21l-8-4.500v-9L12 3Z" />
+      <path d="m4 7.500 8 4.500 8-4.500M12 12v9" />
+    </>
+  ),
   cle: (
     <>
       <circle cx="8" cy="15" r="4" />

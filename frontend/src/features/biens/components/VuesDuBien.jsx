@@ -1,8 +1,9 @@
-// Rôle : section « Plan 2D » de la fiche, avec les boutons « Voir en 3D » et « Vue extérieure » quand il y a de quoi les montrer.
+// Rôle : section des plans de la fiche, avec les boutons « Voir en 3D » et « Vue extérieure » quand il y a de quoi les montrer.
 // Tickets Jira : IMMO-19 (plan 2D), IMMO-20 (vues 3D et 360°)
 // Sans modèle intérieur publié : pas de bouton « Voir en 3D ». Sans modèle extérieur publié ni photo 360° :
 // pas de bouton « Vue extérieure » (les photos de la galerie restent la vue extérieure).
 import { lazy, Suspense, useState } from 'react'
+import Icone from '../../../shared/components/Icone'
 import Plan2D from './Plan2D'
 import './VuesDuBien.css'
 
@@ -32,17 +33,17 @@ export default function VuesDuBien({ bien, modeles }) {
   return (
     <section className="detail-bien-section vues-du-bien" aria-labelledby="titre-plan">
       <div className="vues-du-bien-entete">
-        <h2 id="titre-plan">Plan 2D</h2>
+        <h2 id="titre-plan">{interieur || aUneVueExterieure ? 'Plan et visite virtuelle' : 'Plan 2D'}</h2>
         {(interieur || aUneVueExterieure) && (
           <div className="vues-du-bien-boutons">
             {interieur && (
               <button type="button" className="btn btn-secondaire" aria-pressed={vueOuverte === 'interieur'} onClick={() => basculer('interieur')}>
-                Voir en 3D
+                <Icone nom="cube" taille={18} /> Voir en 3D
               </button>
             )}
             {aUneVueExterieure && (
               <button type="button" className="btn btn-secondaire" aria-pressed={vueOuverte === 'exterieur'} onClick={() => basculer('exterieur')}>
-                Vue extérieure
+                <Icone nom="maison" taille={18} /> Vue extérieure
               </button>
             )}
           </div>

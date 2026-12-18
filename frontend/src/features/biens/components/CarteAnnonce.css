@@ -1,8 +1,31 @@
 /* Rôle : complément de style de la carte d'annonce (la base .carte-bien vient de src/shared/styles/composants.css).
    Tickets Jira : IMMO-16, IMMO-17, IMMO-19 */
 
+/* Surface, chambres, salles de bain : en bas de la carte, séparés du texte par un filet. */
 .carte-annonce-details {
-  margin: 2px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: auto 0 0;
+  padding: 12px 0 0;
+  list-style: none;
   font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  border-top: 1px solid var(--line);
+}
+
+.carte-annonce-details li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.carte-annonce-details svg {
   color: var(--ink-3);
+}
+
+/* Le filet a besoin d'air au-dessus du lieu. */
+.carte-bien-corps .lieu {
+  margin-bottom: 10px;
 }

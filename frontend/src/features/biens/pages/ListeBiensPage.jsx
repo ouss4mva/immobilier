@@ -1,27 +1,24 @@
-// Rôle : page de la liste des annonces avec filtres de recherche et carte interactive (IMMO-18).
+// Rôle : page de la liste des annonces : filtres en haut, résultats à gauche, carte interactive à droite.
+// Sur un écran étroit, un bouton « Liste / Carte » montre l'un ou l'autre.
 // Tickets Jira : IMMO-16, IMMO-17, IMMO-18
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CartesSquelettes } from '../../../shared/components/CarteBien'
 import Icone from '../../../shared/components/Icone'
+import { useEcranLarge } from '../../../shared/utils/useEcranLarge'
 import { rechercherBiens } from '../api/biensApi'
-import CarteAnnonce from '../components/CarteAnnonce'
 import CarteInteractive from '../components/CarteInteractive'
-import { CHAMPS_FILTRES } from '../components/champsFiltres'
 import FiltresBiens from '../components/FiltresBiens'
+import ResultatsBiens from '../components/ResultatsBiens'
+import {
+  erreursSansChamp,
+  filtresDepuisUrl,
+  pageDepuisUrl,
+  premiersMessages,
+  urlDepuisFiltres,
+} from '../rechercheUrl'
 import './ListeBiensPage.css'
 
-// Champs dont FiltresBiens affiche lui-même l'erreur, sous la saisie.
-const CHAMPS_AVEC_ERREUR_AFFICHEE = new Set(CHAMPS_FILTRES.map(({ nom }) => nom))
-
-// Filtres sans champ de saisie : leur erreur s'affiche dans la page, précédée de ce libellé.
-const LIBELLES_SANS_CHAMP = {
-  transaction: 'Louer / Acheter',
-  ascenseur: 'Ascenseur',
-  parking: 'Parking',
-  piscine: 'Piscine',
-}
-
+// Titre de la page selon le type d'annonce recherché.
 const TITRES = {
   location: 'Biens à louer',
   location_courte: 'Locations courte durée',
@@ -29,29 +26,14 @@ const TITRES = {
   vente: 'Biens à vendre',
 }
 
-// Les filtres vivent dans l'URL (/biens?transaction=location&ascenseur=1) : une recherche se partage,
-// et le bouton « retour » revient à la recherche précédente.
-function filtresDepuisUrl(params) {
-  return Object.fromEntries([...params].filter(([nom]) => nom !== 'page'))
-}
-
-// Messages de validation de l'API (422) : le premier message de chaque champ.
-function premiersMessages(erreurs = {}) {
-  return Object.fromEntries(Object.entries(erreurs).map(([champ, messages]) => [champ, messages[0]]))
-}
-
-// Erreurs qu'aucun champ du formulaire n'affiche (transaction, équipements, paramètre d'un lien partagé…).
-function erreursSansChamp(erreurs) {
-  return Object.entries(erreurs)
-    .filter(([champ]) => !CHAMPS_AVEC_ERREUR_AFFICHEE.has(champ))
-    .map(([champ, message]) => ({ champ, texte: `${LIBELLES_SANS_CHAMP[champ] ?? champ} : ${message}` }))
-}
-
 export default function ListeBiensPage() {
   const [params, setParams] = useSearchParams()
   const recherche = params.toString()
   const filtres = filtresDepuisUrl(params)
-  const page = Math.max(1, Number(params.get('page')) || 1)
+  const page = pageDepuisUrl(params)
+
+  const ecranLarge = useEcranLarge()
+  const [vueEtroite, setVueEtroite] = useState('liste') // écran étroit : 'liste' ou 'carte'
 
   const [essai, setEssai] = useState(0)
   // `resultat.cle` dit à quelle recherche correspondent les données : tant qu'elle diffère, on charge.
@@ -63,7 +45,7 @@ export default function ListeBiensPage() {
     let actif = true
     const courants = new URLSearchParams(recherche)
 
-    rechercherBiens(filtresDepuisUrl(courants), Math.max(1, Number(courants.get('page')) || 1))
+    rechercherBiens(filtresDepuisUrl(courants), pageDepuisUrl(courants))
       .then((reponse) => {
         if (actif) setResultat({ cle, biens: reponse.data, meta: reponse.meta, erreurs: {}, echec: false })
       })
@@ -78,29 +60,26 @@ export default function ListeBiensPage() {
     }
   }, [cle, recherche])
 
+  /** Applique de nouveaux filtres : on repart de la page 1. */
   function appliquerFiltres(nouveaux) {
-    // Nouveaux filtres : on repart de la page 1.
-    const suivant = new URLSearchParams()
-    Object.entries(nouveaux).forEach(([nom, valeur]) => {
-      if (valeur !== undefined && valeur !== null && String(valeur).trim() !== '') suivant.set(nom, String(valeur).trim())
-    })
-    setParams(suivant)
+    setParams(urlDepuisFiltres(nouveaux))
   }
 
+  /** Change de page et remonte en haut des résultats. */
   function allerPage(numero) {
     const suivant = new URLSearchParams(params)
     suivant.set('page', String(numero))
     setParams(suivant)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const total = resultat.meta?.total ?? 0
-  const derniere = resultat.meta?.last_page ?? 1
-  const filtresInvalides = Object.keys(resultat.erreurs).length > 0
-  const messagesSansChamp = erreursSansChamp(resultat.erreurs)
   const titre = TITRES[filtres.transaction] ?? 'Tous les biens'
+  const montrerListe = ecranLarge || vueEtroite === 'liste'
+  const montrerCarte = ecranLarge || vueEtroite === 'carte'
 
   return (
-    <div className="conteneur page">
+    <div className="conteneur page liste-biens">
       <div className="entete-liste">
         <h1>
           {titre}
@@ -108,79 +87,52 @@ export default function ListeBiensPage() {
         </h1>
         {!chargement && !resultat.echec && (
           <p aria-live="polite">
-            {total} {total > 1 ? 'biens' : 'bien'}
+            {total} {total > 1 ? 'biens trouvés' : 'bien trouvé'}
           </p>
         )}
       </div>
 
       <FiltresBiens key={recherche} valeurs={filtres} onAppliquer={appliquerFiltres} erreurs={resultat.erreurs} />
 
-      {/* Mêmes filtres que la liste (lus dans l'URL) : la carte se met à jour avec eux. */}
-      <CarteInteractive filtres={filtres} />
-
-      {chargement ? (
-        <CartesSquelettes />
-      ) : messagesSansChamp.length > 0 ? (
-        // Aucun champ ne peut signaler ces erreurs : on montre le message de l'API.
-        <div className="etat-vide" role="alert">
-          <Icone nom="alerte" taille={36} />
-          <h2>Filtre non valide</h2>
-          {messagesSansChamp.map(({ champ, texte }) => (
-            <p key={champ}>{texte}</p>
-          ))}
-          <button type="button" className="btn btn-secondaire" onClick={() => appliquerFiltres({})}>
-            Effacer les filtres
+      {!ecranLarge && (
+        <div className="segmente liste-biens-bascule" role="group" aria-label="Affichage des résultats">
+          <button type="button" aria-pressed={vueEtroite === 'liste'} onClick={() => setVueEtroite('liste')}>
+            <Icone nom="liste" taille={18} /> Liste
+          </button>
+          <button type="button" aria-pressed={vueEtroite === 'carte'} onClick={() => setVueEtroite('carte')}>
+            <Icone nom="carte" taille={18} /> Carte
           </button>
         </div>
-      ) : filtresInvalides ? (
-        <div className="etat-vide">
-          <Icone nom="alerte" taille={36} />
-          <h2>Vérifiez les filtres</h2>
-          <p>Certains filtres ne sont pas valides : corrigez les champs signalés.</p>
-        </div>
-      ) : resultat.echec ? (
-        <div className="etat-vide">
-          <Icone nom="alerte" taille={36} />
-          <h2>Impossible de charger les biens</h2>
-          <p>Vérifiez votre connexion, puis réessayez.</p>
-          <button type="button" className="btn" onClick={() => setEssai(essai + 1)}>
-            Réessayer
-          </button>
-        </div>
-      ) : resultat.biens.length === 0 ? (
-        <div className="etat-vide">
-          <Icone nom="recherche" taille={36} />
-          <h2>Aucun bien ne correspond</h2>
-          <p>Élargissez la recherche : moins de filtres, un prix plus large ou une autre ville.</p>
-          {params.size > 0 && (
-            <button type="button" className="btn btn-secondaire" onClick={() => appliquerFiltres({})}>
-              Effacer les filtres
-            </button>
-          )}
-        </div>
-      ) : (
-        <>
-          <div className="grille-biens">
-            {resultat.biens.map((bien) => (
-              <CarteAnnonce key={bien.id} bien={bien} />
-            ))}
-          </div>
-
-          {derniere > 1 && (
-            <nav className="pagination" aria-label="Pages de résultats">
-              <button type="button" className="btn btn-secondaire" disabled={page <= 1} onClick={() => allerPage(page - 1)}>
-                <Icone nom="gauche" taille={18} /> Précédente
-              </button>
-              <span aria-current="page">
-                Page {page} sur {derniere}
-              </span>
-              <button type="button" className="btn btn-secondaire" disabled={page >= derniere} onClick={() => allerPage(page + 1)}>
-                Suivante <Icone nom="droite" taille={18} />
-              </button>
-            </nav>
-          )}
-        </>
       )}
+
+      <div className="liste-biens-corps">
+        {montrerListe && (
+          <section className="liste-biens-resultats" aria-label="Résultats">
+            <ResultatsBiens
+              etat={{
+                chargement,
+                biens: resultat.biens,
+                echec: resultat.echec,
+                filtresInvalides: Object.keys(resultat.erreurs).length > 0,
+                messagesSansChamp: erreursSansChamp(resultat.erreurs),
+                aDesFiltres: params.size > 0,
+                page,
+                derniere: resultat.meta?.last_page ?? 1,
+              }}
+              onEffacer={() => appliquerFiltres({})}
+              onReessayer={() => setEssai(essai + 1)}
+              onPage={allerPage}
+            />
+          </section>
+        )}
+
+        {/* Mêmes filtres que la liste (lus dans l'URL) : la carte se met à jour avec eux. */}
+        {montrerCarte && (
+          <aside className="liste-biens-carte">
+            <CarteInteractive filtres={filtres} />
+          </aside>
+        )}
+      </div>
     </div>
   )
 }

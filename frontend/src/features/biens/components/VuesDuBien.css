@@ -1,4 +1,4 @@
-/* Rôle : en-tête de la section « Plan 2D » avec les boutons des vues 3D et 360°.
+/* Rôle : en-tête de la section des plans avec les boutons des vues 3D et 360°.
    Ticket Jira : IMMO-20 */
 
 .vues-du-bien-entete {
@@ -21,4 +21,8 @@
   color: var(--surface);
   background: var(--accent);
   border-color: var(--accent);
+}
+
+.vues-du-bien-boutons .btn svg {
+  flex-shrink: 0;
 }

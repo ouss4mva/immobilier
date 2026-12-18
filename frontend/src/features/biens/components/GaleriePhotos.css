@@ -10,11 +10,13 @@
   --swiper-navigation-size: 28px;
 }
 
+/* La photo remplit le cadre (recadrée si besoin), sans dépasser 60 % de la hauteur de l'écran. */
 .galerie-principale {
   width: 100%;
   aspect-ratio: 16 / 9;
+  max-height: min(60vh, 540px);
   overflow: hidden;
-  background: var(--ink);
+  background: var(--surface-2);
   border-radius: var(--r-l);
 }
 
@@ -22,7 +24,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .galerie-principale .swiper-button-prev,
@@ -64,6 +66,7 @@
 
 .galerie-vide {
   aspect-ratio: 16 / 9;
+  max-height: min(60vh, 540px);
   overflow: hidden;
   border-radius: var(--r-l);
 }
@@ -78,5 +81,12 @@
 .galerie-plein-ecran .galerie-principale {
   aspect-ratio: auto;
   height: 100%;
+  max-height: none;
+  background: #000000;
   border-radius: 0;
+}
+
+/* En plein écran, la photo entière : rien n'est recadré. */
+.galerie-plein-ecran .galerie-principale img {
+  object-fit: contain;
 }

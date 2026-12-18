@@ -1,4 +1,5 @@
-// Rôle : page du détail d'une annonce : galerie, informations, plan 2D et vues 3D, panneaux de l'agence.
+// Rôle : page du détail d'une annonce : en-tête, galerie, puis le détail à gauche (caractéristiques, plans et
+// vues 3D, localisation) et le résumé à droite (prix, chiffres clés) ; enfin les panneaux de l'agence.
 // Tickets Jira : IMMO-16, IMMO-19, IMMO-20
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -8,8 +9,11 @@ import { detailBien } from '../api/biensApi'
 import { listerModeles3d } from '../api/modeles3d'
 import GaleriePhotos from '../components/GaleriePhotos'
 import GestionMedias from '../components/GestionMedias'
+import EnteteBien from '../components/EnteteBien'
 import GestionModeles3D from '../components/GestionModeles3D'
 import InfosBien from '../components/InfosBien'
+import LocalisationBien from '../components/LocalisationBien'
+import ResumeBien from '../components/ResumeBien'
 import VuesDuBien from '../components/VuesDuBien'
 import './DetailBienPage.css'
 
@@ -102,9 +106,18 @@ export default function DetailBienPage() {
         <Icone nom="gauche" taille={18} /> Retour aux biens
       </Link>
 
-      <GaleriePhotos bienId={bien.id} titre={bien.titre} photos={bien.photos ?? []} />
-      <InfosBien bien={bien} />
-      <VuesDuBien bien={bien} modeles={modeles} />
+      <EnteteBien bien={bien} />
+
+      {/* Mobile : galerie, résumé, détail. Ordinateur : galerie et détail à gauche, résumé à droite (CSS). */}
+      <div className="detail-bien-colonnes">
+        <GaleriePhotos bienId={bien.id} titre={bien.titre} photos={bien.photos ?? []} />
+        <ResumeBien bien={bien} />
+        <div className="detail-bien-principal">
+          <InfosBien bien={bien} />
+          <VuesDuBien bien={bien} modeles={modeles} />
+          <LocalisationBien localisation={bien.localisation} />
+        </div>
+      </div>
 
       {estProprietaire && <GestionMedias bien={bien} surChangement={recharger} />}
       {estProprietaire && <GestionModeles3D bien={bien} modeles={modeles} surChangement={recharger} />}

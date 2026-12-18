@@ -1,33 +1,25 @@
-/* Rôle : mise en page des informations d'une annonce sur sa fiche (étiquette, caractéristiques, équipements).
+/* Rôle : mise en page du détail d'une annonce (cases des caractéristiques, liste des équipements).
    Tickets Jira : IMMO-19, IMMO-20 (déplacé depuis DetailBienPage.css) */
 
-.detail-bien-info {
-  display: grid;
-  gap: 16px;
-}
-
-.detail-bien-info h1 {
-  margin: 0;
-}
-
-/* L'étiquette est en position absolue sur les cartes (photo) ; sur la fiche, elle reste dans le texte. */
-.detail-bien-info .etiquette-annonce {
-  position: static;
-  background: var(--surface-2);
-}
-
 .detail-bien-caracteristiques {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 12px;
   margin: 0;
 }
 
 .detail-bien-caracteristiques div {
-  min-width: 120px;
-  padding: 12px 16px;
-  background: var(--surface-2);
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: var(--r-m);
+}
+
+.detail-bien-caracteristiques svg {
+  margin-bottom: 6px;
+  color: var(--accent);
 }
 
 .detail-bien-caracteristiques dt {
@@ -36,7 +28,7 @@
 }
 
 .detail-bien-caracteristiques dd {
-  margin: 2px 0 0;
+  margin: 0;
   font-size: 1.125rem;
   font-weight: 700;
 }
@@ -44,7 +36,7 @@
 .detail-bien-equipements {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -53,10 +45,10 @@
 .detail-bien-equipements li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--ink-2);
-}
-
-.detail-bien-equipements svg {
+  gap: 8px;
+  padding: 8px 14px;
+  font-weight: 500;
   color: var(--ok);
+  background: var(--ok-fond);
+  border-radius: 999px;
 }

@@ -1,10 +1,15 @@
 /* Rôle : mise en page de la carte interactive et de « autour de moi » (variables et boutons : src/shared/styles/).
    Tickets Jira : IMMO-18, IMMO-19 */
 
+/* Un panneau : la barre « Autour de moi » et l'état restent collés à leur carte. */
 .carte-interactive {
   display: grid;
-  gap: 12px;
-  margin-bottom: 28px;
+  gap: 10px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  box-shadow: var(--ombre);
 }
 
 .carte-interactive-barre {
@@ -64,6 +69,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 12px;
+  font-size: 0.875rem;
   color: var(--ink-2);
 }
 
@@ -75,8 +81,7 @@
 /* Leaflet exige une hauteur explicite, sinon la carte ne s'affiche pas. */
 .carte-interactive-carte {
   height: 420px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-l);
+  border-radius: var(--r-m);
   /* Garde les contrôles Leaflet (z-index 400 à 1000) sous la barre de navigation. */
   isolation: isolate;
 }
