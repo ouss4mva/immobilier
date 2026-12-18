@@ -12,6 +12,9 @@ use Illuminate\Validation\Rule;
  *
  * Tous les filtres sont facultatifs et se combinent (ET). Un équipement à faux ou absent ne filtre pas :
  * « ascenseur = non » veut dire « peu importe », pas « sans ascenseur ».
+ *
+ * Un paramètre inconnu ou mal écrit (« chambres », « surface », « chambre_min »…) est ignoré sans erreur :
+ * la réponse est 200 et la recherche se fait sans ce filtre. Seuls les paramètres de rules() sont lus.
  */
 class RechercheBienRequest extends FormRequest
 {

@@ -17,7 +17,10 @@ class RechercheBienController extends Controller
 
     public function __construct(private readonly FiltreBienService $filtres) {}
 
-    /** GET /api/biens/recherche?transaction=location&chambres_min=2&ascenseur=1&… */
+    /**
+     * GET /api/biens/recherche?transaction=location&chambres_min=2&ascenseur=1&…
+     * Filtres acceptés : voir RechercheBienRequest. Un paramètre inconnu est ignoré (pas d'erreur 422).
+     */
     public function index(RechercheBienRequest $request): AnonymousResourceCollection
     {
         $biens = $this->filtres->rechercher($request->validated())
