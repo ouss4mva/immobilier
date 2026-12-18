@@ -210,6 +210,7 @@ immobilier/
 │   │   │   │   ├── 2026_12_17_000010_create_medias_table.php   (IMMO-15, IMMO-19)
 │   │   │   │   └── 2026_12_17_000011_create_modeles_3d_table.php   (IMMO-15, IMMO-20)
 │   │   │   └── seeders/
+│   │   │       ├── BiensDemoSeeder.php   (IMMO-18)
 │   │   │       └── DatasetBiensSeeder.php   (IMMO-15)
 │   │   ├── public/
 │   │   │   ├── .htaccess   (IMMO-2)
@@ -768,6 +769,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/app/Services/AutourDeMoiService.php`
 - `services/biens/app/Models/Localisation.php`
 - `services/biens/database/migrations/2026_12_17_000009_create_localisations_table.php`
+- `services/biens/database/seeders/BiensDemoSeeder.php`
 - `services/biens/tests/Feature/RechercheBienTest.php`
 - `frontend/src/features/biens/pages/ListeBiensPage.jsx`
 - `frontend/src/features/biens/components/CarteInteractive.jsx`
