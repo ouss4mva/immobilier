@@ -1,4 +1,6 @@
-// Rôle : point d'entrée React (routeur, utilisateur connecté, styles, puis l'application).
+// Rôle : point d'entrée React (Leaflet, routeur, utilisateur connecté, styles, puis l'application).
+// Leaflet est préparé en premier : sa feuille de style doit précéder celles des composants qui la complètent.
+import './shared/leaflet.js'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'

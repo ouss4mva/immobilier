@@ -87,8 +87,9 @@ immobilier/
 │   │   │   │   ├── index.css   (socle frontend)
 │   │   │   │   ├── pages.css   (socle frontend)
 │   │   │   │   └── tokens.css   (socle frontend)
-│   │   │   └── utils/
-│   │   │       └── format.js   (socle frontend)
+│   │   │   ├── utils/
+│   │   │   │   └── format.js   (socle frontend)
+│   │   │   └── leaflet.js   (socle frontend, IMMO-18)
 │   │   ├── App.jsx   (socle frontend)
 │   │   └── main.jsx   (socle frontend)
 │   ├── .env.example   (socle frontend)
@@ -809,7 +810,8 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `frontend/src/features/biens/components/CarteInteractive.jsx`
 - `frontend/src/features/biens/components/CarteInteractive.css`
 - `frontend/src/features/biens/api/biensApi.js`
-- `frontend/package.json` (Leaflet et react-leaflet ; l'application ne démarre pas encore seule : le code partagé de `Projet-devops/frontend` reste à reprendre)
+- `frontend/package.json` (Leaflet et react-leaflet)
+- `frontend/src/shared/leaflet.js` (feuille de style de Leaflet et icônes des marqueurs avec Vite)
 - `frontend/package-lock.json`
 - `frontend/.gitignore`
 
