@@ -1,7 +1,7 @@
 <?php
 
-// Rôle : réglages des photos et plans 2D d'une annonce (stockage, tailles, limites).
-// Ticket Jira : IMMO-19
+// Rôle : réglages des photos, plans 2D et photo 360° d'une annonce (stockage, tailles, limites).
+// Tickets Jira : IMMO-19, IMMO-20 (photo 360°)
 
 return [
 
@@ -21,7 +21,13 @@ return [
     'poids_max_ko' => 5 * 1024,
     'pixels_max' => 25_000_000,
 
-    // Nombre maximal de médias par bien, selon leur type.
+    // Photo 360° (IMMO-20) : JPEG de 15 Mo au plus, 8192 px de large au plus à l'envoi (au-delà, trop de mémoire
+    // pour la décoder), réduite à 4096 px : la taille que les cartes graphiques des téléphones savent afficher.
+    'poids_max_ko_360' => 15 * 1024,
+    'largeur_max_envoi_360' => 8192,
+    'largeur_max_360' => 4096,
+
+    // Nombre maximal de médias par bien, selon leur type (une seule photo 360° : la nouvelle remplace l'ancienne).
     'maximum_par_bien' => [
         'photo' => 20,
         'plan_2d' => 5,

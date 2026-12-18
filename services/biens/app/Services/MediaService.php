@@ -6,26 +6,20 @@ use App\Models\Bien;
 use App\Models\Media;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Intervention\Image\Drivers\Gd\Driver;
-use Intervention\Image\Encoders\JpegEncoder;
-use Intervention\Image\Encoders\PngEncoder;
-use Intervention\Image\Encoders\WebpEncoder;
-use Intervention\Image\Exceptions\DecoderException;
-use Intervention\Image\ImageManager;
-use Intervention\Image\Interfaces\EncoderInterface;
 use Throwable;
 
 /**
- * Rôle : enregistre, réordonne et supprime les photos et plans 2D d'une annonce.
- * Ticket Jira : IMMO-19
+ * Rôle : enregistre, réordonne et supprime les photos, plans 2D et photo 360° d'une annonce.
+ * Tickets Jira : IMMO-19, IMMO-20 (photo 360°)
  *
- * Chaque image envoyée est décodée puis ré-encodée : le fichier enregistré ne contient plus rien
- * du fichier d'origine (ni métadonnées EXIF, dont la position GPS du téléphone, ni code caché).
- * Elle est réduite à 1600 px de large au plus, avec une miniature de 400 px, sous un nom aléatoire.
+ * Chaque image est ré-encodée par EncodageImageService (plus de métadonnées EXIF ni de GPS), sous un nom
+ * aléatoire, avec une miniature de 400 px. Photos et plans : 1600 px de large au plus. Photo 360° : 4096 px,
+ * une seule par bien (la nouvelle remplace l'ancienne).
  */
 class MediaService
 {
@@ -36,38 +30,38 @@ class MediaService
         'image/webp' => 'webp',
     ];
 
-    private readonly ImageManager $images;
+    public function __construct(private readonly EncodageImageService $encodage) {}
 
-    public function __construct()
-    {
-        $this->images = new ImageManager(Driver::class);
-    }
-
-    /** Ajoute une photo ou un plan à la fin de la galerie du bien. */
+    /** Ajoute une photo ou un plan à la fin de la galerie du bien, ou remplace sa photo 360°. */
     public function ajouter(Bien $bien, string $type, UploadedFile $fichier): Media
     {
-        $format = $fichier->getMimeType();
-        [$image, $miniature] = $this->reencoder($fichier, $this->encodeur($format));
-        $chemin = "biens/{$bien->id}/".Str::uuid().'.'.self::EXTENSIONS[$format];
+        $largeurMax = $type === 'photo_360' ? config('medias.largeur_max_360') : config('medias.largeur_max');
+        [$image, $miniature] = $this->encodage->reencoder($fichier, $largeurMax);
+        $chemin = "biens/{$bien->id}/".Str::uuid().'.'.self::EXTENSIONS[$fichier->getMimeType()];
 
-        return DB::transaction(function () use ($bien, $type, $chemin, $image, $miniature) {
+        [$media, $remplacees] = DB::transaction(function () use ($bien, $type, $chemin, $image, $miniature) {
             // Verrou sur le bien : deux envois simultanés comptent l'un après l'autre et ne dépassent pas la limite.
             Bien::whereKey($bien->id)->lockForUpdate()->first();
 
-            $nombre = $bien->medias()->where('type', $type)->count();
-            $this->verifierLimite($type, $nombre);
+            $remplacees = $type === 'photo_360' ? $this->retirerPhoto360($bien) : collect();
+            $ordre = $type === 'photo_360' ? 0 : $this->ordreSuivant($bien, $type);
 
             $this->disque()->put($chemin, $image);
             $this->disque()->put(Media::cheminDeLaMiniature($chemin), $miniature);
 
             try {
-                return $bien->medias()->create(['type' => $type, 'chemin' => $chemin, 'ordre' => $nombre]);
+                return [$bien->medias()->create(['type' => $type, 'chemin' => $chemin, 'ordre' => $ordre]), $remplacees];
             } catch (Throwable $erreur) {
                 // Pas de ligne en base : on ne laisse pas de fichiers orphelins.
                 $this->supprimerFichiers($chemin);
                 throw $erreur;
             }
         });
+
+        // Les fichiers de l'ancienne photo 360° ne sont effacés qu'une fois la nouvelle enregistrée.
+        $remplacees->each(fn (Media $ancienne) => $this->supprimerFichiers($ancienne->chemin));
+
+        return $media;
     }
 
     /**
@@ -111,39 +105,27 @@ class MediaService
         $this->disque()->deleteDirectory("biens/{$bienId}");
     }
 
-    /** @return array{0: string, 1: string} l'image (1600 px au plus) et sa miniature (400 px), encodées */
-    private function reencoder(UploadedFile $fichier, EncoderInterface $encodeur): array
+    /** Position du nouveau média en fin de liste ; refuse l'envoi si la limite du type est atteinte. */
+    private function ordreSuivant(Bien $bien, string $type): int
     {
-        try {
-            $image = $this->images->decodePath($fichier->getRealPath());
-        } catch (DecoderException) {
-            throw ValidationException::withMessages(['fichier' => 'Ce fichier n’est pas une image lisible.']);
-        }
-
-        $grande = (string) $image->scaleDown(width: config('medias.largeur_max'))->encode($encodeur);
-        $petite = (string) $image->scaleDown(width: config('medias.largeur_miniature'))->encode($encodeur);
-
-        return [$grande, $petite];
-    }
-
-    /** strip: true retire les métadonnées (EXIF, GPS…) du fichier produit. */
-    private function encodeur(string $format): EncoderInterface
-    {
-        return match ($format) {
-            'image/jpeg' => new JpegEncoder(quality: 85, strip: true),
-            'image/png' => new PngEncoder(strip: true),
-            'image/webp' => new WebpEncoder(quality: 85, strip: true),
-        };
-    }
-
-    private function verifierLimite(string $type, int $nombreActuel): void
-    {
+        $nombre = $bien->medias()->where('type', $type)->count();
         $maximum = config("medias.maximum_par_bien.{$type}");
 
-        if ($nombreActuel >= $maximum) {
+        if ($nombre >= $maximum) {
             $quoi = $type === 'photo' ? "{$maximum} photos" : "{$maximum} plans";
             throw ValidationException::withMessages(['fichier' => "Ce bien a déjà {$quoi} : c’est le maximum."]);
         }
+
+        return $nombre;
+    }
+
+    /** Retire de la base l'ancienne photo 360° du bien, et la renvoie pour effacer ses fichiers ensuite. */
+    private function retirerPhoto360(Bien $bien): Collection
+    {
+        $anciennes = $bien->medias()->where('type', 'photo_360')->get();
+        $anciennes->each(fn (Media $ancienne) => $ancienne->delete());
+
+        return $anciennes;
     }
 
     private function supprimerFichiers(string $chemin): void

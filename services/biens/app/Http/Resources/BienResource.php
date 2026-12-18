@@ -7,11 +7,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Rôle : forme JSON d'une annonce renvoyée par l'API (contrat lu par le frontend).
- * Tickets Jira : IMMO-16, IMMO-18, IMMO-19
+ * Tickets Jira : IMMO-16, IMMO-18, IMMO-19, IMMO-20
  *
  * prix et surface sont des chaînes décimales ("6500.00") pour ne rien perdre en précision.
  * distance_km n'apparaît que dans les résultats « autour de moi » (IMMO-18).
- * photo_principale, photos et plans n'apparaissent que si la requête a chargé les médias (IMMO-19).
+ * photo_principale, photos, plans (IMMO-19) et photo_360 (IMMO-20) n'apparaissent que si la requête a chargé les médias.
  *
  * @mixin \App\Models\Bien
  */
@@ -46,6 +46,8 @@ class BienResource extends JsonResource
             'plans' => $this->whenLoaded('medias', fn () => MediaResource::collection(
                 $this->medias->where('type', 'plan_2d')->values(),
             )),
+            // IMMO-20 : la photo 360° du bien (une seule), ou null.
+            'photo_360' => $this->whenLoaded('medias', fn () => $this->photo360()),
             'distance_km' => $this->when(
                 array_key_exists('distance_km', $this->resource->getAttributes()),
                 fn () => (float) $this->resource->getAttribute('distance_km'),
@@ -53,5 +55,13 @@ class BienResource extends JsonResource
             'cree_le' => $this->created_at?->toIso8601String(),
             'modifie_le' => $this->updated_at?->toIso8601String(),
         ];
+    }
+
+    /** La photo 360° parmi les médias chargés, ou null si le bien n'en a pas. */
+    private function photo360(): ?MediaResource
+    {
+        $photo = $this->medias->firstWhere('type', 'photo_360');
+
+        return $photo ? new MediaResource($photo) : null;
     }
 }

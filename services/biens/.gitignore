@@ -25,3 +25,7 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Modèles 3D (IMMO-20) : jamais dans Git (trop lourds, licences à vérifier), sauf le petit modèle des tests.
+*.glb
+!/tests/fixtures/maison.glb

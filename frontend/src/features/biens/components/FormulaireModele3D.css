@@ -1,0 +1,33 @@
+/* Rôle : mise en page du formulaire d'envoi d'un modèle 3D (champs, bouton, barre de progression).
+   Ticket Jira : IMMO-20 */
+
+.gestion-3d-formulaire fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: end;
+  gap: 12px 16px;
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-m);
+}
+
+.gestion-3d-formulaire legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+
+.gestion-3d-formulaire label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.gestion-3d-formulaire button[type='submit'] {
+  justify-self: start;
+}
+
+.gestion-3d-formulaire progress {
+  width: 100%;
+  accent-color: var(--accent);
+}

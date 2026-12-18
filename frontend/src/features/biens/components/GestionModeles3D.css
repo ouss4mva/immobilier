@@ -1,0 +1,132 @@
+/* Rôle : mise en page du panneau des vues 3D de l'agence (liste des modèles, photo 360°, messages).
+   Ticket Jira : IMMO-20 */
+
+.gestion-3d {
+  display: grid;
+  gap: 24px;
+}
+
+.gestion-3d h2,
+.gestion-3d h3 {
+  margin: 0;
+}
+
+.gestion-3d-groupe {
+  display: grid;
+  gap: 12px;
+}
+
+.gestion-3d-groupe > p {
+  margin: 0;
+}
+
+/* « Aucune vue extérieure ajoutée » et son bouton. */
+.gestion-3d-vide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--attente-fond);
+  border-radius: var(--r-m);
+}
+
+.gestion-3d-vide p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.gestion-3d-liste {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gestion-3d-liste li {
+  display: grid;
+  gap: 12px;
+}
+
+.gestion-3d-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border-radius: var(--r-m);
+}
+
+.gestion-3d-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.gestion-3d-statut {
+  padding: 2px 10px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  border-radius: var(--r-s);
+}
+
+.gestion-3d-statut-a_valider {
+  color: var(--attente);
+  background: var(--attente-fond);
+}
+
+.gestion-3d-statut-publie {
+  color: var(--ok);
+  background: var(--ok-fond);
+}
+
+.gestion-3d-miniature {
+  width: 120px;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  border-radius: var(--r-s);
+}
+
+/* Le formulaire d'envoi d'un modèle a ses propres styles : FormulaireModele3D.css. */
+.gestion-3d-groupe progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+/* Le vrai champ fichier de la photo 360° est caché : on clique sur le bouton qui l'entoure. */
+.gestion-3d-choisir {
+  justify-self: start;
+  cursor: pointer;
+}
+
+.gestion-3d-choisir input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.gestion-3d-choisir:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.gestion-3d-erreur,
+.gestion-3d-reussite {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--r-s);
+}
+
+.gestion-3d-erreur {
+  color: var(--erreur);
+  background: var(--erreur-fond);
+}
+
+.gestion-3d-reussite {
+  color: var(--ok);
+  background: var(--ok-fond);
+}

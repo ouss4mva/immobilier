@@ -94,7 +94,7 @@ class MediaTest extends TestCase
 
         $this->envoyer($bien, UploadedFile::fake()->image('photo.jpg'), 'video')
             ->assertUnprocessable()
-            ->assertJsonPath('errors.type.0', 'Le type doit être « photo » ou « plan_2d ».');
+            ->assertJsonPath('errors.type.0', 'Le type doit être « photo », « plan_2d » ou « photo_360 ».');
     }
 
     public function test_un_script_renomme_en_jpg_est_refuse(): void

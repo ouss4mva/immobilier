@@ -49,7 +49,7 @@ class OrdonnerMediasRequest extends FormRequest
                 }
 
                 $attendus = $this->route('bien')->medias()
-                    ->whereIn('type', Media::TYPES_TELEVERSABLES)
+                    ->whereIn('type', Media::TYPES_GALERIE)
                     ->pluck('id')->sort()->values()->all();
                 $recus = collect($this->input('ids'))->map(fn ($id) => (int) $id)->sort()->values()->all();
 

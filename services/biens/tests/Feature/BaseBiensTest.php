@@ -9,7 +9,7 @@ use Tests\TestCase;
 
 /**
  * Rôle : vérifie que biens_db refuse elle-même les données invalides (contraintes du cahier des charges, section 4).
- * Tickets Jira : IMMO-15, IMMO-23
+ * Tickets Jira : IMMO-15, IMMO-23, IMMO-20 (crédit des modèles 3D)
  */
 class BaseBiensTest extends TestCase
 {
@@ -21,6 +21,9 @@ class BaseBiensTest extends TestCase
     private const MAARIF = ['latitude' => 33.5850, 'longitude' => -7.6320];
 
     private const RABAT = ['latitude' => 34.0209, 'longitude' => -6.8416];
+
+    /** Crédit obligatoire d'un modèle 3D depuis IMMO-20. */
+    private const CREDIT = ['credit_auteur' => 'Agence test', 'credit_licence' => 'propre'];
 
     public function test_les_tests_tournent_sur_la_base_de_test_et_jamais_sur_biens_db(): void
     {
@@ -130,13 +133,13 @@ class BaseBiensTest extends TestCase
         $id = $this->creerBien();
 
         $this->expectException(QueryException::class);
-        DB::table('modeles_3d')->insert(['bien_id' => $id, 'type' => 'interieur', 'statut' => 'publie', 'fichier_glb' => null]);
+        DB::table('modeles_3d')->insert(['bien_id' => $id, 'type' => 'interieur', 'statut' => 'publie', 'fichier_glb' => null] + self::CREDIT);
     }
 
     public function test_un_modele_3d_en_traitement_peut_ne_pas_avoir_de_fichier(): void
     {
         $id = $this->creerBien();
-        DB::table('modeles_3d')->insert(['bien_id' => $id, 'type' => 'interieur']);
+        DB::table('modeles_3d')->insert(['bien_id' => $id, 'type' => 'interieur'] + self::CREDIT);
 
         $this->assertSame('en_traitement', DB::table('modeles_3d')->where('bien_id', $id)->value('statut'));
     }
@@ -147,7 +150,7 @@ class BaseBiensTest extends TestCase
         $this->creerCaracteristiques($id);
         $this->creerLocalisation($id, self::MAARIF);
         DB::table('medias')->insert(['bien_id' => $id, 'type' => 'photo', 'chemin' => "biens/{$id}/salon.jpg"]);
-        DB::table('modeles_3d')->insert(['bien_id' => $id, 'type' => 'exterieur']);
+        DB::table('modeles_3d')->insert(['bien_id' => $id, 'type' => 'exterieur'] + self::CREDIT);
 
         DB::table('biens')->where('id', $id)->delete();
 

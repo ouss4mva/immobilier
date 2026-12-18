@@ -1,9 +1,10 @@
 // Rôle : gestion des photos et plans d'un bien par son agence (envoi, ordre, suppression).
-// Ticket Jira : IMMO-19
+// Tickets Jira : IMMO-19, IMMO-20 (messages d'erreur partagés : messagesErreur.js)
 // Affiché seulement pour l'agence propriétaire ; l'API vérifie de toute façon chaque action (403 sinon).
 // Après chaque changement, surChangement() recharge la fiche : l'affichage suit toujours l'API.
 import { useState } from 'react'
 import { envoyerMedia, ordonnerMedias, supprimerMedia } from '../api/biensApi'
+import { messageErreur } from '../messagesErreur'
 import './GestionMedias.css'
 
 const MAXIMUM = { photo: 20, plan_2d: 5 }
@@ -13,19 +14,6 @@ const ETATS_ENVOI = {
   envoi: 'Envoi en cours…',
   fini: 'Ajouté',
   erreur: 'Refusé',
-}
-
-/** Message lisible pour une erreur de l'API (422 : le premier message de validation). */
-function messageErreur(erreur) {
-  const statut = erreur.response?.status
-  if (statut === 422) {
-    const erreurs = erreur.response.data.errors ?? {}
-    return Object.values(erreurs)[0]?.[0] ?? 'Ce fichier a été refusé.'
-  }
-  if (statut === 401) return 'Votre session a expiré : reconnectez-vous.'
-  if (statut === 403) return 'Vous ne pouvez pas modifier ce bien.'
-  if (statut === 413) return 'Le fichier est trop lourd : 5 Mo au maximum.'
-  return 'Le serveur n’a pas répondu. Vérifiez votre connexion, puis réessayez.'
 }
 
 export default function GestionMedias({ bien, surChangement }) {
