@@ -1,22 +1,13 @@
 // Rôle : formulaire des filtres de recherche (transaction, ville, quartier, prix, surface, chambres, équipements).
 // Ticket Jira : IMMO-17
 import { useState } from 'react'
+import { CHAMPS_FILTRES } from './champsFiltres'
 import './FiltresBiens.css'
 
 const TRANSACTIONS = [
   { valeur: '', libelle: 'Tout' },
   { valeur: 'location', libelle: 'Louer' },
   { valeur: 'vente', libelle: 'Acheter' },
-]
-
-const CHAMPS = [
-  { nom: 'ville', libelle: 'Ville', type: 'text', exemple: 'Casablanca' },
-  { nom: 'quartier', libelle: 'Quartier', type: 'text', exemple: 'Maârif' },
-  { nom: 'prix_min', libelle: 'Prix min (DH)', type: 'number' },
-  { nom: 'prix_max', libelle: 'Prix max (DH)', type: 'number' },
-  { nom: 'surface_min', libelle: 'Surface min (m²)', type: 'number' },
-  { nom: 'surface_max', libelle: 'Surface max (m²)', type: 'number' },
-  { nom: 'chambres_min', libelle: 'Chambres min', type: 'number' },
 ]
 
 const EQUIPEMENTS = [
@@ -36,7 +27,8 @@ function estCoche(valeur) {
 /**
  * valeurs : filtres actuels (chaînes, lus dans l'URL).
  * onAppliquer(filtres) : appelé avec les nouveaux filtres.
- * erreurs : messages de validation renvoyés par l'API, par nom de champ.
+ * erreurs : messages de validation renvoyés par l'API, par nom de champ. Seuls ceux des CHAMPS_FILTRES
+ * s'affichent ici ; ListeBiensPage affiche les autres (transaction, équipements…).
  * Le parent remonte ce composant (prop key) quand l'URL change, pour repartir des bonnes valeurs.
  */
 export default function FiltresBiens({ valeurs, onAppliquer, erreurs = {} }) {
@@ -79,7 +71,7 @@ export default function FiltresBiens({ valeurs, onAppliquer, erreurs = {} }) {
       </div>
 
       <div className="filtres-biens-grille">
-        {CHAMPS.map(({ nom, libelle, type, exemple }) => (
+        {CHAMPS_FILTRES.map(({ nom, libelle, type, exemple }) => (
           <div key={nom}>
             <label htmlFor={`filtre-${nom}`}>{libelle}</label>
             <input
