@@ -1,7 +1,7 @@
 <?php
 
 // Rôle : routes HTTP du service biens, exposées par Traefik sous /api/biens (préfixe défini dans bootstrap/app.php).
-// Tickets Jira : IMMO-2, IMMO-16, IMMO-17
+// Tickets Jira : IMMO-2, IMMO-16, IMMO-17, IMMO-18
 // Les routes des autres tickets seront ajoutées ici (voir STRUCTURE.md).
 
 use App\Http\Controllers\BienController;
@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Route;
 // Lecture publique (visiteurs) : le jeton est facultatif, il sert seulement à voir ses propres brouillons.
 Route::get('/', [BienController::class, 'index']);
 Route::get('/recherche', [RechercheBienController::class, 'index']);
+Route::get('/autour-de-moi', [RechercheBienController::class, 'autourDeMoi']);
+Route::get('/carte', [RechercheBienController::class, 'carte']);
 Route::get('/{bien}', [BienController::class, 'show'])->whereNumber('bien');
 
 // Gestion par les agences : jeton JWT obligatoire (401 sinon), droits vérifiés par BienPolicy (403 sinon).

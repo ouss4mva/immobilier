@@ -1,0 +1,4 @@
+# Rôle : fichiers générés du frontend, jamais commités (dépendances npm, build Vite).
+# Ticket Jira : IMMO-18
+node_modules/
+dist/

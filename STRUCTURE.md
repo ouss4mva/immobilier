@@ -18,54 +18,58 @@ L'application actuelle reste dans `Projet-devops/`, non modifiée.
 ```
 immobilier/
 ├── frontend/
-│   └── src/
-│       ├── features/
-│       │   ├── auth/
-│       │   │   ├── api/
-│       │   │   │   └── authApi.js   (IMMO-8, IMMO-9, IMMO-10, IMMO-11, IMMO-12)
-│       │   │   ├── components/
-│       │   │   │   └── .gitkeep   (IMMO-1)
-│       │   │   └── pages/
-│       │   │       ├── ConnexionPage.jsx   (IMMO-8, IMMO-9)
-│       │   │       ├── InscriptionPage.jsx   (IMMO-8)
-│       │   │       ├── MotDePasseOubliePage.jsx   (IMMO-10)
-│       │   │       └── ProfilPage.jsx   (IMMO-10, IMMO-12)
-│       │   ├── biens/
-│       │   │   ├── api/
-│       │   │   │   └── biensApi.js   (IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21)
-│       │   │   ├── components/
-│       │   │   │   ├── CarteAnnonce.css   (IMMO-16, IMMO-17)
-│       │   │   │   ├── CarteAnnonce.jsx   (IMMO-16, IMMO-17)
-│       │   │   │   ├── CarteInteractive.jsx   (IMMO-18)
-│       │   │   │   ├── champsFiltres.js   (IMMO-17)
-│       │   │   │   ├── FiltresBiens.css   (IMMO-16, IMMO-17)
-│       │   │   │   ├── FiltresBiens.jsx   (IMMO-17)
-│       │   │   │   ├── GaleriePhotos.jsx   (IMMO-19)
-│       │   │   │   └── Visionneuse3D.jsx   (IMMO-20)
-│       │   │   └── pages/
-│       │   │       ├── DetailBienPage.jsx   (IMMO-16, IMMO-19, IMMO-20)
-│       │   │       ├── ListeBiensPage.css   (IMMO-16, IMMO-17)
-│       │   │       └── ListeBiensPage.jsx   (IMMO-16, IMMO-17, IMMO-18)
-│       │   ├── paiements/
-│       │   │   ├── api/
-│       │   │   │   └── paiementsApi.js   (IMMO-33, IMMO-34, IMMO-35, IMMO-36, IMMO-37)
-│       │   │   ├── components/
-│       │   │   │   ├── EnregistrerCarte.jsx   (IMMO-33)
-│       │   │   │   └── SignatureContrat.jsx   (IMMO-36)
-│       │   │   └── pages/
-│       │   │       ├── MesFacturesPage.jsx   (IMMO-37)
-│       │   │       └── MesLocationsPage.jsx   (IMMO-34, IMMO-35)
-│       │   └── visites/
-│       │       ├── api/
-│       │       │   └── visitesApi.js   (IMMO-25, IMMO-26, IMMO-27, IMMO-28, IMMO-29)
-│       │       ├── components/
-│       │       │   ├── ChoixCreneau.jsx   (IMMO-25, IMMO-26)
-│       │       │   └── FormulaireAvis.jsx   (IMMO-29)
-│       │       └── pages/
-│       │           ├── CalendrierAgencePage.jsx   (IMMO-25, IMMO-27)
-│       │           └── MesVisitesPage.jsx   (IMMO-26, IMMO-28)
-│       └── shared/
-│           └── .gitkeep   (IMMO-1, IMMO-2, IMMO-3, IMMO-4)
+│   ├── src/
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   │   ├── api/
+│   │   │   │   │   └── authApi.js   (IMMO-8, IMMO-9, IMMO-10, IMMO-11, IMMO-12)
+│   │   │   │   ├── components/
+│   │   │   │   │   └── .gitkeep   (IMMO-1)
+│   │   │   │   └── pages/
+│   │   │   │       ├── ConnexionPage.jsx   (IMMO-8, IMMO-9)
+│   │   │   │       ├── InscriptionPage.jsx   (IMMO-8)
+│   │   │   │       ├── MotDePasseOubliePage.jsx   (IMMO-10)
+│   │   │   │       └── ProfilPage.jsx   (IMMO-10, IMMO-12)
+│   │   │   ├── biens/
+│   │   │   │   ├── api/
+│   │   │   │   │   └── biensApi.js   (IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21)
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── CarteAnnonce.css   (IMMO-16, IMMO-17)
+│   │   │   │   │   ├── CarteAnnonce.jsx   (IMMO-16, IMMO-17)
+│   │   │   │   │   ├── CarteInteractive.css   (IMMO-18)
+│   │   │   │   │   ├── CarteInteractive.jsx   (IMMO-18)
+│   │   │   │   │   ├── champsFiltres.js   (IMMO-17)
+│   │   │   │   │   ├── FiltresBiens.css   (IMMO-16, IMMO-17)
+│   │   │   │   │   ├── FiltresBiens.jsx   (IMMO-17)
+│   │   │   │   │   ├── GaleriePhotos.jsx   (IMMO-19)
+│   │   │   │   │   └── Visionneuse3D.jsx   (IMMO-20)
+│   │   │   │   └── pages/
+│   │   │   │       ├── DetailBienPage.jsx   (IMMO-16, IMMO-19, IMMO-20)
+│   │   │   │       ├── ListeBiensPage.css   (IMMO-16, IMMO-17)
+│   │   │   │       └── ListeBiensPage.jsx   (IMMO-16, IMMO-17, IMMO-18)
+│   │   │   ├── paiements/
+│   │   │   │   ├── api/
+│   │   │   │   │   └── paiementsApi.js   (IMMO-33, IMMO-34, IMMO-35, IMMO-36, IMMO-37)
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── EnregistrerCarte.jsx   (IMMO-33)
+│   │   │   │   │   └── SignatureContrat.jsx   (IMMO-36)
+│   │   │   │   └── pages/
+│   │   │   │       ├── MesFacturesPage.jsx   (IMMO-37)
+│   │   │   │       └── MesLocationsPage.jsx   (IMMO-34, IMMO-35)
+│   │   │   └── visites/
+│   │   │       ├── api/
+│   │   │       │   └── visitesApi.js   (IMMO-25, IMMO-26, IMMO-27, IMMO-28, IMMO-29)
+│   │   │       ├── components/
+│   │   │       │   ├── ChoixCreneau.jsx   (IMMO-25, IMMO-26)
+│   │   │       │   └── FormulaireAvis.jsx   (IMMO-29)
+│   │   │       └── pages/
+│   │   │           ├── CalendrierAgencePage.jsx   (IMMO-25, IMMO-27)
+│   │   │           └── MesVisitesPage.jsx   (IMMO-26, IMMO-28)
+│   │   └── shared/
+│   │       └── .gitkeep   (IMMO-1, IMMO-2, IMMO-3, IMMO-4)
+│   ├── .gitignore   (IMMO-18)
+│   ├── package-lock.json   (IMMO-18)
+│   └── package.json   (IMMO-18)
 ├── infra/
 │   ├── grafana/
 │   │   └── provisioning/
@@ -173,7 +177,7 @@ immobilier/
 │   │   │   │   │   ├── ModifierBienRequest.php   (IMMO-16)
 │   │   │   │   │   └── RechercheBienRequest.php   (IMMO-17)
 │   │   │   │   └── Resources/
-│   │   │   │       └── BienResource.php   (IMMO-16)
+│   │   │   │       └── BienResource.php   (IMMO-16, IMMO-18)
 │   │   │   ├── Jobs/
 │   │   │   │   └── .gitkeep   (IMMO-2)
 │   │   │   ├── Listeners/
@@ -211,12 +215,13 @@ immobilier/
 │   │   │   │   ├── 2026_12_17_000010_create_medias_table.php   (IMMO-15, IMMO-19)
 │   │   │   │   └── 2026_12_17_000011_create_modeles_3d_table.php   (IMMO-15, IMMO-20)
 │   │   │   └── seeders/
+│   │   │       ├── BiensDemoSeeder.php   (IMMO-18)
 │   │   │       └── DatasetBiensSeeder.php   (IMMO-15)
 │   │   ├── public/
 │   │   │   ├── .htaccess   (IMMO-2)
 │   │   │   └── index.php   (IMMO-2, IMMO-15)
 │   │   ├── routes/
-│   │   │   └── api.php   (IMMO-2, IMMO-16, IMMO-17)
+│   │   │   └── api.php   (IMMO-2, IMMO-16, IMMO-17, IMMO-18)
 │   │   ├── storage/
 │   │   │   ├── app/
 │   │   │   │   ├── private/
@@ -242,6 +247,7 @@ immobilier/
 │   │   │   ├── Concerns/
 │   │   │   │   └── CreeDesBiens.php   (IMMO-23, IMMO-16, IMMO-17)
 │   │   │   ├── Feature/
+│   │   │   │   ├── AutourDeMoiTest.php   (IMMO-18, IMMO-23)
 │   │   │   │   ├── BaseBiensTest.php   (IMMO-15, IMMO-23)
 │   │   │   │   ├── BienTest.php   (IMMO-23, IMMO-16)
 │   │   │   │   ├── DescriptionTest.php   (IMMO-23, IMMO-21)
@@ -450,7 +456,7 @@ Les chemins backend sont relatifs à `services/<service>/` (dossiers standard ci
 | Annonces (CRUD) | IMMO-16 | biens | ListeBiensPage.jsx, DetailBienPage.jsx | biensApi.js | routes/api.php | BienController + CreerBienRequest, ModifierBienRequest (droits : BienPolicy ; JSON : BienResource) | BienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | BienTest |
 | Vérification du JWT dans biens | IMMO-16 (émis par IMMO-8) | biens | — | — | routes/api.php (middleware auth:jwt) | — (AuthJwtServiceProvider, config/jwt.php, config/auth.php) | VerificationJwtService | UtilisateurJwt (app/Auth, pas de table) | — | BienTest |
 | Filtres de recherche | IMMO-17 | biens | ListeBiensPage.jsx + FiltresBiens.jsx, CarteAnnonce.jsx | biensApi.js | routes/api.php (GET /api/biens/recherche) | RechercheBienController + RechercheBienRequest (JSON : BienResource) | FiltreBienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | RechercheBienTest |
-| Carte / autour de moi | IMMO-18 | biens | ListeBiensPage.jsx + CarteInteractive.jsx | biensApi.js | routes/api.php | RechercheBienController + AutourDeMoiRequest | AutourDeMoiService | Localisation | create_localisations | RechercheBienTest |
+| Carte / autour de moi | IMMO-18 | biens | ListeBiensPage.jsx + CarteInteractive.jsx | biensApi.js | routes/api.php (GET /api/biens/autour-de-moi, GET /api/biens/carte) | RechercheBienController + AutourDeMoiRequest, RechercheBienRequest (JSON : BienResource avec distance_km) | AutourDeMoiService, FiltreBienService | Bien, Localisation | create_localisations (index spatial sur position) | AutourDeMoiTest |
 | Galerie photos / plan 2D | IMMO-19 | biens | DetailBienPage.jsx + GaleriePhotos.jsx | biensApi.js | routes/api.php | MediaController + AjouterMediaRequest | — | Media | create_medias | MediaTest |
 | Vue 3D | IMMO-20 | biens | DetailBienPage.jsx + Visionneuse3D.jsx | biensApi.js | routes/api.php | Modele3dController + AjouterModele3dRequest | Conversion3dService | Modele3d | create_modeles_3d | Modele3dTest |
 | Description automatique (Ollama) | IMMO-21 | biens | — (formulaire agence à créer) | biensApi.js | routes/api.php | DescriptionController + GenererDescriptionRequest | DescriptionIaService | Bien | create_biens | DescriptionTest |
@@ -770,10 +776,17 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/app/Services/AutourDeMoiService.php`
 - `services/biens/app/Models/Localisation.php`
 - `services/biens/database/migrations/2026_12_17_000009_create_localisations_table.php`
-- `services/biens/tests/Feature/RechercheBienTest.php`
+- `services/biens/database/seeders/BiensDemoSeeder.php`
+- `services/biens/routes/api.php`
+- `services/biens/app/Http/Resources/BienResource.php`
+- `services/biens/tests/Feature/AutourDeMoiTest.php`
 - `frontend/src/features/biens/pages/ListeBiensPage.jsx`
 - `frontend/src/features/biens/components/CarteInteractive.jsx`
+- `frontend/src/features/biens/components/CarteInteractive.css`
 - `frontend/src/features/biens/api/biensApi.js`
+- `frontend/package.json` (Leaflet et react-leaflet ; l'application ne démarre pas encore seule : le code partagé de `Projet-devops/frontend` reste à reprendre)
+- `frontend/package-lock.json`
+- `frontend/.gitignore`
 
 ### IMMO-19 — [biens] Galerie de photos et plan 2D
 
