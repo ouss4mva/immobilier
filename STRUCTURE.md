@@ -6,7 +6,7 @@ L'application actuelle reste dans `Projet-devops/`, non modifiée.
 
 **Conventions**
 - Backend : chaque service suit `services/<nom>/app/Http/Controllers` (requête), `Http/Requests` (validation), `Services` (logique métier), `Models` (tables), `Policies` (droits), `Events`, `Listeners`, `Jobs`, puis `database/migrations`, `routes/api.php`, `tests/Feature`.
-- Frontend : `frontend/src/features/<nom>/{pages,components,api}`. Le code partagé existant (`src/api/axios.js`, `src/context/AuthContext.jsx`, `src/components/`, `src/styles/`) sera repris de `Projet-devops/frontend` sans être recréé ; `src/shared/` ne reçoit que ce qui sert à plusieurs features.
+- Frontend : `frontend/src/features/<nom>/{pages,components,api}`. Le code commun à plusieurs features est dans `src/shared/` (`api/axios.js`, `context/AuthContext.jsx`, `components/`, `styles/`, `utils/`), repris de `Projet-devops/frontend` sans la session ni le CSRF de l’ancienne application ; une feature l’importe avec `../../../shared/…`.
 - Gateway : Traefik route `http://localhost:8088/api/<nom>` vers le service `<nom>`.
 - Un dossier sans fichier contient un `.gitkeep` qui explique à quoi il servira.
 - Service biens (IMMO-15, IMMO-16 et IMMO-17 faits) : application Laravel complète ; ses tests tournent sur MySQL 8 (base `biens_test`), car le schéma utilise un index spatial et `ST_Distance_Sphere`.
@@ -19,7 +19,8 @@ L'application actuelle reste dans `Projet-devops/`, non modifiée.
 immobilier/
 ├── frontend/
 │   ├── public/
-│   │   └── favicon.svg   (socle frontend)
+│   │   ├── favicon.svg   (socle frontend)
+│   │   └── medina.svg   (socle frontend)
 │   ├── src/
 │   │   ├── features/
 │   │   │   ├── auth/
@@ -68,7 +69,26 @@ immobilier/
 │   │   │           ├── CalendrierAgencePage.jsx   (IMMO-25, IMMO-27)
 │   │   │           └── MesVisitesPage.jsx   (IMMO-26, IMMO-28)
 │   │   ├── shared/
-│   │   │   └── .gitkeep   (IMMO-1, IMMO-2, IMMO-3, IMMO-4)
+│   │   │   ├── api/
+│   │   │   │   └── axios.js   (socle frontend)
+│   │   │   ├── components/
+│   │   │   │   ├── CarteBien.jsx   (socle frontend)
+│   │   │   │   ├── Footer.jsx   (socle frontend)
+│   │   │   │   ├── Icone.jsx   (socle frontend)
+│   │   │   │   ├── Layout.jsx   (socle frontend)
+│   │   │   │   ├── Marque.jsx   (socle frontend)
+│   │   │   │   ├── Navbar.jsx   (socle frontend)
+│   │   │   │   └── Visuel.jsx   (socle frontend)
+│   │   │   ├── context/
+│   │   │   │   └── AuthContext.jsx   (socle frontend)
+│   │   │   ├── styles/
+│   │   │   │   ├── base.css   (socle frontend)
+│   │   │   │   ├── composants.css   (socle frontend)
+│   │   │   │   ├── index.css   (socle frontend)
+│   │   │   │   ├── pages.css   (socle frontend)
+│   │   │   │   └── tokens.css   (socle frontend)
+│   │   │   └── utils/
+│   │   │       └── format.js   (socle frontend)
 │   │   ├── App.jsx   (socle frontend)
 │   │   └── main.jsx   (socle frontend)
 │   ├── .env.example   (socle frontend)
@@ -489,6 +509,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 
 | Symptôme | D'abord | Puis | Logs du service |
 | --- | --- | --- | --- |
+| Liste des biens vide ou « Network Error » avec `npm run dev` | frontend/vite.config.js (proxy /api) et frontend/.env.local (API_BIENS_URL) | frontend/src/shared/api/axios.js | terminal de `npm run dev` (lignes « http proxy error ») |
 | Connexion refusée / erreur 401 | auth : ConnexionController | JwtService, ConnexionRequest, Utilisateur | `docker compose -f docker-compose.microservices.yml logs -f auth` |
 | Connexion Google en échec | auth : GoogleController | CompteSocial, variables GOOGLE_* du .env | `docker compose -f docker-compose.microservices.yml logs -f auth` |
 | Email de vérification ou de mot de passe non reçu | notifications : Listeners/EnvoyerEmailVerification | auth : Events/UtilisateurInscrit, puis EmailService | `docker compose -f docker-compose.microservices.yml logs -f notifications rabbitmq` |
@@ -531,7 +552,6 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/auth/app/Listeners/.gitkeep`
 - `services/auth/app/Jobs/.gitkeep`
 - `frontend/src/features/auth/components/.gitkeep`
-- `frontend/src/shared/.gitkeep`
 - `STRUCTURE.md`
 
 ### IMMO-2 — Service biens : annonces, recherche, 3D
@@ -541,7 +561,6 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/app/Http/Controllers/Controller.php`
 - `services/biens/app/Listeners/.gitkeep`
 - `services/biens/app/Jobs/.gitkeep`
-- `frontend/src/shared/.gitkeep`
 - `STRUCTURE.md`
 - `services/biens/artisan`
 - `services/biens/.gitignore`
@@ -570,7 +589,6 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/visites/app/Http/Controllers/Controller.php`
 - `services/visites/app/Listeners/.gitkeep`
 - `services/visites/app/Jobs/.gitkeep`
-- `frontend/src/shared/.gitkeep`
 - `STRUCTURE.md`
 
 ### IMMO-4 — Service paiements : locations, contrats, prélèvements
@@ -580,7 +598,6 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/paiements/app/Http/Controllers/Controller.php`
 - `services/paiements/app/Policies/.gitkeep`
 - `services/paiements/app/Listeners/.gitkeep`
-- `frontend/src/shared/.gitkeep`
 - `STRUCTURE.md`
 
 ### IMMO-5 — Service notifications : emails et rappels

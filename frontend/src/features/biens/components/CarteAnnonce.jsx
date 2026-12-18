@@ -1,9 +1,9 @@
 // Rôle : carte d'une annonce dans les résultats de recherche (prix, titre, lieu, surface, chambres).
 // Tickets Jira : IMMO-16, IMMO-17
 import { Link } from 'react-router-dom'
-import Icone from '../../../components/Icone'
-import Visuel from '../../../components/Visuel'
-import { formaterPrix } from '../../../utils/format'
+import Icone from '../../../shared/components/Icone'
+import Visuel from '../../../shared/components/Visuel'
+import { formaterPrix } from '../../../shared/utils/format'
 import './CarteAnnonce.css'
 
 const ETIQUETTES = {

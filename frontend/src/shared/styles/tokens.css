@@ -1,0 +1,42 @@
+/* Rôle : styles de l'application. Repris de Projet-devops/frontend/src/styles/tokens.css. */
+:root {
+  /* Police */
+  --police: 'Bricolage Grotesque', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  /* Couleurs : 60 % canevas, 30 % surfaces, 10 % accent (bleu de Fès) */
+  --canvas: #eff1f4;
+  --surface: #ffffff;
+  --surface-2: #f6f7f9;
+  --ink: #101b33;
+  --ink-2: #4a5568;
+  --ink-3: #5b6678;
+  --line: color-mix(in srgb, var(--ink) 10%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 20%, transparent);
+
+  --accent: #1f4ec9;
+  --accent-hover: #1a41a6;
+  --accent-tint: #e6ecfb;
+  --ochre: #c48a2c;
+
+  /* États (sémantiques uniquement) */
+  --ok: #14683b;
+  --ok-fond: #e3f4ea;
+  --attente: #8a5300;
+  --attente-fond: #fbf0d9;
+  --erreur: #a1262b;
+  --erreur-fond: #fbe6e6;
+
+  /* Rayons et ombres (très douces) */
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 20px;
+  --ombre: 0 1px 3px rgba(16, 27, 51, 0.06);
+  --ombre-flottante: 0 18px 40px -14px rgba(16, 27, 51, 0.08);
+
+  /* Motifs zellige (étoile à 8 branches) */
+  --zellige: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23101B33' stroke-width='1'%3E%3Crect x='9.86' y='9.86' width='28.28' height='28.28'/%3E%3Crect x='9.86' y='9.86' width='28.28' height='28.28' transform='rotate(45 24 24)'/%3E%3Crect x='-14.14' y='-14.14' width='28.28' height='28.28'/%3E%3Crect x='-14.14' y='-14.14' width='28.28' height='28.28' transform='rotate(45 0 0)'/%3E%3Crect x='33.86' y='-14.14' width='28.28' height='28.28'/%3E%3Crect x='33.86' y='-14.14' width='28.28' height='28.28' transform='rotate(45 48 0)'/%3E%3Crect x='-14.14' y='33.86' width='28.28' height='28.28'/%3E%3Crect x='-14.14' y='33.86' width='28.28' height='28.28' transform='rotate(45 0 48)'/%3E%3Crect x='33.86' y='33.86' width='28.28' height='28.28'/%3E%3Crect x='33.86' y='33.86' width='28.28' height='28.28' transform='rotate(45 48 48)'/%3E%3C/g%3E%3C/svg%3E");
+  --zellige-doux: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23101B33' stroke-width='1' stroke-opacity='.16'%3E%3Crect x='9.86' y='9.86' width='28.28' height='28.28'/%3E%3Crect x='9.86' y='9.86' width='28.28' height='28.28' transform='rotate(45 24 24)'/%3E%3Crect x='-14.14' y='-14.14' width='28.28' height='28.28'/%3E%3Crect x='-14.14' y='-14.14' width='28.28' height='28.28' transform='rotate(45 0 0)'/%3E%3Crect x='33.86' y='-14.14' width='28.28' height='28.28'/%3E%3Crect x='33.86' y='-14.14' width='28.28' height='28.28' transform='rotate(45 48 0)'/%3E%3Crect x='-14.14' y='33.86' width='28.28' height='28.28'/%3E%3Crect x='-14.14' y='33.86' width='28.28' height='28.28' transform='rotate(45 0 48)'/%3E%3Crect x='33.86' y='33.86' width='28.28' height='28.28'/%3E%3Crect x='33.86' y='33.86' width='28.28' height='28.28' transform='rotate(45 48 48)'/%3E%3C/g%3E%3C/svg%3E");
+  --zellige-clair: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23FFFFFF' stroke-width='1'%3E%3Crect x='9.86' y='9.86' width='28.28' height='28.28'/%3E%3Crect x='9.86' y='9.86' width='28.28' height='28.28' transform='rotate(45 24 24)'/%3E%3Crect x='-14.14' y='-14.14' width='28.28' height='28.28'/%3E%3Crect x='-14.14' y='-14.14' width='28.28' height='28.28' transform='rotate(45 0 0)'/%3E%3Crect x='33.86' y='-14.14' width='28.28' height='28.28'/%3E%3Crect x='33.86' y='-14.14' width='28.28' height='28.28' transform='rotate(45 48 0)'/%3E%3Crect x='-14.14' y='33.86' width='28.28' height='28.28'/%3E%3Crect x='-14.14' y='33.86' width='28.28' height='28.28' transform='rotate(45 0 48)'/%3E%3Crect x='33.86' y='33.86' width='28.28' height='28.28'/%3E%3Crect x='33.86' y='33.86' width='28.28' height='28.28' transform='rotate(45 48 48)'/%3E%3C/g%3E%3C/svg%3E");
+
+  --largeur: 1180px;
+}
