@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+  Rôle : page HTML d'entrée de l'application (Vite y injecte src/main.jsx).
+  Reprise de Projet-devops/frontend/index.html : police, couleur du thème, forme d'arche.
+-->
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#EFF1F4" />
+    <meta name="description" content="Louez ou achetez un bien au Maroc et réservez votre visite en ligne." />
+    <title>Dari · Immobilier au Maroc</title>
+
+    <!-- Police : Bricolage Grotesque (une seule famille, plusieurs graisses et largeurs) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!--
+      Forme d'arche (arc brisé) réutilisée partout via `clip-path: url(#arche)`.
+      Les coordonnées vont de 0 à 1 : la forme s'adapte donc à n'importe quelle taille.
+    -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id="arche" clipPathUnits="objectBoundingBox">
+          <path d="M0,1 V0.42 C0,0.24 0.2,0.12 0.5,0 C0.8,0.12 1,0.24 1,0.42 V1 Z" />
+        </clipPath>
+      </defs>
+    </svg>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

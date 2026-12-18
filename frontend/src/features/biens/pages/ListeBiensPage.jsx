@@ -2,8 +2,8 @@
 // Tickets Jira : IMMO-16, IMMO-17, IMMO-18
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CartesSquelettes } from '../../../components/CarteBien'
-import Icone from '../../../components/Icone'
+import { CartesSquelettes } from '../../../shared/components/CarteBien'
+import Icone from '../../../shared/components/Icone'
 import { rechercherBiens } from '../api/biensApi'
 import CarteAnnonce from '../components/CarteAnnonce'
 import CarteInteractive from '../components/CarteInteractive'

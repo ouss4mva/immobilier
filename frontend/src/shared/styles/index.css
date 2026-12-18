@@ -1,0 +1,5 @@
+/* Rôle : styles de l'application. Repris de Projet-devops/frontend/src/styles/index.css. */
+@import './tokens.css';
+@import './base.css';
+@import './composants.css';
+@import './pages.css';

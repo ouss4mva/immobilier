@@ -1,4 +1,0 @@
-# Rôle : code partagé par plusieurs features uniquement.
-# Le code partagé existant (src/api/axios.js, src/context/AuthContext.jsx, src/components/, src/styles/)
-# sera repris de Projet-devops/frontend sans être recréé.
-# Tickets Jira : IMMO-1, IMMO-2, IMMO-3, IMMO-4

@@ -9,9 +9,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Circle, CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
 import { Link } from 'react-router-dom'
-import 'leaflet/dist/leaflet.css'
-import Icone from '../../../components/Icone'
-import { formaterPrix } from '../../../utils/format'
+import Icone from '../../../shared/components/Icone'
+import { formaterPrix } from '../../../shared/utils/format'
 import { autourDeMoi, pointsCarte } from '../api/biensApi'
 import './CarteInteractive.css'
 
