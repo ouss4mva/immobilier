@@ -1,0 +1,24 @@
+/* Rôle : en-tête de la section « Plan 2D » avec les boutons des vues 3D et 360°.
+   Ticket Jira : IMMO-20 */
+
+.vues-du-bien-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vues-du-bien-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Bouton de la vue ouverte : mis en avant, même sous la souris (la règle :hover de .btn-secondaire est plus forte). */
+.vues-du-bien-boutons .btn[aria-pressed='true'],
+.vues-du-bien-boutons .btn[aria-pressed='true']:hover {
+  color: var(--surface);
+  background: var(--accent);
+  border-color: var(--accent);
+}

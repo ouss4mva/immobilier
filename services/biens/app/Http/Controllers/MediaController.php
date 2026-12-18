@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Rôle : reçoit l'ajout, le réordonnancement et la suppression des photos et plans 2D, et sert leurs fichiers.
- * Ticket Jira : IMMO-19
+ * Tickets Jira : IMMO-19, IMMO-20 (photo 360°, fichiers .glb)
  */
 class MediaController extends Controller
 {
@@ -52,8 +52,8 @@ class MediaController extends Controller
     }
 
     /**
-     * GET /api/biens/fichiers/biens/12/<uuid>.jpg — public. La route n'accepte que des noms produits
-     * par MediaService (voir routes/api.php) : impossible de demander un autre fichier du serveur.
+     * GET /api/biens/fichiers/biens/12/<uuid>.jpg (ou .glb) — public. La route n'accepte que des noms produits
+     * par MediaService et Modele3dService (voir routes/api.php) : impossible de demander un autre fichier.
      * Un nom ne sert qu'une fois, le navigateur peut donc garder le fichier en cache un an.
      */
     public function fichier(string $chemin): StreamedResponse
@@ -61,9 +61,16 @@ class MediaController extends Controller
         $disque = Storage::disk(config('medias.disque'));
         abort_unless($disque->exists($chemin), Response::HTTP_NOT_FOUND);
 
-        return $disque->response($chemin, null, [
+        $entetes = [
             'Cache-Control' => 'public, max-age=31536000, immutable',
             'X-Content-Type-Options' => 'nosniff',
-        ]);
+        ];
+
+        // Un .glb n'a pas de type reconnu à coup sûr par son contenu : on donne le type officiel (IMMO-20).
+        if (str_ends_with($chemin, '.glb')) {
+            $entetes['Content-Type'] = 'model/gltf-binary';
+        }
+
+        return $disque->response($chemin, null, $entetes);
     }
 }
