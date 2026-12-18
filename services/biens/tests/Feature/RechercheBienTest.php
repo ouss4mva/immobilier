@@ -110,6 +110,39 @@ class RechercheBienTest extends TestCase
         $this->assertResultats(['studio_rabat'], ['prix_max' => 1000]);
     }
 
+    public function test_une_surface_maximum_inferieure_au_minimum_est_refusee_avec_un_message(): void
+    {
+        $this->rechercher(['surface_min' => 100, 'surface_max' => 50])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['surface_max' => 'La surface maximum doit être supérieure ou égale à la surface minimum.']);
+    }
+
+    public function test_un_prix_negatif_est_refuse(): void
+    {
+        $this->rechercher(['prix_min' => -1])->assertUnprocessable()->assertJsonValidationErrors(['prix_min']);
+        $this->rechercher(['prix_max' => -1])->assertUnprocessable()->assertJsonValidationErrors(['prix_max']);
+    }
+
+    public function test_un_quartier_de_plus_de_100_caracteres_est_refuse(): void
+    {
+        $this->rechercher(['quartier' => str_repeat('a', 101)])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['quartier']);
+
+        // 100 caractères : la limite de la colonne quartier, encore acceptée.
+        $this->rechercher(['quartier' => str_repeat('a', 100)])->assertOk();
+    }
+
+    public function test_le_quartier_sans_ville_cherche_dans_toutes_les_villes(): void
+    {
+        // Même nom de quartier dans deux villes : sans ville, les deux sont renvoyés.
+        $this->ajouter('centre_tanger', [], [], ['ville' => 'Tanger', 'quartier' => 'Centre-ville']);
+        $this->ajouter('centre_fes', [], [], ['ville' => 'Fès', 'quartier' => 'Centre-ville']);
+
+        $this->assertResultats(['centre_tanger', 'centre_fes'], ['quartier' => 'centre-ville']);
+        $this->assertResultats(['maarif', 'maarif_sans_ascenseur'], ['quartier' => 'Maârif']);
+    }
+
     // ---------------------------------------------------------------- outils
 
     private function ajouter(string $nom, array $bien, array $caracteristiques, array $localisation): void

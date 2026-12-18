@@ -7,8 +7,20 @@ import Icone from '../../../components/Icone'
 import { rechercherBiens } from '../api/biensApi'
 import CarteAnnonce from '../components/CarteAnnonce'
 import CarteInteractive from '../components/CarteInteractive'
+import { CHAMPS_FILTRES } from '../components/champsFiltres'
 import FiltresBiens from '../components/FiltresBiens'
 import './ListeBiensPage.css'
+
+// Champs dont FiltresBiens affiche lui-même l'erreur, sous la saisie.
+const CHAMPS_AVEC_ERREUR_AFFICHEE = new Set(CHAMPS_FILTRES.map(({ nom }) => nom))
+
+// Filtres sans champ de saisie : leur erreur s'affiche dans la page, précédée de ce libellé.
+const LIBELLES_SANS_CHAMP = {
+  transaction: 'Louer / Acheter',
+  ascenseur: 'Ascenseur',
+  parking: 'Parking',
+  piscine: 'Piscine',
+}
 
 const TITRES = {
   location: 'Biens à louer',
@@ -26,6 +38,13 @@ function filtresDepuisUrl(params) {
 // Messages de validation de l'API (422) : le premier message de chaque champ.
 function premiersMessages(erreurs = {}) {
   return Object.fromEntries(Object.entries(erreurs).map(([champ, messages]) => [champ, messages[0]]))
+}
+
+// Erreurs qu'aucun champ du formulaire n'affiche (transaction, équipements, paramètre d'un lien partagé…).
+function erreursSansChamp(erreurs) {
+  return Object.entries(erreurs)
+    .filter(([champ]) => !CHAMPS_AVEC_ERREUR_AFFICHEE.has(champ))
+    .map(([champ, message]) => ({ champ, texte: `${LIBELLES_SANS_CHAMP[champ] ?? champ} : ${message}` }))
 }
 
 export default function ListeBiensPage() {
@@ -77,6 +96,7 @@ export default function ListeBiensPage() {
   const total = resultat.meta?.total ?? 0
   const derniere = resultat.meta?.last_page ?? 1
   const filtresInvalides = Object.keys(resultat.erreurs).length > 0
+  const messagesSansChamp = erreursSansChamp(resultat.erreurs)
   const titre = TITRES[filtres.transaction] ?? 'Tous les biens'
 
   return (
@@ -100,6 +120,18 @@ export default function ListeBiensPage() {
 
       {chargement ? (
         <CartesSquelettes />
+      ) : messagesSansChamp.length > 0 ? (
+        // Aucun champ ne peut signaler ces erreurs : on montre le message de l'API.
+        <div className="etat-vide" role="alert">
+          <Icone nom="alerte" taille={36} />
+          <h2>Filtre non valide</h2>
+          {messagesSansChamp.map(({ champ, texte }) => (
+            <p key={champ}>{texte}</p>
+          ))}
+          <button type="button" className="btn btn-secondaire" onClick={() => appliquerFiltres({})}>
+            Effacer les filtres
+          </button>
+        </div>
       ) : filtresInvalides ? (
         <div className="etat-vide">
           <Icone nom="alerte" taille={36} />
