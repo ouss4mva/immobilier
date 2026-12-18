@@ -25,6 +25,14 @@ const EQUIPEMENTS = [
   { nom: 'piscine', libelle: 'Piscine' },
 ]
 
+// Valeurs qu'accepte l'API comme « oui » (FILTER_VALIDATE_BOOLEAN) : un lien partagé ?ascenseur=true
+// doit cocher la case, sinon l'API filtrerait alors que la case paraît décochée.
+const VALEURS_COCHEES = ['1', 'true', 'on', 'yes']
+
+function estCoche(valeur) {
+  return VALEURS_COCHEES.includes(String(valeur ?? '').trim().toLowerCase())
+}
+
 /**
  * valeurs : filtres actuels (chaînes, lus dans l'URL).
  * onAppliquer(filtres) : appelé avec les nouveaux filtres.
@@ -100,7 +108,7 @@ export default function FiltresBiens({ valeurs, onAppliquer, erreurs = {} }) {
             <label key={nom} className="case">
               <input
                 type="checkbox"
-                checked={brouillon[nom] === '1'}
+                checked={estCoche(brouillon[nom])}
                 onChange={(e) => changer(nom, e.target.checked ? '1' : '')}
               />
               {libelle}
