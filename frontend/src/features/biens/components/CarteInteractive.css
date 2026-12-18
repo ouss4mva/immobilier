@@ -1,0 +1,94 @@
+/* Rôle : mise en page de la carte interactive et de « autour de moi » (variables et boutons : src/styles/).
+   Ticket Jira : IMMO-18 */
+
+.carte-interactive {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.carte-interactive-barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.carte-interactive-barre .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.carte-interactive-rayon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* Largeur fixe : « 5 km » puis « 50 km » ne font pas bouger le curseur. */
+.carte-interactive-rayon strong {
+  display: inline-block;
+  min-width: 5ch;
+}
+
+.carte-interactive-rayon input {
+  width: min(240px, 50vw);
+  accent-color: var(--accent);
+}
+
+.carte-interactive-repli {
+  display: grid;
+  gap: 6px;
+  max-width: 420px;
+  padding: 12px 14px;
+  background: var(--attente-fond);
+  border-radius: var(--r-m);
+  color: var(--attente);
+}
+
+.carte-interactive-repli p {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.carte-interactive-repli label {
+  font-weight: 500;
+}
+
+.carte-interactive-etat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  color: var(--ink-2);
+}
+
+.carte-interactive-etat .erreur,
+.carte-interactive-etat .aide {
+  margin-top: 0;
+}
+
+/* Leaflet exige une hauteur explicite, sinon la carte ne s'affiche pas. */
+.carte-interactive-carte {
+  height: 420px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  /* Garde les contrôles Leaflet (z-index 400 à 1000) sous la barre de navigation. */
+  isolation: isolate;
+}
+
+.carte-interactive-bulle {
+  display: grid;
+  gap: 2px;
+  min-width: 160px;
+}
+
+@media (max-width: 560px) {
+  .carte-interactive-carte {
+    height: 320px;
+  }
+}

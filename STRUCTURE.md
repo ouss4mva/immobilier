@@ -18,53 +18,57 @@ L'application actuelle reste dans `Projet-devops/`, non modifiée.
 ```
 immobilier/
 ├── frontend/
-│   └── src/
-│       ├── features/
-│       │   ├── auth/
-│       │   │   ├── api/
-│       │   │   │   └── authApi.js   (IMMO-8, IMMO-9, IMMO-10, IMMO-11, IMMO-12)
-│       │   │   ├── components/
-│       │   │   │   └── .gitkeep   (IMMO-1)
-│       │   │   └── pages/
-│       │   │       ├── ConnexionPage.jsx   (IMMO-8, IMMO-9)
-│       │   │       ├── InscriptionPage.jsx   (IMMO-8)
-│       │   │       ├── MotDePasseOubliePage.jsx   (IMMO-10)
-│       │   │       └── ProfilPage.jsx   (IMMO-10, IMMO-12)
-│       │   ├── biens/
-│       │   │   ├── api/
-│       │   │   │   └── biensApi.js   (IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21)
-│       │   │   ├── components/
-│       │   │   │   ├── CarteAnnonce.css   (IMMO-16, IMMO-17)
-│       │   │   │   ├── CarteAnnonce.jsx   (IMMO-16, IMMO-17)
-│       │   │   │   ├── CarteInteractive.jsx   (IMMO-18)
-│       │   │   │   ├── FiltresBiens.css   (IMMO-16, IMMO-17)
-│       │   │   │   ├── FiltresBiens.jsx   (IMMO-17)
-│       │   │   │   ├── GaleriePhotos.jsx   (IMMO-19)
-│       │   │   │   └── Visionneuse3D.jsx   (IMMO-20)
-│       │   │   └── pages/
-│       │   │       ├── DetailBienPage.jsx   (IMMO-16, IMMO-19, IMMO-20)
-│       │   │       ├── ListeBiensPage.css   (IMMO-16, IMMO-17)
-│       │   │       └── ListeBiensPage.jsx   (IMMO-16, IMMO-17, IMMO-18)
-│       │   ├── paiements/
-│       │   │   ├── api/
-│       │   │   │   └── paiementsApi.js   (IMMO-33, IMMO-34, IMMO-35, IMMO-36, IMMO-37)
-│       │   │   ├── components/
-│       │   │   │   ├── EnregistrerCarte.jsx   (IMMO-33)
-│       │   │   │   └── SignatureContrat.jsx   (IMMO-36)
-│       │   │   └── pages/
-│       │   │       ├── MesFacturesPage.jsx   (IMMO-37)
-│       │   │       └── MesLocationsPage.jsx   (IMMO-34, IMMO-35)
-│       │   └── visites/
-│       │       ├── api/
-│       │       │   └── visitesApi.js   (IMMO-25, IMMO-26, IMMO-27, IMMO-28, IMMO-29)
-│       │       ├── components/
-│       │       │   ├── ChoixCreneau.jsx   (IMMO-25, IMMO-26)
-│       │       │   └── FormulaireAvis.jsx   (IMMO-29)
-│       │       └── pages/
-│       │           ├── CalendrierAgencePage.jsx   (IMMO-25, IMMO-27)
-│       │           └── MesVisitesPage.jsx   (IMMO-26, IMMO-28)
-│       └── shared/
-│           └── .gitkeep   (IMMO-1, IMMO-2, IMMO-3, IMMO-4)
+│   ├── src/
+│   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   │   ├── api/
+│   │   │   │   │   └── authApi.js   (IMMO-8, IMMO-9, IMMO-10, IMMO-11, IMMO-12)
+│   │   │   │   ├── components/
+│   │   │   │   │   └── .gitkeep   (IMMO-1)
+│   │   │   │   └── pages/
+│   │   │   │       ├── ConnexionPage.jsx   (IMMO-8, IMMO-9)
+│   │   │   │       ├── InscriptionPage.jsx   (IMMO-8)
+│   │   │   │       ├── MotDePasseOubliePage.jsx   (IMMO-10)
+│   │   │   │       └── ProfilPage.jsx   (IMMO-10, IMMO-12)
+│   │   │   ├── biens/
+│   │   │   │   ├── api/
+│   │   │   │   │   └── biensApi.js   (IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21)
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── CarteAnnonce.css   (IMMO-16, IMMO-17)
+│   │   │   │   │   ├── CarteAnnonce.jsx   (IMMO-16, IMMO-17)
+│   │   │   │   │   ├── CarteInteractive.css   (IMMO-18)
+│   │   │   │   │   ├── CarteInteractive.jsx   (IMMO-18)
+│   │   │   │   │   ├── FiltresBiens.css   (IMMO-16, IMMO-17)
+│   │   │   │   │   ├── FiltresBiens.jsx   (IMMO-17)
+│   │   │   │   │   ├── GaleriePhotos.jsx   (IMMO-19)
+│   │   │   │   │   └── Visionneuse3D.jsx   (IMMO-20)
+│   │   │   │   └── pages/
+│   │   │   │       ├── DetailBienPage.jsx   (IMMO-16, IMMO-19, IMMO-20)
+│   │   │   │       ├── ListeBiensPage.css   (IMMO-16, IMMO-17)
+│   │   │   │       └── ListeBiensPage.jsx   (IMMO-16, IMMO-17, IMMO-18)
+│   │   │   ├── paiements/
+│   │   │   │   ├── api/
+│   │   │   │   │   └── paiementsApi.js   (IMMO-33, IMMO-34, IMMO-35, IMMO-36, IMMO-37)
+│   │   │   │   ├── components/
+│   │   │   │   │   ├── EnregistrerCarte.jsx   (IMMO-33)
+│   │   │   │   │   └── SignatureContrat.jsx   (IMMO-36)
+│   │   │   │   └── pages/
+│   │   │   │       ├── MesFacturesPage.jsx   (IMMO-37)
+│   │   │   │       └── MesLocationsPage.jsx   (IMMO-34, IMMO-35)
+│   │   │   └── visites/
+│   │   │       ├── api/
+│   │   │       │   └── visitesApi.js   (IMMO-25, IMMO-26, IMMO-27, IMMO-28, IMMO-29)
+│   │   │       ├── components/
+│   │   │       │   ├── ChoixCreneau.jsx   (IMMO-25, IMMO-26)
+│   │   │       │   └── FormulaireAvis.jsx   (IMMO-29)
+│   │   │       └── pages/
+│   │   │           ├── CalendrierAgencePage.jsx   (IMMO-25, IMMO-27)
+│   │   │           └── MesVisitesPage.jsx   (IMMO-26, IMMO-28)
+│   │   └── shared/
+│   │       └── .gitkeep   (IMMO-1, IMMO-2, IMMO-3, IMMO-4)
+│   ├── .gitignore   (IMMO-18)
+│   ├── package-lock.json   (IMMO-18)
+│   └── package.json   (IMMO-18)
 ├── infra/
 │   ├── grafana/
 │   │   └── provisioning/
@@ -776,7 +780,11 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/tests/Feature/AutourDeMoiTest.php`
 - `frontend/src/features/biens/pages/ListeBiensPage.jsx`
 - `frontend/src/features/biens/components/CarteInteractive.jsx`
+- `frontend/src/features/biens/components/CarteInteractive.css`
 - `frontend/src/features/biens/api/biensApi.js`
+- `frontend/package.json` (Leaflet et react-leaflet ; l'application ne démarre pas encore seule : le code partagé de `Projet-devops/frontend` reste à reprendre)
+- `frontend/package-lock.json`
+- `frontend/.gitignore`
 
 ### IMMO-19 — [biens] Galerie de photos et plan 2D
 

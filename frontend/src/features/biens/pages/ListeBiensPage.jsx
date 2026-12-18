@@ -1,4 +1,4 @@
-// Rôle : page de la liste des annonces avec filtres de recherche (la carte interactive arrive avec IMMO-18).
+// Rôle : page de la liste des annonces avec filtres de recherche et carte interactive (IMMO-18).
 // Tickets Jira : IMMO-16, IMMO-17, IMMO-18
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -6,6 +6,7 @@ import { CartesSquelettes } from '../../../components/CarteBien'
 import Icone from '../../../components/Icone'
 import { rechercherBiens } from '../api/biensApi'
 import CarteAnnonce from '../components/CarteAnnonce'
+import CarteInteractive from '../components/CarteInteractive'
 import FiltresBiens from '../components/FiltresBiens'
 import './ListeBiensPage.css'
 
@@ -93,6 +94,9 @@ export default function ListeBiensPage() {
       </div>
 
       <FiltresBiens key={recherche} valeurs={filtres} onAppliquer={appliquerFiltres} erreurs={resultat.erreurs} />
+
+      {/* Mêmes filtres que la liste (lus dans l'URL) : la carte se met à jour avec eux. */}
+      <CarteInteractive filtres={filtres} />
 
       {chargement ? (
         <CartesSquelettes />

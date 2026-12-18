@@ -21,6 +21,24 @@ export async function rechercherBiens(filtres, page = 1) {
   return reponse.data
 }
 
-const biensApi = { rechercherBiens }
+/**
+ * Points de la carte (IMMO-18) : mêmes filtres que rechercherBiens, au plus 500 points.
+ * Renvoie { data: [{ id, titre, prix, latitude, longitude }], meta: { affiches, max, tronque } }.
+ */
+export async function pointsCarte(filtres) {
+  const reponse = await api.get('/api/biens/carte', { params: filtresRemplis(filtres) })
+  return reponse.data
+}
+
+/**
+ * « Autour de moi » (IMMO-18) : biens en location et disponibles dans le rayon, du plus proche au plus loin.
+ * Les filtres de recherche ne s'appliquent pas ici. Renvoie une page : { data: [biens + distance_km], meta, links }.
+ */
+export async function autourDeMoi({ lat, lng, rayonKm, page = 1 }) {
+  const reponse = await api.get('/api/biens/autour-de-moi', { params: { lat, lng, rayon_km: rayonKm, page } })
+  return reponse.data
+}
+
+const biensApi = { rechercherBiens, pointsCarte, autourDeMoi }
 
 export default biensApi
