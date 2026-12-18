@@ -15,6 +15,7 @@ const CHAMPS = [
   { nom: 'prix_min', libelle: 'Prix min (DH)', type: 'number' },
   { nom: 'prix_max', libelle: 'Prix max (DH)', type: 'number' },
   { nom: 'surface_min', libelle: 'Surface min (m²)', type: 'number' },
+  { nom: 'surface_max', libelle: 'Surface max (m²)', type: 'number' },
   { nom: 'chambres_min', libelle: 'Chambres min', type: 'number' },
 ]
 
