@@ -1,21 +1,11 @@
 // Rôle : carte d'une annonce dans les résultats de recherche (prix, titre, lieu, surface, chambres).
-// Tickets Jira : IMMO-16, IMMO-17
+// Tickets Jira : IMMO-16, IMMO-17, IMMO-19 (photo principale)
 import { Link } from 'react-router-dom'
 import Icone from '../../../shared/components/Icone'
 import Visuel from '../../../shared/components/Visuel'
 import { formaterPrix } from '../../../shared/utils/format'
+import { ETIQUETTES, UNITES_PRIX } from '../libelles'
 import './CarteAnnonce.css'
-
-const ETIQUETTES = {
-  vente: 'À vendre',
-  location_longue: 'À louer',
-  location_courte: 'Location courte',
-}
-
-const UNITES_PRIX = {
-  location_longue: ' / mois',
-  location_courte: ' / nuit',
-}
 
 const nombre = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 
@@ -28,8 +18,12 @@ export default function CarteAnnonce({ bien }) {
     <article className="carte-bien">
       <Link to={`/biens/${bien.id}`} className="carte-bien-lien">
         <div className="carte-bien-visuel">
-          {/* Visuel attend la forme de l'ancienne API ; les vraies photos arrivent avec IMMO-19. */}
-          <Visuel bien={{ id: bien.id, title: bien.titre, image: null }} />
+          {/* La miniature de la photo principale ; sans photo, le motif de remplacement. */}
+          {bien.photo_principale ? (
+            <img className="visuel" src={bien.photo_principale.miniature} alt="" loading="lazy" />
+          ) : (
+            <Visuel bien={{ id: bien.id, title: bien.titre, image: null }} />
+          )}
           <span className="etiquette-annonce">{ETIQUETTES[bien.transaction] ?? bien.transaction}</span>
         </div>
 

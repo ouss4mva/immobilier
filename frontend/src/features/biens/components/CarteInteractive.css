@@ -1,5 +1,5 @@
 /* Rôle : mise en page de la carte interactive et de « autour de moi » (variables et boutons : src/shared/styles/).
-   Ticket Jira : IMMO-18 */
+   Tickets Jira : IMMO-18, IMMO-19 */
 
 .carte-interactive {
   display: grid;
@@ -85,6 +85,16 @@
   display: grid;
   gap: 2px;
   min-width: 160px;
+}
+
+/* IMMO-19 : miniature de la photo principale en haut de la bulle. */
+.carte-interactive-bulle-photo {
+  width: 200px;
+  max-width: 100%;
+  aspect-ratio: 3 / 2;
+  margin-bottom: 6px;
+  object-fit: cover;
+  border-radius: var(--r-s);
 }
 
 @media (max-width: 560px) {

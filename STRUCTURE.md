@@ -9,7 +9,8 @@ L'application actuelle reste dans `Projet-devops/`, non modifiée.
 - Frontend : `frontend/src/features/<nom>/{pages,components,api}`. Le code commun à plusieurs features est dans `src/shared/` (`api/axios.js`, `context/AuthContext.jsx`, `components/`, `styles/`, `utils/`), repris de `Projet-devops/frontend` sans la session ni le CSRF de l’ancienne application ; une feature l’importe avec `../../../shared/…`.
 - Gateway : Traefik route `http://localhost:8088/api/<nom>` vers le service `<nom>`.
 - Un dossier sans fichier contient un `.gitkeep` qui explique à quoi il servira.
-- Service biens (IMMO-15, IMMO-16 et IMMO-17 faits) : application Laravel complète ; ses tests tournent sur MySQL 8 (base `biens_test`), car le schéma utilise un index spatial et `ST_Distance_Sphere`.
+- Service biens (IMMO-15 à IMMO-19 faits) : application Laravel complète ; ses tests tournent sur MySQL 8 (base `biens_test`), car le schéma utilise un index spatial et `ST_Distance_Sphere`. Les photos (IMMO-19) demandent l’extension PHP GD (JPEG, PNG, WebP).
+- Fichiers des photos et plans (IMMO-19) : disque Laravel `public` (`services/biens/storage/app/public/biens/<id>/`), servis par l’API sous `/api/biens/fichiers/…`. En Docker, ce dossier devra être un volume (IMMO-47), sinon les photos disparaissent à chaque reconstruction du conteneur.
 - JWT entre services : le service auth signe en RS256 avec sa clé privée ; chaque service vérifie avec la clé publique (`AUTH_JWT_PUBLIC_KEY`). Claims attendus : `sub` (id utilisateur), `role` (client, agent, admin_agence, super_admin), `agence_id` (ou null), `exp`.
 - Commandes git de chaque branche, de sa création au pull : `gitcmd.md`.
 
@@ -37,19 +38,26 @@ immobilier/
 │   │   │   │   ├── api/
 │   │   │   │   │   └── biensApi.js   (IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21)
 │   │   │   │   ├── components/
-│   │   │   │   │   ├── CarteAnnonce.css   (IMMO-16, IMMO-17)
-│   │   │   │   │   ├── CarteAnnonce.jsx   (IMMO-16, IMMO-17)
-│   │   │   │   │   ├── CarteInteractive.css   (IMMO-18)
-│   │   │   │   │   ├── CarteInteractive.jsx   (IMMO-18)
+│   │   │   │   │   ├── CarteAnnonce.css   (IMMO-16, IMMO-17, IMMO-19)
+│   │   │   │   │   ├── CarteAnnonce.jsx   (IMMO-16, IMMO-17, IMMO-19)
+│   │   │   │   │   ├── CarteInteractive.css   (IMMO-18, IMMO-19)
+│   │   │   │   │   ├── CarteInteractive.jsx   (IMMO-18, IMMO-19)
 │   │   │   │   │   ├── champsFiltres.js   (IMMO-17)
 │   │   │   │   │   ├── FiltresBiens.css   (IMMO-16, IMMO-17)
 │   │   │   │   │   ├── FiltresBiens.jsx   (IMMO-17)
+│   │   │   │   │   ├── GaleriePhotos.css   (IMMO-19)
 │   │   │   │   │   ├── GaleriePhotos.jsx   (IMMO-19)
+│   │   │   │   │   ├── GestionMedias.css   (IMMO-19)
+│   │   │   │   │   ├── GestionMedias.jsx   (IMMO-19)
+│   │   │   │   │   ├── Plan2D.css   (IMMO-19)
+│   │   │   │   │   ├── Plan2D.jsx   (IMMO-19)
 │   │   │   │   │   └── Visionneuse3D.jsx   (IMMO-20)
-│   │   │   │   └── pages/
-│   │   │   │       ├── DetailBienPage.jsx   (IMMO-16, IMMO-19, IMMO-20)
-│   │   │   │       ├── ListeBiensPage.css   (IMMO-16, IMMO-17)
-│   │   │   │       └── ListeBiensPage.jsx   (IMMO-16, IMMO-17, IMMO-18)
+│   │   │   │   ├── pages/
+│   │   │   │   │   ├── DetailBienPage.css   (IMMO-19)
+│   │   │   │   │   ├── DetailBienPage.jsx   (IMMO-16, IMMO-19, IMMO-20)
+│   │   │   │   │   ├── ListeBiensPage.css   (IMMO-16, IMMO-17)
+│   │   │   │   │   └── ListeBiensPage.jsx   (IMMO-16, IMMO-17, IMMO-18)
+│   │   │   │   └── libelles.js   (IMMO-16, IMMO-18, IMMO-19)
 │   │   │   ├── paiements/
 │   │   │   │   ├── api/
 │   │   │   │   │   └── paiementsApi.js   (IMMO-33, IMMO-34, IMMO-35, IMMO-36, IMMO-37)
@@ -82,7 +90,7 @@ immobilier/
 │   │   │   ├── context/
 │   │   │   │   └── AuthContext.jsx   (socle frontend)
 │   │   │   ├── styles/
-│   │   │   │   ├── base.css   (socle frontend)
+│   │   │   │   ├── base.css   (socle frontend, IMMO-19)
 │   │   │   │   ├── composants.css   (socle frontend)
 │   │   │   │   ├── index.css   (socle frontend)
 │   │   │   │   ├── pages.css   (socle frontend)
@@ -96,8 +104,8 @@ immobilier/
 │   ├── .gitignore   (IMMO-18, socle frontend)
 │   ├── .oxlintrc.json   (socle frontend)
 │   ├── index.html   (socle frontend)
-│   ├── package-lock.json   (IMMO-18)
-│   ├── package.json   (IMMO-18)
+│   ├── package-lock.json   (IMMO-18, IMMO-19)
+│   ├── package.json   (IMMO-18, IMMO-19)
 │   └── vite.config.js   (socle frontend)
 ├── infra/
 │   ├── grafana/
@@ -191,28 +199,30 @@ immobilier/
 │   │   │   │   └── Modele3dConverti.php   (IMMO-20)
 │   │   │   ├── Http/
 │   │   │   │   ├── Controllers/
-│   │   │   │   │   ├── BienController.php   (IMMO-16)
+│   │   │   │   │   ├── BienController.php   (IMMO-16, IMMO-19)
 │   │   │   │   │   ├── Controller.php   (IMMO-2)
 │   │   │   │   │   ├── DescriptionController.php   (IMMO-21)
 │   │   │   │   │   ├── MediaController.php   (IMMO-19)
 │   │   │   │   │   ├── Modele3dController.php   (IMMO-20)
-│   │   │   │   │   └── RechercheBienController.php   (IMMO-17, IMMO-18)
+│   │   │   │   │   └── RechercheBienController.php   (IMMO-17, IMMO-18, IMMO-19)
 │   │   │   │   ├── Requests/
-│   │   │   │   │   ├── AjouterMediaRequest.php   (IMMO-19)
 │   │   │   │   │   ├── AjouterModele3dRequest.php   (IMMO-20)
 │   │   │   │   │   ├── AutourDeMoiRequest.php   (IMMO-18)
 │   │   │   │   │   ├── CreerBienRequest.php   (IMMO-16)
 │   │   │   │   │   ├── GenererDescriptionRequest.php   (IMMO-21)
 │   │   │   │   │   ├── ModifierBienRequest.php   (IMMO-16)
-│   │   │   │   │   └── RechercheBienRequest.php   (IMMO-17)
+│   │   │   │   │   ├── OrdonnerMediasRequest.php   (IMMO-19)
+│   │   │   │   │   ├── RechercheBienRequest.php   (IMMO-17)
+│   │   │   │   │   └── TeleverserMediaRequest.php   (IMMO-19)
 │   │   │   │   └── Resources/
-│   │   │   │       └── BienResource.php   (IMMO-16, IMMO-18)
+│   │   │   │       ├── BienResource.php   (IMMO-16, IMMO-18, IMMO-19)
+│   │   │   │       └── MediaResource.php   (IMMO-19)
 │   │   │   ├── Jobs/
 │   │   │   │   └── .gitkeep   (IMMO-2)
 │   │   │   ├── Listeners/
 │   │   │   │   └── .gitkeep   (IMMO-2)
 │   │   │   ├── Models/
-│   │   │   │   ├── Bien.php   (IMMO-15, IMMO-16)
+│   │   │   │   ├── Bien.php   (IMMO-15, IMMO-16, IMMO-19)
 │   │   │   │   ├── Caracteristique.php   (IMMO-15, IMMO-16)
 │   │   │   │   ├── Localisation.php   (IMMO-15, IMMO-18)
 │   │   │   │   ├── Media.php   (IMMO-15, IMMO-19)
@@ -223,10 +233,11 @@ immobilier/
 │   │   │   │   └── AuthJwtServiceProvider.php   (IMMO-16)
 │   │   │   └── Services/
 │   │   │       ├── AutourDeMoiService.php   (IMMO-18)
-│   │   │       ├── BienService.php   (IMMO-16)
+│   │   │       ├── BienService.php   (IMMO-16, IMMO-19)
 │   │   │       ├── Conversion3dService.php   (IMMO-20)
 │   │   │       ├── DescriptionIaService.php   (IMMO-21)
 │   │   │       ├── FiltreBienService.php   (IMMO-17)
+│   │   │       ├── MediaService.php   (IMMO-19)
 │   │   │       └── VerificationJwtService.php   (IMMO-16, IMMO-8)
 │   │   ├── bootstrap/
 │   │   │   ├── cache/
@@ -235,7 +246,8 @@ immobilier/
 │   │   │   └── providers.php   (IMMO-2, IMMO-16)
 │   │   ├── config/
 │   │   │   ├── auth.php   (IMMO-16)
-│   │   │   └── jwt.php   (IMMO-16, IMMO-8)
+│   │   │   ├── jwt.php   (IMMO-16, IMMO-8)
+│   │   │   └── medias.php   (IMMO-19)
 │   │   ├── database/
 │   │   │   ├── migrations/
 │   │   │   │   ├── 2026_12_17_000007_create_biens_table.php   (IMMO-15, IMMO-16)
@@ -245,12 +257,13 @@ immobilier/
 │   │   │   │   └── 2026_12_17_000011_create_modeles_3d_table.php   (IMMO-15, IMMO-20)
 │   │   │   └── seeders/
 │   │   │       ├── BiensDemoSeeder.php   (IMMO-18)
-│   │   │       └── DatasetBiensSeeder.php   (IMMO-15)
+│   │   │       ├── DatasetBiensSeeder.php   (IMMO-15)
+│   │   │       └── MediasDemoSeeder.php   (IMMO-19)
 │   │   ├── public/
 │   │   │   ├── .htaccess   (IMMO-2)
 │   │   │   └── index.php   (IMMO-2, IMMO-15)
 │   │   ├── routes/
-│   │   │   └── api.php   (IMMO-2, IMMO-16, IMMO-17, IMMO-18)
+│   │   │   └── api.php   (IMMO-2, IMMO-16, IMMO-17, IMMO-18, IMMO-19)
 │   │   ├── storage/
 │   │   │   ├── app/
 │   │   │   │   ├── private/
@@ -276,7 +289,7 @@ immobilier/
 │   │   │   ├── Concerns/
 │   │   │   │   └── CreeDesBiens.php   (IMMO-23, IMMO-16, IMMO-17)
 │   │   │   ├── Feature/
-│   │   │   │   ├── AutourDeMoiTest.php   (IMMO-18, IMMO-23)
+│   │   │   │   ├── AutourDeMoiTest.php   (IMMO-18, IMMO-19, IMMO-23)
 │   │   │   │   ├── BaseBiensTest.php   (IMMO-15, IMMO-23)
 │   │   │   │   ├── BienTest.php   (IMMO-23, IMMO-16)
 │   │   │   │   ├── DescriptionTest.php   (IMMO-23, IMMO-21)
@@ -288,8 +301,8 @@ immobilier/
 │   │   ├── .env.example   (IMMO-15, IMMO-49, IMMO-16)
 │   │   ├── .gitignore   (IMMO-2)
 │   │   ├── artisan   (IMMO-2, IMMO-15)
-│   │   ├── composer.json   (IMMO-2, IMMO-15, IMMO-16)
-│   │   ├── composer.lock   (IMMO-2, IMMO-15, IMMO-16)
+│   │   ├── composer.json   (IMMO-2, IMMO-15, IMMO-16, IMMO-19)
+│   │   ├── composer.lock   (IMMO-2, IMMO-15, IMMO-16, IMMO-19)
 │   │   ├── Dockerfile   (IMMO-22)
 │   │   └── phpunit.xml   (IMMO-15, IMMO-23)
 │   ├── notifications/
@@ -486,7 +499,7 @@ Les chemins backend sont relatifs à `services/<service>/` (dossiers standard ci
 | Vérification du JWT dans biens | IMMO-16 (émis par IMMO-8) | biens | — | — | routes/api.php (middleware auth:jwt) | — (AuthJwtServiceProvider, config/jwt.php, config/auth.php) | VerificationJwtService | UtilisateurJwt (app/Auth, pas de table) | — | BienTest |
 | Filtres de recherche | IMMO-17 | biens | ListeBiensPage.jsx + FiltresBiens.jsx, CarteAnnonce.jsx | biensApi.js | routes/api.php (GET /api/biens/recherche) | RechercheBienController + RechercheBienRequest (JSON : BienResource) | FiltreBienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | RechercheBienTest |
 | Carte / autour de moi | IMMO-18 | biens | ListeBiensPage.jsx + CarteInteractive.jsx | biensApi.js | routes/api.php (GET /api/biens/autour-de-moi, GET /api/biens/carte) | RechercheBienController + AutourDeMoiRequest, RechercheBienRequest (JSON : BienResource avec distance_km) | AutourDeMoiService, FiltreBienService | Bien, Localisation | create_localisations (index spatial sur position) | AutourDeMoiTest |
-| Galerie photos / plan 2D | IMMO-19 | biens | DetailBienPage.jsx + GaleriePhotos.jsx | biensApi.js | routes/api.php | MediaController + AjouterMediaRequest | — | Media | create_medias | MediaTest |
+| Galerie photos / plan 2D | IMMO-19 | biens | DetailBienPage.jsx + GaleriePhotos.jsx, Plan2D.jsx, GestionMedias.jsx ; photo principale : CarteAnnonce.jsx, CarteInteractive.jsx | biensApi.js | routes/api.php | MediaController + TeleverserMediaRequest, OrdonnerMediasRequest (JSON : MediaResource, BienResource) | MediaService | Media, Bien (photoPrincipale) | create_medias | MediaTest |
 | Vue 3D | IMMO-20 | biens | DetailBienPage.jsx + Visionneuse3D.jsx | biensApi.js | routes/api.php | Modele3dController + AjouterModele3dRequest | Conversion3dService | Modele3d | create_modeles_3d | Modele3dTest |
 | Description automatique (Ollama) | IMMO-21 | biens | — (formulaire agence à créer) | biensApi.js | routes/api.php | DescriptionController + GenererDescriptionRequest | DescriptionIaService | Bien | create_biens | DescriptionTest |
 | Créneaux des agents | IMMO-25 | visites | CalendrierAgencePage.jsx + ChoixCreneau.jsx | visitesApi.js | routes/api.php | CreneauController + CreerCreneauRequest, ModifierCreneauRequest | — | Creneau | create_creneaux | CreneauTest |
@@ -521,7 +534,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 | Annonce non enregistrée | biens : CreerBienRequest / ModifierBienRequest | BienController, BienPolicy | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Les filtres ne renvoient rien | biens : FiltreBienService | RechercheBienRequest, features/biens/components/FiltresBiens.jsx | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Carte vide / « autour de moi » faux | features/biens/components/CarteInteractive.jsx | biens : AutourDeMoiService, Localisation | `docker compose -f docker-compose.microservices.yml logs -f biens` |
-| Photos ou plan 2D absents | features/biens/components/GaleriePhotos.jsx | biens : MediaController, Media | `docker compose -f docker-compose.microservices.yml logs -f biens` |
+| Photos ou plan 2D absents | features/biens/components/GaleriePhotos.jsx, Plan2D.jsx | biens : MediaController, Media | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Vue 3D ne s’affiche pas | features/biens/components/Visionneuse3D.jsx | biens : Conversion3dService, Modele3d | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Description automatique vide | biens : DescriptionIaService | DescriptionController, OLLAMA_URL | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Impossible de réserver une visite | visites : ReserverVisiteRequest | ReservationVisiteService, VisitePolicy, Creneau | `docker compose -f docker-compose.microservices.yml logs -f visites` |
@@ -537,6 +550,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 | Facture PDF incorrecte | paiements : FacturePdfService | FactureController, Facture | `docker compose -f docker-compose.microservices.yml logs -f paiements` |
 | 404 ou 502 sur /api/<service> | infra/traefik/traefik.yml | labels traefik du service dans docker-compose.microservices.yml | `docker compose -f docker-compose.microservices.yml logs -f traefik` |
 | Événement émis mais jamais reçu | infra/rabbitmq/rabbitmq.conf | notifications : Console/Commands/EcouterRabbitmqCommand | `docker compose -f docker-compose.microservices.yml logs -f rabbitmq notifications` |
+| Photo refusée à l’envoi, ou qui ne s’affiche pas | biens : TeleverserMediaRequest (format, 5 Mo, 25 Mpx), MediaService (limite par bien, ré-encodage) | config/medias.php, routes/api.php (GET /fichiers/…), storage/app/public/biens/<id>/ | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Migration de biens_db en échec | services/biens/database/migrations/ (fichier signalé par artisan) | infra/mysql/creer-bases.sql, services/biens/.env (DB_*) | `docker compose -f docker-compose.microservices.yml logs -f biens mysql` |
 | Les tests biens touchent la base de dev | services/biens/phpunit.xml (DB_DATABASE=biens_test en force + <server>) | tests/Feature/BaseBiensTest (test garde-fou) | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Base de données injoignable | services/<nom>/.env (DB_*) | infra/mysql/creer-bases.sql, .env (MYSQL_ROOT_PASSWORD) | `docker compose -f docker-compose.microservices.yml logs -f mysql` |
@@ -818,13 +832,37 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 ### IMMO-19 — [biens] Galerie de photos et plan 2D
 
 - `services/biens/app/Http/Controllers/MediaController.php`
-- `services/biens/app/Http/Requests/AjouterMediaRequest.php`
+- `services/biens/app/Http/Controllers/BienController.php` (photo principale dans les listes, médias sur la fiche)
+- `services/biens/app/Http/Controllers/RechercheBienController.php` (photo principale, miniature sur la carte)
+- `services/biens/app/Http/Requests/TeleverserMediaRequest.php`
+- `services/biens/app/Http/Requests/OrdonnerMediasRequest.php`
+- `services/biens/app/Http/Resources/MediaResource.php`
+- `services/biens/app/Http/Resources/BienResource.php`
+- `services/biens/app/Services/MediaService.php`
+- `services/biens/app/Services/BienService.php` (fichiers effacés avec le bien)
 - `services/biens/app/Models/Media.php`
+- `services/biens/app/Models/Bien.php` (relation photoPrincipale)
+- `services/biens/config/medias.php`
+- `services/biens/routes/api.php`
+- `services/biens/database/seeders/MediasDemoSeeder.php`
+- `services/biens/composer.json`, `services/biens/composer.lock` (intervention/image)
+- `services/biens/tests/Feature/AutourDeMoiTest.php` (champ miniature de la carte)
 - `services/biens/database/migrations/2026_12_17_000010_create_medias_table.php`
 - `services/biens/tests/Feature/MediaTest.php`
 - `frontend/src/features/biens/pages/DetailBienPage.jsx`
+- `frontend/src/features/biens/pages/DetailBienPage.css`
 - `frontend/src/features/biens/components/GaleriePhotos.jsx`
+- `frontend/src/features/biens/components/GaleriePhotos.css`
+- `frontend/src/features/biens/components/Plan2D.jsx`
+- `frontend/src/features/biens/components/Plan2D.css`
+- `frontend/src/features/biens/components/GestionMedias.jsx` (visible pour l’agence propriétaire, donc après IMMO-8)
+- `frontend/src/features/biens/components/GestionMedias.css`
+- `frontend/src/features/biens/components/CarteAnnonce.jsx` (photo principale)
+- `frontend/src/features/biens/components/CarteInteractive.jsx` (photo dans la bulle)
+- `frontend/src/features/biens/libelles.js`
 - `frontend/src/features/biens/api/biensApi.js`
+- `frontend/src/shared/styles/base.css` (boutons radio exclus du style des champs texte)
+- `frontend/package.json` (swiper)
 
 ### IMMO-20 — [biens] Vue 3D intérieure et vue extérieure
 
@@ -849,7 +887,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 
 ### IMMO-22 — [biens] Dockerfile du service
 
-- `services/biens/Dockerfile`
+- `services/biens/Dockerfile` (à prévoir : extension PHP GD avec JPEG, PNG et WebP, pour les photos d’IMMO-19)
 
 ### IMMO-23 — [biens] Tests du service
 
@@ -1124,7 +1162,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 
 ### IMMO-47 — [infra] Le docker-compose.yml unique
 
-- `docker-compose.microservices.yml`
+- `docker-compose.microservices.yml` (à prévoir : volume pour `services/biens/storage/app/public`, où sont rangées les photos et plans d’IMMO-19)
 - `infra/rabbitmq/rabbitmq.conf`
 
 ### IMMO-48 — [infra] API Gateway avec Traefik

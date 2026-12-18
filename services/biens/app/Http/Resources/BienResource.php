@@ -7,10 +7,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Rôle : forme JSON d'une annonce renvoyée par l'API (contrat lu par le frontend).
- * Tickets Jira : IMMO-16, IMMO-18
+ * Tickets Jira : IMMO-16, IMMO-18, IMMO-19
  *
  * prix et surface sont des chaînes décimales ("6500.00") pour ne rien perdre en précision.
  * distance_km n'apparaît que dans les résultats « autour de moi » (IMMO-18).
+ * photo_principale, photos et plans n'apparaissent que si la requête a chargé les médias (IMMO-19).
  *
  * @mixin \App\Models\Bien
  */
@@ -35,6 +36,16 @@ class BienResource extends JsonResource
             'localisation' => $this->whenLoaded('localisation', fn () => $this->localisation?->only([
                 'ville', 'quartier', 'adresse', 'latitude', 'longitude',
             ])),
+            // IMMO-19 : la photo d'ordre 0 (listes, carte), puis photos et plans dans l'ordre (fiche du bien).
+            'photo_principale' => $this->whenLoaded('photoPrincipale', fn () => $this->photoPrincipale
+                ? new MediaResource($this->photoPrincipale)
+                : null),
+            'photos' => $this->whenLoaded('medias', fn () => MediaResource::collection(
+                $this->medias->where('type', 'photo')->values(),
+            )),
+            'plans' => $this->whenLoaded('medias', fn () => MediaResource::collection(
+                $this->medias->where('type', 'plan_2d')->values(),
+            )),
             'distance_km' => $this->when(
                 array_key_exists('distance_km', $this->resource->getAttributes()),
                 fn () => (float) $this->resource->getAttribute('distance_km'),

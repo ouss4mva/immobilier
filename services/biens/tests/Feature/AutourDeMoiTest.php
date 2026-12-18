@@ -12,7 +12,7 @@ use Tests\TestCase;
 
 /**
  * Rôle : teste « autour de moi » (rayon, tri, distance, biens exclus, paramètres) et la liste légère de la carte.
- * Tickets Jira : IMMO-18, IMMO-23
+ * Tickets Jira : IMMO-18, IMMO-19, IMMO-23
  */
 class AutourDeMoiTest extends TestCase
 {
@@ -157,6 +157,7 @@ class AutourDeMoiTest extends TestCase
                     'prix' => '4200.00',
                     'latitude' => round(self::LAT + 1 / self::KM_PAR_DEGRE, 7),
                     'longitude' => self::LNG,
+                    'miniature' => null, // pas de photo (IMMO-19 : miniature de la photo principale)
                 ]],
                 'meta' => ['affiches' => 1, 'max' => 500, 'tronque' => false],
             ]);

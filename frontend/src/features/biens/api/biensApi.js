@@ -23,7 +23,8 @@ export async function rechercherBiens(filtres, page = 1) {
 
 /**
  * Points de la carte (IMMO-18) : mêmes filtres que rechercherBiens, au plus 500 points.
- * Renvoie { data: [{ id, titre, prix, latitude, longitude }], meta: { affiches, max, tronque } }.
+ * Renvoie { data: [{ id, titre, prix, latitude, longitude, miniature }], meta: { affiches, max, tronque } }.
+ * miniature : adresse de la miniature de la photo principale, ou null (IMMO-19).
  */
 export async function pointsCarte(filtres) {
   const reponse = await api.get('/api/biens/carte', { params: filtresRemplis(filtres) })
@@ -39,6 +40,42 @@ export async function autourDeMoi({ lat, lng, rayonKm, page = 1 }) {
   return reponse.data
 }
 
-const biensApi = { rechercherBiens, pointsCarte, autourDeMoi }
+/**
+ * Fiche d'un bien (IMMO-16, IMMO-19) : caractéristiques, localisation, photos et plans dans leur ordre.
+ * Chaque média : { id, type, url, miniature, ordre }. La photo d'ordre 0 est la photo principale.
+ */
+export async function detailBien(id) {
+  const reponse = await api.get(`/api/biens/${id}`)
+  return reponse.data.data
+}
+
+/**
+ * Envoie UNE photo ou UN plan (IMMO-19). type : 'photo' ou 'plan_2d'.
+ * surProgression(pourcentage) est appelée pendant l'envoi, pour la barre de progression.
+ */
+export async function envoyerMedia(bienId, { fichier, type }, surProgression) {
+  const formulaire = new FormData()
+  formulaire.append('type', type)
+  formulaire.append('fichier', fichier)
+
+  const reponse = await api.post(`/api/biens/${bienId}/medias`, formulaire, {
+    onUploadProgress: (evenement) => {
+      if (evenement.total) surProgression?.(Math.round((evenement.loaded / evenement.total) * 100))
+    },
+  })
+  return reponse.data.data
+}
+
+/** Nouvel ordre (IMMO-19) : ids de TOUS les médias du bien (photos et plans), dans l'ordre voulu. */
+export async function ordonnerMedias(bienId, ids) {
+  const reponse = await api.patch(`/api/biens/${bienId}/medias/ordre`, { ids })
+  return reponse.data.data
+}
+
+export async function supprimerMedia(bienId, mediaId) {
+  await api.delete(`/api/biens/${bienId}/medias/${mediaId}`)
+}
+
+const biensApi = { rechercherBiens, pointsCarte, autourDeMoi, detailBien, envoyerMedia, ordonnerMedias, supprimerMedia }
 
 export default biensApi

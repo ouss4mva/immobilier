@@ -12,7 +12,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
  * Rôle : reçoit les recherches filtrées (IMMO-17), « autour de moi » et les points de la carte (IMMO-18).
- * Tickets Jira : IMMO-17, IMMO-18
+ * Tickets Jira : IMMO-17, IMMO-18, IMMO-19 (photo principale)
  */
 class RechercheBienController extends Controller
 {
@@ -21,7 +21,7 @@ class RechercheBienController extends Controller
     /** Au-delà, la carte devient illisible et la réponse lourde : l'interface invite à filtrer. */
     public const POINTS_CARTE_MAX = 500;
 
-    private const RELATIONS = ['caracteristique', 'localisation'];
+    private const RELATIONS = ['caracteristique', 'localisation', 'photoPrincipale'];
 
     public function __construct(
         private readonly FiltreBienService $filtres,
@@ -61,14 +61,14 @@ class RechercheBienController extends Controller
 
     /**
      * GET /api/biens/carte?transaction=location&ville=Casablanca&…  (mêmes filtres que /recherche)
-     * Liste légère pour les marqueurs : id, titre, prix, latitude, longitude ; au plus POINTS_CARTE_MAX,
-     * les plus récents d'abord. meta.tronque dit s'il en existe davantage.
+     * Liste légère pour les marqueurs : id, titre, prix, latitude, longitude, miniature (photo principale,
+     * ou null) ; au plus POINTS_CARTE_MAX, les plus récents d'abord. meta.tronque dit s'il en existe davantage.
      */
     public function carte(RechercheBienRequest $request): JsonResponse
     {
         $biens = $this->filtres->rechercher($request->validated())
             ->select(['id', 'titre', 'prix'])
-            ->with('localisation:bien_id,latitude,longitude')
+            ->with(['localisation:bien_id,latitude,longitude', 'photoPrincipale'])
             ->orderByDesc('id')
             ->limit(self::POINTS_CARTE_MAX + 1)
             ->get();
@@ -82,6 +82,7 @@ class RechercheBienController extends Controller
                 'prix' => $bien->prix,
                 'latitude' => $bien->localisation->latitude,
                 'longitude' => $bien->localisation->longitude,
+                'miniature' => $bien->photoPrincipale?->urlMiniature(),
             ])
             ->values();
 

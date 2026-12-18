@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Rôle : crée, modifie et supprime une annonce avec ses caractéristiques et sa localisation.
- * Ticket Jira : IMMO-16
+ * Tickets Jira : IMMO-16, IMMO-19 (fichiers des médias effacés avec le bien)
  *
  * Chaque écriture se fait dans une transaction : un bien n'existe jamais sans ses caractéristiques.
  * Les événements partent après le commit, pour ne jamais annoncer un bien qui n'a pas été enregistré.
@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\DB;
 class BienService
 {
     private const RELATIONS = ['caracteristiques', 'localisation'];
+
+    public function __construct(private readonly MediaService $medias) {}
 
     public function creer(UtilisateurJwt $auteur, array $donnees): Bien
     {
@@ -68,6 +70,9 @@ class BienService
 
         // Caractéristiques, localisation, médias et modèles 3D sont supprimés par la base (ON DELETE CASCADE).
         $bien->delete();
+
+        // La base ne connaît que les lignes : les fichiers des photos et plans sont effacés ici.
+        $this->medias->supprimerTousLesFichiers($bienId);
 
         BienSupprime::dispatch($bienId, $agenceId);
     }

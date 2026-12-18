@@ -1,5 +1,86 @@
-// Rôle : galerie de photos et plan 2D.
+// Rôle : galerie des photos d'un bien (grande photo, miniatures, flèches, clavier, plein écran).
 // Ticket Jira : IMMO-19
-export default function GaleriePhotos() {
-  return null
+// Sans photo, on montre l'image de substitution de l'application (Visuel) : jamais de cadre vide.
+import { useEffect, useRef, useState } from 'react'
+import { A11y, Keyboard, Navigation, Thumbs } from 'swiper/modules'
+import { Swiper, SwiperSlide } from 'swiper/react'
+import 'swiper/css'
+import 'swiper/css/navigation'
+import 'swiper/css/thumbs'
+import Icone from '../../../shared/components/Icone'
+import Visuel from '../../../shared/components/Visuel'
+import './GaleriePhotos.css'
+
+export default function GaleriePhotos({ bienId, titre, photos }) {
+  const galerie = useRef(null)
+  const [bandeau, setBandeau] = useState(null) // le Swiper des miniatures, relié à la grande photo
+  const [pleinEcran, setPleinEcran] = useState(false)
+
+  // Suit l'entrée et la sortie du plein écran (bouton, touche Échap…).
+  useEffect(() => {
+    const suivre = () => setPleinEcran(document.fullscreenElement === galerie.current)
+    document.addEventListener('fullscreenchange', suivre)
+    return () => document.removeEventListener('fullscreenchange', suivre)
+  }, [])
+
+  if (photos.length === 0) {
+    return (
+      <div className="galerie galerie-vide">
+        <Visuel bien={{ id: bienId, title: titre, image: null }} />
+      </div>
+    )
+  }
+
+  function basculerPleinEcran() {
+    if (document.fullscreenElement) document.exitFullscreen()
+    else galerie.current.requestFullscreen()
+  }
+
+  return (
+    <div ref={galerie} className={`galerie${pleinEcran ? ' galerie-plein-ecran' : ''}`}>
+      <Swiper
+        className="galerie-principale"
+        modules={[Navigation, Thumbs, Keyboard, A11y]}
+        navigation
+        keyboard={{ enabled: true }}
+        // Swiper détruit et recrée le bandeau au rechargement : on ne relie qu'un bandeau encore vivant.
+        thumbs={{ swiper: bandeau && !bandeau.destroyed ? bandeau : null }}
+        a11y={{ prevSlideMessage: 'Photo précédente', nextSlideMessage: 'Photo suivante' }}
+      >
+        {photos.map((photo, index) => (
+          <SwiperSlide key={photo.id}>
+            <img
+              src={photo.url}
+              alt={`${titre} — photo ${index + 1} sur ${photos.length}`}
+              loading={index === 0 ? 'eager' : 'lazy'}
+            />
+          </SwiperSlide>
+        ))}
+      </Swiper>
+
+      {document.fullscreenEnabled && (
+        <button type="button" className="btn btn-secondaire btn-petit galerie-bouton-plein-ecran" onClick={basculerPleinEcran}>
+          <Icone nom={pleinEcran ? 'fermer' : 'photo'} taille={18} />
+          {pleinEcran ? 'Quitter le plein écran' : 'Plein écran'}
+        </button>
+      )}
+
+      {photos.length > 1 && (
+        <Swiper
+          className="galerie-miniatures"
+          modules={[Thumbs]}
+          onSwiper={setBandeau}
+          slidesPerView="auto"
+          spaceBetween={8}
+          watchSlidesProgress
+        >
+          {photos.map((photo, index) => (
+            <SwiperSlide key={photo.id}>
+              <img src={photo.miniature} alt={`Miniature ${index + 1}`} loading="lazy" />
+            </SwiperSlide>
+          ))}
+        </Swiper>
+      )}
+    </div>
+  )
 }

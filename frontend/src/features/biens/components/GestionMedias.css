@@ -1,0 +1,146 @@
+/* Rôle : mise en page du panneau de gestion des photos et plans (agence propriétaire).
+   Ticket Jira : IMMO-19 */
+
+.gestion-medias {
+  display: grid;
+  gap: 20px;
+}
+
+.gestion-medias h2,
+.gestion-medias h3 {
+  margin: 0;
+}
+
+.gestion-medias-envoi {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-m);
+}
+
+.gestion-medias-envoi legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+
+.gestion-medias-type {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+
+/* Le vrai champ fichier est caché : on clique sur le bouton qui l'entoure. */
+.gestion-medias-choisir {
+  justify-self: start;
+  cursor: pointer;
+}
+
+.gestion-medias-choisir input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.gestion-medias-choisir:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.gestion-medias-envois {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gestion-medias-envois li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1.4fr);
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9375rem;
+}
+
+.gestion-medias-nom {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gestion-medias-envois progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.envoi-fini {
+  color: var(--ok);
+}
+
+.envoi-erreur {
+  color: var(--erreur);
+}
+
+.gestion-medias-erreur {
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--erreur);
+  background: var(--erreur-fond);
+  border-radius: var(--r-s);
+}
+
+.gestion-medias-groupe {
+  display: grid;
+  gap: 10px;
+}
+
+.gestion-medias-liste {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gestion-medias-liste li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  background: var(--surface-2);
+  border-radius: var(--r-m);
+}
+
+.gestion-medias-liste img {
+  width: 96px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--r-s);
+}
+
+.gestion-medias-rang {
+  min-width: 130px;
+  font-weight: 600;
+}
+
+.gestion-medias-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .gestion-medias-envois li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .gestion-medias-actions {
+    margin-left: 0;
+  }
+}

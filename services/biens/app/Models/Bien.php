@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Rôle : table biens : annonce immobilière. Base biens_db.
- * Tickets Jira : IMMO-15, IMMO-16
+ * Tickets Jira : IMMO-15, IMMO-16, IMMO-19
  *
  * @property int $id
  * @property int $agence_id
@@ -62,6 +62,13 @@ class Bien extends Model
     public function medias(): HasMany
     {
         return $this->hasMany(Media::class, 'bien_id')->orderBy('type')->orderBy('ordre');
+    }
+
+    /** Photo principale (IMMO-19) : la photo d'ordre 0, ou null si le bien n'a pas de photo. */
+    public function photoPrincipale(): HasOne
+    {
+        return $this->hasOne(Media::class, 'bien_id')
+            ->ofMany(['ordre' => 'min', 'id' => 'min'], fn ($requete) => $requete->where('type', 'photo'));
     }
 
     public function modeles3d(): HasMany
