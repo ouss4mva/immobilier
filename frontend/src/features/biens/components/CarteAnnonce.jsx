@@ -1,4 +1,4 @@
-// Rôle : carte d'une annonce dans les résultats de recherche (prix, titre, lieu, surface, chambres).
+// Rôle : carte d'une annonce dans les résultats de recherche (photo, prix, titre, lieu, surface, chambres).
 // Tickets Jira : IMMO-16, IMMO-17, IMMO-19 (photo principale)
 import { Link } from 'react-router-dom'
 import Icone from '../../../shared/components/Icone'
@@ -9,10 +9,31 @@ import './CarteAnnonce.css'
 
 const nombre = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 
+/** Surface, chambres et salles de bain, chacune avec son icône (seulement celles qui sont connues). */
+function DetailsAnnonce({ caracteristiques }) {
+  if (!caracteristiques) return null
+  const { surface, nb_chambres: chambres, nb_salles_bain: sallesDeBain } = caracteristiques
+  const details = [
+    surface != null && { icone: 'surface', texte: `${nombre.format(Number(surface))} m²` },
+    chambres != null && { icone: 'lit', texte: `${chambres} ch.`, titre: `${chambres} ${chambres > 1 ? 'chambres' : 'chambre'}` },
+    sallesDeBain != null && { icone: 'bain', texte: `${sallesDeBain} sdb`, titre: `${sallesDeBain} ${sallesDeBain > 1 ? 'salles de bain' : 'salle de bain'}` },
+  ].filter(Boolean)
+
+  return (
+    <ul className="carte-annonce-details">
+      {details.map(({ icone, texte, titre }) => (
+        <li key={icone} title={titre}>
+          <Icone nom={icone} taille={16} />
+          {texte}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export default function CarteAnnonce({ bien }) {
   const { caracteristiques, localisation } = bien
   const lieu = [localisation?.quartier, localisation?.ville].filter(Boolean).join(', ')
-  const chambres = caracteristiques?.nb_chambres ?? 0
 
   return (
     <article className="carte-bien">
@@ -39,11 +60,7 @@ export default function CarteAnnonce({ bien }) {
               {lieu}
             </span>
           )}
-          {caracteristiques && (
-            <p className="carte-annonce-details">
-              {nombre.format(Number(caracteristiques.surface))} m² · {chambres} {chambres > 1 ? 'chambres' : 'chambre'}
-            </p>
-          )}
+          <DetailsAnnonce caracteristiques={caracteristiques} />
         </div>
       </Link>
     </article>

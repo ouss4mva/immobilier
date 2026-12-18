@@ -1,0 +1,46 @@
+/* Rôle : mise en page du résumé de la fiche (prix, chiffres clés, lien vers la carte).
+   Ticket Jira : IMMO-16 */
+
+.resume-bien {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  box-shadow: var(--ombre-flottante);
+}
+
+.resume-bien .detail-prix {
+  font-size: clamp(1.875rem, 1.5rem + 1vw, 2.25rem);
+}
+
+.resume-bien-chiffres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 14px 0;
+  list-style: none;
+  font-weight: 600;
+  border-block: 1px solid var(--line);
+}
+
+.resume-bien-chiffres li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.resume-bien-chiffres svg {
+  color: var(--accent);
+}
+
+.resume-bien svg {
+  flex-shrink: 0;
+}
+
+.resume-bien-date {
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}

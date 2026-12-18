@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Circle, CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
 import { Link } from 'react-router-dom'
 import Icone from '../../../shared/components/Icone'
+import { ATTRIBUTION_OSM, TUILES_OSM } from '../../../shared/leaflet'
 import { formaterPrix } from '../../../shared/utils/format'
 import { autourDeMoi, pointsCarte } from '../api/biensApi'
 import { UNITES_PRIX } from '../libelles'
@@ -41,9 +42,6 @@ const MESSAGES_GEOLOCALISATION = {
   2: 'Votre position est introuvable pour le moment.',
   3: 'La géolocalisation a mis trop de temps à répondre.',
 }
-
-const TUILES_OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
-const ATTRIBUTION_OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
 const KM_PAR_DEGRE = 111.32
 

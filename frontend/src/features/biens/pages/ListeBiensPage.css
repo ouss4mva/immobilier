@@ -1,5 +1,79 @@
-/* Rôle : mise en page propre à la liste des annonces (pagination).
-   Tickets Jira : IMMO-16, IMMO-17 */
+/* Rôle : mise en page de la liste des annonces : en-tête, résultats et carte côte à côte, pagination.
+   Tickets Jira : IMMO-16, IMMO-17, IMMO-18 */
+
+/* Précisé pour passer devant .page (styles partagés, chargés après ceux des pages). */
+.conteneur.liste-biens {
+  padding-top: 28px;
+}
+
+.liste-biens .entete-liste {
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+
+.liste-biens h1 {
+  font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+}
+
+.liste-biens .entete-liste p {
+  font-weight: 600;
+}
+
+/* Écran étroit : « Liste / Carte » sur toute la largeur. Les styles partagés (.segmente) sont chargés
+   après ceux des pages : le sélecteur est précisé pour passer devant. */
+.liste-biens .liste-biens-bascule {
+  display: flex;
+  margin-bottom: 16px;
+}
+
+.liste-biens-bascule button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.liste-biens-corps {
+  display: grid;
+  gap: 24px;
+}
+
+.liste-biens-resultats .grille-biens {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+/* Écran étroit, vue « Carte » : la carte prend presque toute la hauteur. */
+.liste-biens-carte .carte-interactive-carte {
+  height: 68vh;
+  min-height: 320px;
+}
+
+@media (min-width: 1024px) {
+  .liste-biens-corps {
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 40%);
+    align-items: start;
+  }
+
+  /* La carte reste visible pendant qu'on fait défiler les annonces. */
+  .liste-biens-carte {
+    position: sticky;
+    top: 88px;
+    height: calc(100vh - 108px);
+  }
+
+  .liste-biens-carte .carte-interactive {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .liste-biens-carte .carte-interactive-carte {
+    flex: 1;
+    height: auto;
+  }
+}
 
 .pagination {
   display: flex;
