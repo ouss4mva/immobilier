@@ -18,6 +18,8 @@ L'application actuelle reste dans `Projet-devops/`, non modifiée.
 ```
 immobilier/
 ├── frontend/
+│   ├── public/
+│   │   └── favicon.svg   (socle frontend)
 │   ├── src/
 │   │   ├── features/
 │   │   │   ├── auth/
@@ -65,11 +67,17 @@ immobilier/
 │   │   │       └── pages/
 │   │   │           ├── CalendrierAgencePage.jsx   (IMMO-25, IMMO-27)
 │   │   │           └── MesVisitesPage.jsx   (IMMO-26, IMMO-28)
-│   │   └── shared/
-│   │       └── .gitkeep   (IMMO-1, IMMO-2, IMMO-3, IMMO-4)
-│   ├── .gitignore   (IMMO-18)
+│   │   ├── shared/
+│   │   │   └── .gitkeep   (IMMO-1, IMMO-2, IMMO-3, IMMO-4)
+│   │   ├── App.jsx   (socle frontend)
+│   │   └── main.jsx   (socle frontend)
+│   ├── .env.example   (socle frontend)
+│   ├── .gitignore   (IMMO-18, socle frontend)
+│   ├── .oxlintrc.json   (socle frontend)
+│   ├── index.html   (socle frontend)
 │   ├── package-lock.json   (IMMO-18)
-│   └── package.json   (IMMO-18)
+│   ├── package.json   (IMMO-18)
+│   └── vite.config.js   (socle frontend)
 ├── infra/
 │   ├── grafana/
 │   │   └── provisioning/

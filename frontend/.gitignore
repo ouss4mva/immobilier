@@ -1,4 +1,18 @@
-# Rôle : fichiers générés du frontend, jamais commités (dépendances npm, build Vite).
-# Ticket Jira : IMMO-18
+# Rôle : fichiers du frontend jamais commités (dépendances npm, build Vite, réglages locaux).
+# Tickets Jira : IMMO-18
 node_modules/
 dist/
+dist-ssr/
+
+# Réglages locaux : .env, .env.local, .env.development.local… (.env.example, lui, est commité)
+.env
+*.local
+
+# Journaux
+*.log
+
+# Éditeurs
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
