@@ -37,6 +37,7 @@ immobilier/
 │       │   │   │   ├── CarteAnnonce.css   (IMMO-16, IMMO-17)
 │       │   │   │   ├── CarteAnnonce.jsx   (IMMO-16, IMMO-17)
 │       │   │   │   ├── CarteInteractive.jsx   (IMMO-18)
+│       │   │   │   ├── champsFiltres.js   (IMMO-17)
 │       │   │   │   ├── FiltresBiens.css   (IMMO-16, IMMO-17)
 │       │   │   │   ├── FiltresBiens.jsx   (IMMO-17)
 │       │   │   │   ├── GaleriePhotos.jsx   (IMMO-19)
@@ -754,6 +755,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/tests/Feature/RechercheBienTest.php`
 - `frontend/src/features/biens/pages/ListeBiensPage.jsx`
 - `frontend/src/features/biens/components/FiltresBiens.jsx`
+- `frontend/src/features/biens/components/champsFiltres.js`
 - `frontend/src/features/biens/api/biensApi.js`
 - `services/biens/tests/Concerns/CreeDesBiens.php`
 - `frontend/src/features/biens/components/CarteAnnonce.jsx`
