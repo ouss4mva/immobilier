@@ -1,5 +1,5 @@
 // Rôle : carte interactive des annonces et « autour de moi ».
-// Ticket Jira : IMMO-18
+// Tickets Jira : IMMO-18, IMMO-19 (photo principale dans la bulle)
 //
 // Deux modes, sur la même carte :
 // - résultats : les biens des filtres de recherche (GET /api/biens/carte), resynchronisés à chaque changement ;
@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom'
 import Icone from '../../../shared/components/Icone'
 import { formaterPrix } from '../../../shared/utils/format'
 import { autourDeMoi, pointsCarte } from '../api/biensApi'
+import { UNITES_PRIX } from '../libelles'
 import './CarteInteractive.css'
 
 const CENTRE_MAROC = [31.8, -7.1]
@@ -39,11 +40,6 @@ const MESSAGES_GEOLOCALISATION = {
   1: 'Vous avez refusé l’accès à votre position.',
   2: 'Votre position est introuvable pour le moment.',
   3: 'La géolocalisation a mis trop de temps à répondre.',
-}
-
-const UNITES_PRIX = {
-  location_longue: ' / mois',
-  location_courte: ' / nuit',
 }
 
 const TUILES_OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
@@ -210,6 +206,7 @@ export default function CarteInteractive({ filtres = {} }) {
               prix: bien.prix,
               transaction: bien.transaction,
               distance: bien.distance_km,
+              miniature: bien.photo_principale?.miniature ?? null,
               latitude: bien.localisation.latitude,
               longitude: bien.localisation.longitude,
             }))
@@ -318,6 +315,7 @@ export default function CarteInteractive({ filtres = {} }) {
           <CircleMarker key={bien.id} center={[bien.latitude, bien.longitude]} radius={7} pathOptions={STYLE_BIEN}>
             <Popup>
               <div className="carte-interactive-bulle">
+                {bien.miniature && <img className="carte-interactive-bulle-photo" src={bien.miniature} alt="" />}
                 <strong>{bien.titre}</strong>
                 <span>
                   {formaterPrix(bien.prix)}

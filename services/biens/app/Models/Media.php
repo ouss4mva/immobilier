@@ -8,9 +8,22 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Rôle : table medias : photo, plan 2D ou photo 360° d'une annonce. Base biens_db.
  * Tickets Jira : IMMO-15, IMMO-19
+ *
+ * Chaque média a deux fichiers sur le disque :
+ *   biens/12/3f6c…e1.jpg      l'image (chemin enregistré en base)
+ *   biens/12/3f6c…e1-min.jpg  sa miniature (même nom, suffixe -min)
+ *
+ * @property int $id
+ * @property int $bien_id
+ * @property string $type
+ * @property string $chemin
+ * @property int $ordre
  */
 class Media extends Model
 {
+    /** Types qu'une agence peut envoyer avec IMMO-19 (photo_360 arrivera avec IMMO-20). */
+    public const TYPES_TELEVERSABLES = ['photo', 'plan_2d'];
+
     protected $table = 'medias';
 
     protected $fillable = [
@@ -29,5 +42,27 @@ class Media extends Model
     public function bien(): BelongsTo
     {
         return $this->belongsTo(Bien::class, 'bien_id');
+    }
+
+    /** biens/12/abc.jpg → biens/12/abc-min.jpg */
+    public static function cheminDeLaMiniature(string $chemin): string
+    {
+        return preg_replace('/(\.\w+)$/', '-min$1', $chemin);
+    }
+
+    public function cheminMiniature(): string
+    {
+        return self::cheminDeLaMiniature($this->chemin);
+    }
+
+    /** Adresse publique de l'image, relative au site (/api/biens/fichiers/…). */
+    public function url(): string
+    {
+        return config('medias.prefixe_url').$this->chemin;
+    }
+
+    public function urlMiniature(): string
+    {
+        return config('medias.prefixe_url').$this->cheminMiniature();
     }
 }

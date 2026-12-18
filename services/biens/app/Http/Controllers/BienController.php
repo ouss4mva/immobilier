@@ -15,13 +15,13 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * Rôle : reçoit la création, la lecture, la modification et la suppression des annonces.
- * Ticket Jira : IMMO-16
+ * Tickets Jira : IMMO-16, IMMO-19 (photo principale dans les listes, médias sur la fiche)
  */
 class BienController extends Controller
 {
     private const PAR_PAGE = 20;
 
-    private const RELATIONS = ['caracteristique', 'localisation'];
+    private const RELATIONS = ['caracteristique', 'localisation', 'photoPrincipale'];
 
     public function __construct(private readonly BienService $biens) {}
 
@@ -56,7 +56,8 @@ class BienController extends Controller
     {
         abort_if(Gate::denies('voir', $bien), Response::HTTP_NOT_FOUND);
 
-        return new BienResource($bien->load(self::RELATIONS));
+        // La fiche renvoie aussi toutes les photos et tous les plans (IMMO-19).
+        return new BienResource($bien->load([...self::RELATIONS, 'medias']));
     }
 
     public function store(CreerBienRequest $request): JsonResponse

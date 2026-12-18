@@ -112,7 +112,7 @@ label,
   color: var(--ink);
 }
 
-input:not([type='checkbox']):not([type='file']),
+input:not([type='checkbox']):not([type='radio']):not([type='file']),
 select,
 textarea {
   display: block;
@@ -137,13 +137,13 @@ textarea::placeholder {
   color: var(--ink-3);
 }
 
-input:not([type='checkbox']):not([type='file']):hover,
+input:not([type='checkbox']):not([type='radio']):not([type='file']):hover,
 select:hover,
 textarea:hover {
   border-color: color-mix(in srgb, var(--ink) 32%, transparent);
 }
 
-input:not([type='checkbox']):not([type='file']):focus,
+input:not([type='checkbox']):not([type='radio']):not([type='file']):focus,
 select:focus,
 textarea:focus {
   outline: none;

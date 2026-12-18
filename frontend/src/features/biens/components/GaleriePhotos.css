@@ -1,0 +1,82 @@
+/* Rôle : mise en page de la galerie de photos (Swiper) et de son plein écran.
+   Ticket Jira : IMMO-19 */
+
+.galerie {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  /* Couleur des flèches de Swiper */
+  --swiper-navigation-color: #ffffff;
+  --swiper-navigation-size: 28px;
+}
+
+.galerie-principale {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--ink);
+  border-radius: var(--r-l);
+}
+
+.galerie-principale img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.galerie-principale .swiper-button-prev,
+.galerie-principale .swiper-button-next {
+  width: 44px;
+  height: 44px;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+  border-radius: 50%;
+}
+
+.galerie-bouton-plein-ecran {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+}
+
+.galerie-miniatures .swiper-slide {
+  width: 96px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: var(--r-s);
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.galerie-miniatures .swiper-slide-thumb-active {
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+.galerie-miniatures img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.galerie-vide {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--r-l);
+}
+
+/* Plein écran : fond noir, la photo occupe tout l'espace au-dessus des miniatures. */
+.galerie-plein-ecran {
+  grid-template-rows: 1fr auto;
+  padding: 16px;
+  background: #000000;
+}
+
+.galerie-plein-ecran .galerie-principale {
+  aspect-ratio: auto;
+  height: 100%;
+  border-radius: 0;
+}
