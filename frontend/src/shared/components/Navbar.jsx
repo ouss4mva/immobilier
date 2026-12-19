@@ -8,9 +8,6 @@ import { estDeLAgence } from '../utils/roles'
 import Icone from './Icone'
 import Marque from './Marque'
 
-// Rappel visible de la connexion de démonstration (développement seulement, shared/auth/jetonDemo.js).
-const LIBELLES_ROLES = { agent: 'Agent', admin_agence: 'Admin de l’agence' }
-
 export default function Navbar() {
   const location = useLocation()
   const { utilisateur } = useAuth()
@@ -51,7 +48,6 @@ export default function Navbar() {
           </nav>
           {estDeLAgence(utilisateur) && (
             <div className="barre-utilisateur">
-              {utilisateur.demo && <span className="badge-demo">Démo · {LIBELLES_ROLES[utilisateur.role]}</span>}
               <Link to="/biens/nouveau" className="btn btn-petit">
                 <Icone nom="plus" taille={18} /> Ajouter un bien
               </Link>

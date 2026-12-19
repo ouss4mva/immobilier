@@ -39,7 +39,6 @@ function ChampAgent({ utilisateur, ...champ }) {
       libelle="Agent responsable"
       type="select"
       options={optionsAgents(utilisateur)}
-      aide="Liste provisoire, en attendant la gestion des agents."
       {...champ}
     />
   )
