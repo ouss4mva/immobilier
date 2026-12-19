@@ -16,7 +16,7 @@ use RuntimeException;
  *
  * Les images sont DESSINÉES par ce code (une maison sur un fond de couleur, un plan de pièces) :
  * aucune photo téléchargée sur internet. Elles passent par MediaService, comme un vrai envoi.
- * Lancement, après BiensDemoSeeder : php artisan db:seed --class=MediasDemoSeeder
+ * Lancement, après BiensDemoMarocSeeder (IMMO-15) : php artisan db:seed --class=MediasDemoSeeder (lancé aussi par DatabaseSeeder)
  */
 class MediasDemoSeeder extends Seeder
 {

@@ -1,5 +1,5 @@
 /* Rôle : mise en page de la barre des filtres de recherche (variables et boutons : src/shared/styles/).
-   Ticket Jira : IMMO-17 */
+   Tickets Jira : IMMO-17, IMMO-15 (type d'annonce en 4 choix, aide du prix) */
 
 .filtres-biens {
   display: grid;
@@ -12,7 +12,7 @@
   box-shadow: var(--ombre);
 }
 
-/* Écran étroit : Tout / Louer / Acheter sur toute la largeur, les champs par deux, puis les boutons. */
+/* Écran étroit : le type d'annonce sur toute la largeur, les champs par deux, puis les boutons. */
 .filtres-biens-ligne {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -25,12 +25,31 @@
   grid-column: 1 / -1;
 }
 
+/* Écran étroit : 4 boutons dans 350 px, d'où un texte un peu plus petit. */
 .filtres-biens-transaction button {
   flex: 1;
-  padding-inline: 14px;
+  min-width: 0;
+  padding-inline: 4px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+/* Prix désactivé tant qu'aucun type d'annonce ne fixe son unité. */
+.filtre-champ input:disabled {
+  background: var(--surface-2);
+  cursor: not-allowed;
+}
+
+.filtres-biens-aide {
+  margin: -4px 0 0;
+  color: var(--ink-3);
+  font-size: 0.8125rem;
 }
 
 .filtre-champ label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   margin-bottom: 4px;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -86,6 +105,11 @@
 
 /* Tablette : les quatre champs sur une ligne. */
 @media (min-width: 700px) {
+  .filtres-biens-transaction button {
+    padding-inline: 14px;
+    font-size: inherit;
+  }
+
   .filtres-biens-ligne {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -111,10 +135,14 @@
   }
 }
 
-/* Ordinateur : tout sur une seule ligne. */
-@media (min-width: 1180px) {
+/* Grand écran : tout sur une seule ligne (4 types d'annonce, 4 champs, 2 boutons : il faut 1 360 px). */
+@media (min-width: 1360px) {
   .filtres-biens-ligne {
-    grid-template-columns: auto repeat(4, minmax(110px, 1fr)) auto auto;
+    grid-template-columns: auto repeat(4, minmax(96px, 1fr)) auto auto;
+  }
+
+  .filtres-biens-transaction button {
+    padding-inline: 10px;
   }
 
   .filtres-biens-transaction,

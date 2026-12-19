@@ -21,8 +21,8 @@ import './ListeBiensPage.css'
 // Titre de la page selon le type d'annonce recherché.
 const TITRES = {
   location: 'Biens à louer',
-  location_courte: 'Locations courte durée',
-  location_longue: 'Biens à louer',
+  location_courte: 'Locations à la nuit',
+  location_longue: 'Biens à louer au mois',
   vente: 'Biens à vendre',
 }
 

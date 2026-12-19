@@ -171,9 +171,11 @@ class AutourDeMoiTest extends TestCase
 
         $this->assertEqualsCanonicalizing([$vente], $this->idsCarte(['transaction' => 'vente']));
         $this->assertEqualsCanonicalizing([$rabat], $this->idsCarte(['ville' => 'Rabat']));
-        $this->assertEqualsCanonicalizing([$location, $rabat], $this->idsCarte(['prix_max' => 8000]));
+        $this->assertEqualsCanonicalizing([$location, $rabat], $this->idsCarte(['transaction' => 'location_longue', 'prix_max' => 8000]));
 
-        $this->getJson('/api/biens/carte?prix_min=-1')->assertUnprocessable()->assertJsonValidationErrors(['prix_min']);
+        $this->getJson('/api/biens/carte?transaction=location_longue&prix_min=-1')->assertUnprocessable()->assertJsonValidationErrors(['prix_min']);
+        // IMMO-15 : pas de prix sans une transaction qui en fixe l'unité.
+        $this->getJson('/api/biens/carte?prix_max=8000')->assertUnprocessable()->assertJsonValidationErrors(['prix_max']);
     }
 
     public function test_la_carte_est_limitee_a_500_points(): void

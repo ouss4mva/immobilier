@@ -36,7 +36,7 @@ class RechercheBienTest extends TestCase
     public function test_plusieurs_filtres_combines_renvoient_les_bons_biens(): void
     {
         $this->rechercher([
-            'transaction' => 'location',
+            'transaction' => 'location_longue',
             'ville' => 'Casablanca',
             'chambres_min' => 2,
             'ascenseur' => 1,
@@ -44,7 +44,7 @@ class RechercheBienTest extends TestCase
         ])->assertOk()->assertJsonPath('meta.total', 1);
 
         $this->assertResultats(['maarif'], [
-            'transaction' => 'location', 'ville' => 'Casablanca', 'chambres_min' => 2, 'ascenseur' => 1, 'prix_max' => 8000,
+            'transaction' => 'location_longue', 'ville' => 'Casablanca', 'chambres_min' => 2, 'ascenseur' => 1, 'prix_max' => 8000,
         ]);
     }
 
@@ -62,8 +62,18 @@ class RechercheBienTest extends TestCase
 
     public function test_le_prix_filtre_entre_un_minimum_et_un_maximum_inclus(): void
     {
-        $this->assertResultats(['maarif', 'maarif_sans_ascenseur'], ['prix_min' => 5500, 'prix_max' => 6000]);
-        $this->assertResultats(['anfa_cher', 'villa_a_vendre'], ['prix_min' => 9000]);
+        $this->assertResultats(['maarif', 'maarif_sans_ascenseur'], ['transaction' => 'location_longue', 'prix_min' => 5500, 'prix_max' => 6000]);
+        $this->assertResultats(['anfa_cher'], ['transaction' => 'location_longue', 'prix_min' => 9000]);
+        $this->assertResultats(['villa_a_vendre'], ['transaction' => 'vente', 'prix_min' => 9000]);
+    }
+
+    /** IMMO-15 : un prix de vente, un loyer par mois et un prix par nuit ne se comparent pas entre eux. */
+    public function test_un_prix_sans_transaction_ou_avec_louer_est_refuse_avec_un_message(): void
+    {
+        $message = 'Choisissez Acheter, Louer au mois ou Louer à la nuit pour filtrer par prix.';
+
+        $this->rechercher(['prix_max' => 1000])->assertUnprocessable()->assertJsonValidationErrors(['prix_max' => $message]);
+        $this->rechercher(['transaction' => 'location', 'prix_min' => 500])->assertUnprocessable()->assertJsonValidationErrors(['prix_min' => $message]);
     }
 
     public function test_la_surface_et_les_chambres_filtrent_sur_les_caracteristiques(): void
@@ -96,7 +106,7 @@ class RechercheBienTest extends TestCase
 
     public function test_des_filtres_incoherents_sont_refuses_avec_un_message(): void
     {
-        $this->rechercher(['prix_min' => 9000, 'prix_max' => 5000])
+        $this->rechercher(['transaction' => 'location_longue', 'prix_min' => 9000, 'prix_max' => 5000])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['prix_max' => 'Le prix maximum doit être supérieur ou égal au prix minimum.']);
 
@@ -107,7 +117,7 @@ class RechercheBienTest extends TestCase
 
     public function test_un_maximum_seul_est_accepte(): void
     {
-        $this->assertResultats(['studio_rabat'], ['prix_max' => 1000]);
+        $this->assertResultats(['studio_rabat'], ['transaction' => 'location_courte', 'prix_max' => 1000]);
     }
 
     public function test_une_surface_maximum_inferieure_au_minimum_est_refusee_avec_un_message(): void
@@ -119,8 +129,8 @@ class RechercheBienTest extends TestCase
 
     public function test_un_prix_negatif_est_refuse(): void
     {
-        $this->rechercher(['prix_min' => -1])->assertUnprocessable()->assertJsonValidationErrors(['prix_min']);
-        $this->rechercher(['prix_max' => -1])->assertUnprocessable()->assertJsonValidationErrors(['prix_max']);
+        $this->rechercher(['transaction' => 'vente', 'prix_min' => -1])->assertUnprocessable()->assertJsonValidationErrors(['prix_min']);
+        $this->rechercher(['transaction' => 'vente', 'prix_max' => -1])->assertUnprocessable()->assertJsonValidationErrors(['prix_max']);
     }
 
     public function test_un_quartier_de_plus_de_100_caracteres_est_refuse(): void

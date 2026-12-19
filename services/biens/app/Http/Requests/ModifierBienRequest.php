@@ -3,14 +3,13 @@
 namespace App\Http\Requests;
 
 use App\Models\Bien;
-use App\Models\Caracteristique;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
  * Rôle : vérifie que l'utilisateur est de l'agence propriétaire, puis valide une modification partielle d'annonce.
- * Ticket Jira : IMMO-16
+ * Tickets Jira : IMMO-16, IMMO-15 (mêmes attributs que les biens de démonstration)
  *
  * Seuls les champs envoyés sont modifiés. agence_id et agent_id ne sont jamais modifiables.
  */
@@ -33,17 +32,7 @@ class ModifierBienRequest extends FormRequest
             'statut' => ['sometimes', 'required', Rule::in(Bien::STATUTS)],
 
             'caracteristiques' => ['sometimes', 'array'],
-            'caracteristiques.surface' => ['sometimes', 'required', 'numeric', 'decimal:0,2', 'gt:0', 'max:999999.99'],
-            'caracteristiques.nb_chambres' => ['sometimes', 'integer', 'between:0,50'],
-            'caracteristiques.nb_salles_bain' => ['sometimes', 'integer', 'between:0,50'],
-            'caracteristiques.etage' => ['sometimes', 'nullable', 'integer', 'between:-5,120'],
-            'caracteristiques.age' => ['sometimes', 'nullable', 'integer', 'between:0,1000'],
-            'caracteristiques.etat' => ['sometimes', 'nullable', Rule::in(Caracteristique::ETATS)],
-            'caracteristiques.ascenseur' => ['sometimes', 'boolean'],
-            'caracteristiques.parking' => ['sometimes', 'boolean'],
-            'caracteristiques.piscine' => ['sometimes', 'boolean'],
-            'caracteristiques.jardin' => ['sometimes', 'boolean'],
-            'caracteristiques.securite' => ['sometimes', 'boolean'],
+            ...ReglesCaracteristiques::pour(modification: true),
 
             'localisation' => ['sometimes', 'array'],
             'localisation.ville' => ['sometimes', 'required', 'string', 'max:100'],

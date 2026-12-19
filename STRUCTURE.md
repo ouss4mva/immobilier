@@ -43,14 +43,15 @@ immobilier/
 │   │   │   │   │   └── modeles3d.js   (IMMO-20)
 │   │   │   │   ├── components/
 │   │   │   │   │   ├── CarteAnnonce.css   (IMMO-16, IMMO-17, IMMO-19, mise en page)
-│   │   │   │   │   ├── CarteAnnonce.jsx   (IMMO-16, IMMO-17, IMMO-19, mise en page)
+│   │   │   │   │   ├── CarteAnnonce.jsx   (IMMO-16, IMMO-17, IMMO-19, mise en page, IMMO-15)
 │   │   │   │   │   ├── CarteInteractive.css   (IMMO-18, IMMO-19, mise en page)
 │   │   │   │   │   ├── CarteInteractive.jsx   (IMMO-18, IMMO-19, mise en page)
-│   │   │   │   │   ├── champsFiltres.js   (IMMO-17, mise en page)
+│   │   │   │   │   ├── ChampFiltre.jsx   (IMMO-17, IMMO-15)
+│   │   │   │   │   ├── champsFiltres.js   (IMMO-17, mise en page, IMMO-15)
 │   │   │   │   │   ├── EnteteBien.css   (mise en page)
 │   │   │   │   │   ├── EnteteBien.jsx   (mise en page)
-│   │   │   │   │   ├── FiltresBiens.css   (IMMO-16, IMMO-17, mise en page)
-│   │   │   │   │   ├── FiltresBiens.jsx   (IMMO-17, mise en page)
+│   │   │   │   │   ├── FiltresBiens.css   (IMMO-16, IMMO-17, mise en page, IMMO-15)
+│   │   │   │   │   ├── FiltresBiens.jsx   (IMMO-17, mise en page, IMMO-15)
 │   │   │   │   │   ├── FormulaireModele3D.css   (IMMO-20)
 │   │   │   │   │   ├── FormulaireModele3D.jsx   (IMMO-20)
 │   │   │   │   │   ├── GaleriePhotos.css   (IMMO-19, mise en page)
@@ -61,7 +62,7 @@ immobilier/
 │   │   │   │   │   ├── GestionModeles3D.jsx   (IMMO-20)
 │   │   │   │   │   ├── GestionPhoto360.jsx   (IMMO-20)
 │   │   │   │   │   ├── InfosBien.css   (IMMO-16, IMMO-20, mise en page)
-│   │   │   │   │   ├── InfosBien.jsx   (IMMO-16, IMMO-20, mise en page)
+│   │   │   │   │   ├── InfosBien.jsx   (IMMO-16, IMMO-20, mise en page, IMMO-15)
 │   │   │   │   │   ├── ListeModeles3D.jsx   (IMMO-20)
 │   │   │   │   │   ├── LocalisationBien.css   (mise en page)
 │   │   │   │   │   ├── LocalisationBien.jsx   (mise en page)
@@ -71,7 +72,7 @@ immobilier/
 │   │   │   │   │   ├── Plan2D.jsx   (IMMO-19)
 │   │   │   │   │   ├── ResultatsBiens.jsx   (IMMO-16, IMMO-17, mise en page)
 │   │   │   │   │   ├── ResumeBien.css   (mise en page)
-│   │   │   │   │   ├── ResumeBien.jsx   (mise en page)
+│   │   │   │   │   ├── ResumeBien.jsx   (mise en page, IMMO-15)
 │   │   │   │   │   ├── Visionneuse3D.css   (IMMO-20)
 │   │   │   │   │   ├── Visionneuse3D.jsx   (IMMO-20)
 │   │   │   │   │   ├── VuesDuBien.css   (IMMO-20, mise en page)
@@ -80,10 +81,10 @@ immobilier/
 │   │   │   │   │   ├── DetailBienPage.css   (IMMO-19, IMMO-20, mise en page)
 │   │   │   │   │   ├── DetailBienPage.jsx   (IMMO-16, IMMO-19, IMMO-20, mise en page)
 │   │   │   │   │   ├── ListeBiensPage.css   (IMMO-16, IMMO-17, mise en page)
-│   │   │   │   │   └── ListeBiensPage.jsx   (IMMO-16, IMMO-17, IMMO-18, mise en page)
-│   │   │   │   ├── libelles.js   (IMMO-16, IMMO-18, IMMO-19, IMMO-20)
+│   │   │   │   │   └── ListeBiensPage.jsx   (IMMO-16, IMMO-17, IMMO-18, mise en page, IMMO-15)
+│   │   │   │   ├── libelles.js   (IMMO-15, IMMO-16, IMMO-18, IMMO-19, IMMO-20)
 │   │   │   │   ├── messagesErreur.js   (IMMO-19, IMMO-20)
-│   │   │   │   └── rechercheUrl.js   (IMMO-16, IMMO-17, mise en page)
+│   │   │   │   └── rechercheUrl.js   (IMMO-16, IMMO-17, mise en page, IMMO-15)
 │   │   │   ├── paiements/
 │   │   │   │   ├── api/
 │   │   │   │   │   └── paiementsApi.js   (IMMO-33, IMMO-34, IMMO-35, IMMO-36, IMMO-37)
@@ -108,7 +109,7 @@ immobilier/
 │   │   │   ├── components/
 │   │   │   │   ├── CarteBien.jsx   (socle frontend)
 │   │   │   │   ├── Footer.jsx   (socle frontend)
-│   │   │   │   ├── Icone.jsx   (socle frontend, mise en page)
+│   │   │   │   ├── Icone.jsx   (socle frontend, mise en page, IMMO-15)
 │   │   │   │   ├── Layout.jsx   (socle frontend)
 │   │   │   │   ├── Marque.jsx   (socle frontend)
 │   │   │   │   ├── Navbar.jsx   (socle frontend)
@@ -235,14 +236,15 @@ immobilier/
 │   │   │   │   ├── Requests/
 │   │   │   │   │   ├── AjouterModele3dRequest.php   (IMMO-20)
 │   │   │   │   │   ├── AutourDeMoiRequest.php   (IMMO-18)
-│   │   │   │   │   ├── CreerBienRequest.php   (IMMO-16)
+│   │   │   │   │   ├── CreerBienRequest.php   (IMMO-16, IMMO-15)
 │   │   │   │   │   ├── GenererDescriptionRequest.php   (IMMO-21)
-│   │   │   │   │   ├── ModifierBienRequest.php   (IMMO-16)
+│   │   │   │   │   ├── ModifierBienRequest.php   (IMMO-16, IMMO-15)
 │   │   │   │   │   ├── OrdonnerMediasRequest.php   (IMMO-19, IMMO-20)
-│   │   │   │   │   ├── RechercheBienRequest.php   (IMMO-17)
+│   │   │   │   │   ├── RechercheBienRequest.php   (IMMO-17, IMMO-15)
+│   │   │   │   │   ├── ReglesCaracteristiques.php   (IMMO-15, IMMO-16)
 │   │   │   │   │   └── TeleverserMediaRequest.php   (IMMO-19, IMMO-20)
 │   │   │   │   └── Resources/
-│   │   │   │       ├── BienResource.php   (IMMO-16, IMMO-18, IMMO-19, IMMO-20)
+│   │   │   │       ├── BienResource.php   (IMMO-15, IMMO-16, IMMO-18, IMMO-19, IMMO-20)
 │   │   │   │       ├── MediaResource.php   (IMMO-19)
 │   │   │   │       └── Modele3dResource.php   (IMMO-20)
 │   │   │   ├── Jobs/
@@ -261,7 +263,7 @@ immobilier/
 │   │   │   │   └── AuthJwtServiceProvider.php   (IMMO-16)
 │   │   │   └── Services/
 │   │   │       ├── AutourDeMoiService.php   (IMMO-18)
-│   │   │       ├── BienService.php   (IMMO-16, IMMO-19)
+│   │   │       ├── BienService.php   (IMMO-16, IMMO-19, IMMO-15)
 │   │   │       ├── Conversion3dService.php   (IMMO-20)
 │   │   │       ├── DescriptionIaService.php   (IMMO-21)
 │   │   │       ├── EncodageImageService.php   (IMMO-19, IMMO-20)
@@ -280,16 +282,22 @@ immobilier/
 │   │   │   ├── medias.php   (IMMO-19, IMMO-20)
 │   │   │   └── modeles3d.php   (IMMO-20)
 │   │   ├── database/
+│   │   │   ├── data/
+│   │   │   │   ├── biens_demo_maroc.csv   (IMMO-15 ; 1 800 biens de démonstration, copié tel quel)
+│   │   │   │   └── LISEZMOI.md   (IMMO-15 ; colonnes importées et ignorées)
 │   │   │   ├── migrations/
 │   │   │   │   ├── 2026_12_17_000007_create_biens_table.php   (IMMO-15, IMMO-16)
 │   │   │   │   ├── 2026_12_17_000008_create_caracteristiques_table.php   (IMMO-15, IMMO-16)
 │   │   │   │   ├── 2026_12_17_000009_create_localisations_table.php   (IMMO-15, IMMO-18)
 │   │   │   │   ├── 2026_12_17_000010_create_medias_table.php   (IMMO-15, IMMO-19)
 │   │   │   │   ├── 2026_12_17_000011_create_modeles_3d_table.php   (IMMO-15, IMMO-20)
-│   │   │   │   └── 2026_12_19_000012_add_credits_to_modeles_3d_table.php   (IMMO-20)
+│   │   │   │   ├── 2026_12_19_000012_add_credits_to_modeles_3d_table.php   (IMMO-20)
+│   │   │   │   ├── 2026_12_19_000013_add_origine_to_biens_table.php   (IMMO-15)
+│   │   │   │   └── 2026_12_19_000014_add_attributs_demo_to_caracteristiques_table.php   (IMMO-15)
 │   │   │   └── seeders/
-│   │   │       ├── BiensDemoSeeder.php   (IMMO-18)
-│   │   │       ├── DatasetBiensSeeder.php   (IMMO-15)
+│   │   │       ├── BiensDemoMarocSeeder.php   (IMMO-15)
+│   │   │       ├── DatabaseSeeder.php   (IMMO-15)
+│   │   │       ├── LigneBienDemo.php   (IMMO-15)
 │   │   │       ├── MediasDemoSeeder.php   (IMMO-19)
 │   │   │       └── Modele3dDemoSeeder.php   (IMMO-20)
 │   │   ├── php/
@@ -325,15 +333,17 @@ immobilier/
 │   │   │   │   ├── CreeDesBiens.php   (IMMO-23, IMMO-16, IMMO-17)
 │   │   │   │   └── EnvoieDesModeles3d.php   (IMMO-20)
 │   │   │   ├── Feature/
-│   │   │   │   ├── AutourDeMoiTest.php   (IMMO-18, IMMO-19, IMMO-23)
+│   │   │   │   ├── AttributsBienTest.php   (IMMO-15, IMMO-23)
+│   │   │   │   ├── AutourDeMoiTest.php   (IMMO-18, IMMO-19, IMMO-23, IMMO-15)
 │   │   │   │   ├── BaseBiensTest.php   (IMMO-15, IMMO-23, IMMO-20)
 │   │   │   │   ├── BienTest.php   (IMMO-23, IMMO-16)
 │   │   │   │   ├── DescriptionTest.php   (IMMO-23, IMMO-21)
+│   │   │   │   ├── LigneBienDemoTest.php   (IMMO-15, IMMO-23)
 │   │   │   │   ├── MediaTest.php   (IMMO-23, IMMO-19, IMMO-20)
 │   │   │   │   ├── Modele3dPublicationTest.php   (IMMO-20)
 │   │   │   │   ├── Modele3dTest.php   (IMMO-23, IMMO-20)
 │   │   │   │   ├── Photo360Test.php   (IMMO-20)
-│   │   │   │   └── RechercheBienTest.php   (IMMO-23, IMMO-17, IMMO-18)
+│   │   │   │   └── RechercheBienTest.php   (IMMO-23, IMMO-17, IMMO-18, IMMO-15)
 │   │   │   ├── fixtures/
 │   │   │   │   └── maison.glb   (IMMO-20 ; seul .glb suivi par Git, 2,5 Ko)
 │   │   │   └── TestCase.php   (IMMO-23, IMMO-16)
@@ -534,11 +544,12 @@ Les chemins backend sont relatifs à `services/<service>/` (dossiers standard ci
 | CIN et date de naissance chiffrés | IMMO-12 | auth | ProfilPage.jsx | authApi.js | routes/api.php | ProfilController + ModifierProfilRequest | ChiffrementCinService | Client | create_clients | ChiffrementCinTest |
 | Agences (super admin) | IMMO-11 | auth | — (pas de page prévue) | authApi.js | routes/api.php | AgenceController + CreerAgenceRequest, ModifierAgenceRequest | — | Agence | create_agences | AgenceTest |
 | Agents d’une agence | IMMO-11 | auth | — (pas de page prévue) | authApi.js | routes/api.php | AgentController + CreerAgentRequest, ModifierAgentRequest | — | Agent, Utilisateur | create_agents | AgentTest |
-| Import du dataset | IMMO-15 | biens | — | — | — | — (seeder DatasetBiensSeeder) | — | Bien, Caracteristique, Localisation | toutes les migrations de biens | — |
+| Biens de démonstration (1 800, CSV) | IMMO-15 | biens | — | — | — | — (DatabaseSeeder → BiensDemoMarocSeeder + LigneBienDemo ; fichier database/data/biens_demo_maroc.csv, colonnes dans LISEZMOI.md) | — | Bien, Caracteristique, Localisation | add_origine_to_biens, add_attributs_demo_to_caracteristiques | LigneBienDemoTest |
+| Attributs d’un bien saisi par l’agence (mêmes que le CSV) | IMMO-15 | biens | — (pas encore de formulaire) | — | routes/api.php (POST/PATCH /api/biens) | BienController + CreerBienRequest, ModifierBienRequest (règles partagées : ReglesCaracteristiques) | BienService (référence AG-00001, source agence) | Bien, Caracteristique | add_origine_to_biens, add_attributs_demo_to_caracteristiques | AttributsBienTest |
 | Annonces (CRUD) | IMMO-16 | biens | ListeBiensPage.jsx, DetailBienPage.jsx | biensApi.js | routes/api.php | BienController + CreerBienRequest, ModifierBienRequest (droits : BienPolicy ; JSON : BienResource) | BienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | BienTest |
 | Mise en page de la liste et de la fiche (sans ticket) | — | biens | ListeBiensPage.jsx (filtres en haut, ResultatsBiens à gauche, carte à droite ; bouton Liste / Carte sur écran étroit, useEcranLarge.js), DetailBienPage.jsx (EnteteBien, GaleriePhotos, ResumeBien à droite, InfosBien, VuesDuBien, LocalisationBien) ; largeur commune : --largeur dans shared/styles/tokens.css | biensApi.js | — | — | — | — | — | — |
 | Vérification du JWT dans biens | IMMO-16 (émis par IMMO-8) | biens | — | — | routes/api.php (middleware auth:jwt) | — (AuthJwtServiceProvider, config/jwt.php, config/auth.php) | VerificationJwtService | UtilisateurJwt (app/Auth, pas de table) | — | BienTest |
-| Filtres de recherche | IMMO-17 | biens | ListeBiensPage.jsx + FiltresBiens.jsx, CarteAnnonce.jsx | biensApi.js | routes/api.php (GET /api/biens/recherche) | RechercheBienController + RechercheBienRequest (JSON : BienResource) | FiltreBienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | RechercheBienTest |
+| Filtres de recherche (prix : une seule transaction, IMMO-15) | IMMO-17 | biens | ListeBiensPage.jsx + FiltresBiens.jsx (ChampFiltre.jsx, champsFiltres.js), CarteAnnonce.jsx | biensApi.js | routes/api.php (GET /api/biens/recherche) | RechercheBienController + RechercheBienRequest (JSON : BienResource) | FiltreBienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | RechercheBienTest |
 | Carte / autour de moi | IMMO-18 | biens | ListeBiensPage.jsx + CarteInteractive.jsx | biensApi.js | routes/api.php (GET /api/biens/autour-de-moi, GET /api/biens/carte) | RechercheBienController + AutourDeMoiRequest, RechercheBienRequest (JSON : BienResource avec distance_km) | AutourDeMoiService, FiltreBienService | Bien, Localisation | create_localisations (index spatial sur position) | AutourDeMoiTest |
 | Galerie photos / plan 2D | IMMO-19 | biens | DetailBienPage.jsx + GaleriePhotos.jsx, Plan2D.jsx, GestionMedias.jsx ; photo principale : CarteAnnonce.jsx, CarteInteractive.jsx | biensApi.js | routes/api.php | MediaController + TeleverserMediaRequest, OrdonnerMediasRequest (JSON : MediaResource, BienResource) | MediaService | Media, Bien (photoPrincipale) | create_medias | MediaTest |
 | Vues 3D, photo 360° et crédit de l’auteur | IMMO-20 | biens | DetailBienPage.jsx + VuesDuBien.jsx, Visionneuse3D.jsx, Panorama360.jsx ; agence : GestionModeles3D.jsx (ListeModeles3D, FormulaireModele3D, GestionPhoto360) | api/modeles3d.js | routes/api.php | Modele3dController + AjouterModele3dRequest (JSON : Modele3dResource) ; photo 360° : MediaController + TeleverserMediaRequest | Modele3dService ; photo 360° : MediaService, EncodageImageService | Modele3d, Media | create_modeles_3d, add_credits_to_modeles_3d, create_medias | Modele3dTest, Modele3dPublicationTest, Photo360Test |
@@ -789,7 +800,14 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/database/migrations/2026_12_17_000009_create_localisations_table.php`
 - `services/biens/database/migrations/2026_12_17_000010_create_medias_table.php`
 - `services/biens/database/migrations/2026_12_17_000011_create_modeles_3d_table.php`
-- `services/biens/database/seeders/DatasetBiensSeeder.php`
+- `services/biens/database/seeders/BiensDemoMarocSeeder.php`, `LigneBienDemo.php`, `DatabaseSeeder.php`
+- `services/biens/database/data/biens_demo_maroc.csv`, `LISEZMOI.md`
+- `services/biens/database/migrations/2026_12_19_000013_add_origine_to_biens_table.php`
+- `services/biens/database/migrations/2026_12_19_000014_add_attributs_demo_to_caracteristiques_table.php`
+- `services/biens/app/Http/Requests/ReglesCaracteristiques.php` (mêmes attributs pour un bien saisi par l’agence), `CreerBienRequest.php`, `ModifierBienRequest.php`, `RechercheBienRequest.php` (prix : une seule transaction)
+- `services/biens/app/Services/BienService.php`, `app/Http/Resources/BienResource.php`
+- `services/biens/tests/Feature/AttributsBienTest.php`, `LigneBienDemoTest.php`, `RechercheBienTest.php`, `AutourDeMoiTest.php`
+- `frontend/src/features/biens/components/FiltresBiens.jsx`, `ChampFiltre.jsx`, `champsFiltres.js` (Tout / Acheter / Au mois / À la nuit), `InfosBien.jsx`, `CarteAnnonce.jsx`, `ResumeBien.jsx`
 - `infra/mysql/creer-bases.sql`
 - `services/biens/artisan`
 - `services/biens/composer.lock`
@@ -859,7 +877,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/app/Services/AutourDeMoiService.php`
 - `services/biens/app/Models/Localisation.php`
 - `services/biens/database/migrations/2026_12_17_000009_create_localisations_table.php`
-- `services/biens/database/seeders/BiensDemoSeeder.php`
+- `services/biens/database/seeders/BiensDemoSeeder.php` (supprimé par IMMO-15 : remplacé par BiensDemoMarocSeeder)
 - `services/biens/routes/api.php`
 - `services/biens/app/Http/Resources/BienResource.php`
 - `services/biens/tests/Feature/AutourDeMoiTest.php`

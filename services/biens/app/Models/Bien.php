@@ -10,6 +10,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * Rôle : table biens : annonce immobilière. Base biens_db.
  * Tickets Jira : IMMO-15, IMMO-16, IMMO-19
  *
+ * reference, source et id_source ne sont pas remplissables en masse : BienService et le seeder des biens
+ * de démonstration les posent eux-mêmes.
+ *
  * @property int $id
  * @property int $agence_id
  * @property int|null $agent_id
@@ -27,6 +30,9 @@ class Bien extends Model
     // Statuts qu'une agence peut choisir à la création ; reserve, loue et vendu viennent ensuite.
     public const STATUTS_A_LA_CREATION = ['brouillon', 'disponible'];
 
+    // Source d'un bien saisi par l'agence (les biens de démonstration gardent celle du CSV).
+    public const SOURCE_AGENCE = 'agence';
+
     protected $table = 'biens';
 
     // agence_id et agent_id ne sont pas remplissables en masse : ils viennent du JWT
@@ -34,6 +40,8 @@ class Bien extends Model
     protected $fillable = [
         'titre',
         'description',
+        'mode_description',
+        'statut_description',
         'type_bien',
         'transaction',
         'prix',
