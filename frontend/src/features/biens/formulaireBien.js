@@ -16,7 +16,7 @@ export const EQUIPEMENTS_BIEN = [
 ]
 
 // Champs numériques : envoyés comme nombres, jamais comme texte.
-const NOMBRES = [
+export const NOMBRES = [
   'prix',
   'agent_id',
   'caracteristiques.surface',

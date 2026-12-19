@@ -1,25 +1,26 @@
-/* Rôle : mise en page du formulaire « Ajouter un bien » : en-tête et boutons collés en bas de l’écran.
-   Ticket Jira : IMMO-15 */
+/* Rôle : mise en page des pages « Ajouter un bien » et « Modifier le bien » : en-tête, formulaire,
+   et boutons collés en bas de l’écran.
+   Tickets Jira : IMMO-15, IMMO-16 (modification) */
 
-.nouveau-bien {
+.page-formulaire {
   max-width: 960px;
 }
 
-.nouveau-bien-entete {
+.page-formulaire-entete {
   margin-bottom: 24px;
 }
 
-.nouveau-bien-entete h1 {
+.page-formulaire-entete h1 {
   margin-bottom: 6px;
 }
 
-.nouveau-bien-formulaire {
+.formulaire-bien {
   display: grid;
   gap: 20px;
 }
 
 /* Les boutons restent visibles en bas de l'écran pendant la saisie, dans une barre flottante. */
-.nouveau-bien-actions {
+.formulaire-actions {
   position: sticky;
   bottom: 16px;
   z-index: 5;
@@ -30,11 +31,11 @@
   box-shadow: var(--ombre-flottante);
 }
 
-.nouveau-bien-actions .message {
+.formulaire-actions .message {
   margin-bottom: 12px;
 }
 
-.nouveau-bien-boutons {
+.formulaire-boutons {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
@@ -42,12 +43,12 @@
 
 /* Mobile : les deux boutons côte à côte, pour que la barre reste basse. */
 @media (max-width: 560px) {
-  .nouveau-bien-actions {
+  .formulaire-actions {
     bottom: 8px;
     padding: 10px;
   }
 
-  .nouveau-bien-boutons .btn {
+  .formulaire-boutons .btn {
     flex: 1;
     padding-inline: 10px;
     font-size: 0.875rem;

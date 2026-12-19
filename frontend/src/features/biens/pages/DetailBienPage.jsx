@@ -1,12 +1,13 @@
 // Rôle : page du détail d'une annonce : en-tête, galerie, puis le détail à gauche (caractéristiques,
 // description, localisation) et le résumé à droite (prix, chiffres clés) ; enfin le panneau des photos pour l'agence.
-// Tickets Jira : IMMO-16, IMMO-19, IMMO-21 (description)
+// Tickets Jira : IMMO-16 (boutons Modifier et Supprimer pour l'agence), IMMO-19, IMMO-21 (description)
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Icone from '../../../shared/components/Icone'
 import { useAuth } from '../../../shared/context/AuthContext'
 import { estDeLAgence } from '../../../shared/utils/roles'
 import { detailBien } from '../api/biensApi'
+import ActionsBien from '../components/ActionsBien'
 import GaleriePhotos from '../components/GaleriePhotos'
 import GestionMedias from '../components/GestionMedias'
 import DescriptionBien from '../components/DescriptionBien'
@@ -84,14 +85,17 @@ export default function DetailBienPage() {
   }
 
   const { bien } = etat
-  // Une seule agence : ses agents et ses admins gèrent les photos de tous les biens (l'API vérifie aussi).
+  // Une seule agence : ses agents et ses admins gèrent tous les biens et leurs photos (l'API vérifie aussi).
   const gereLeBien = estDeLAgence(utilisateur)
 
   return (
     <div className="conteneur page detail-bien">
-      <Link to="/biens" className="retour">
-        <Icone nom="gauche" taille={18} /> Retour aux biens
-      </Link>
+      <div className="detail-bien-haut">
+        <Link to="/biens" className="retour">
+          <Icone nom="gauche" taille={18} /> Retour aux biens
+        </Link>
+        {gereLeBien && <ActionsBien bien={bien} />}
+      </div>
 
       <EnteteBien bien={bien} />
 

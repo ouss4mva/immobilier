@@ -30,6 +30,15 @@ export const TYPES_BIEN = {
 // Apostrophe droite : l'API compare le texte exact.
 export const ANCIENNETES = ["Moins d'un an", '1-5 ans', '5-10 ans', '10-20 ans', '20-30 ans', '30-50 ans', '50-70 ans']
 
+// Statut de l'annonce (valeurs de l'API, Bien::STATUTS) → texte du formulaire de modification.
+export const STATUTS = {
+  brouillon: 'Brouillon (invisible des visiteurs)',
+  disponible: 'Disponible',
+  reserve: 'Réservé',
+  loue: 'Loué',
+  vendu: 'Vendu',
+}
+
 // État du bien (valeurs de l'API) → texte affiché sur la fiche.
 export const ETATS = {
   neuf: 'Neuf',

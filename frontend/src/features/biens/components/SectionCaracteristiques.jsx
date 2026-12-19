@@ -1,4 +1,4 @@
-// Rôle : deuxième partie du formulaire de création : surface, pièces, état, âge et équipements du bien.
+// Rôle : deuxième partie du formulaire d'un bien (création ou modification) : surface, pièces, état, âge et équipements du bien.
 // Ticket Jira : IMMO-15 (mêmes attributs que les biens de démonstration)
 import { estAffiche, EQUIPEMENTS_BIEN } from '../formulaireBien'
 import { ANCIENNETES, ETATS } from '../libelles'
@@ -10,7 +10,7 @@ const OPTIONS_ETATS = [NON_RENSEIGNE, ...Object.entries(ETATS).map(([valeur, lib
 const OPTIONS_ANCIENNETES = [NON_RENSEIGNE, ...ANCIENNETES.map((valeur) => ({ valeur, libelle: valeur }))]
 const ANNEE = new Date().getFullYear()
 
-export default function SectionCaracteristiques(champ) {
+export default function SectionCaracteristiques({ modification = false, ...champ }) {
   const { valeurs, surChange } = champ
   // Les champs cachés (un terrain n'a pas de chambres…) ne sont ni affichés ni envoyés.
   const affiche = (nom) => estAffiche(nom, valeurs)
@@ -48,7 +48,11 @@ export default function SectionCaracteristiques(champ) {
 
       <div className="formulaire-equipements">
         <span className="libelle">Équipements</span>
-        <p className="aide">Cochez ce que le bien possède. Une case non cochée reste « non renseigné ».</p>
+        <p className="aide">
+          {modification
+            ? 'Cochez ce que le bien possède. Décocher un équipement le passe à « non ».'
+            : 'Cochez ce que le bien possède. Une case non cochée reste « non renseigné ».'}
+        </p>
         <div className="equipements-cases">
           {EQUIPEMENTS_BIEN.map(({ nom, libelle }) => {
             const cle = `caracteristiques.${nom}`

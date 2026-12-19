@@ -52,12 +52,14 @@ immobilier/
 │   │   │   │   │   ├── ChoixDescription.jsx   (IMMO-21 ; Je la rédige / Générée automatiquement)
 │   │   │   │   │   ├── ChoixPosition.jsx   (IMMO-15, formulaire)
 │   │   │   │   │   ├── DescriptionBien.css   (IMMO-21)
+│   │   │   │   │   ├── ActionsBien.jsx   (IMMO-16 ; boutons Modifier et Supprimer de la fiche)
 │   │   │   │   │   ├── DescriptionBien.jsx   (IMMO-21 ; attente, mention, Régénérer, Retoucher)
 │   │   │   │   │   ├── EnteteBien.css   (mise en page)
 │   │   │   │   │   ├── EnteteBien.jsx   (mise en page)
 │   │   │   │   │   ├── FiltresBiens.css   (IMMO-16, IMMO-17, mise en page, IMMO-15)
 │   │   │   │   │   ├── FiltresBiens.jsx   (IMMO-17, mise en page, IMMO-15)
 │   │   │   │   │   ├── FormulaireBien.css   (IMMO-15, formulaire)
+│   │   │   │   │   ├── FormulaireBien.jsx   (IMMO-15, IMMO-16 ; formulaire partagé : création et modification)
 │   │   │   │   │   ├── GaleriePhotos.css   (IMMO-19, mise en page, IMMO-19, photos de démo)
 │   │   │   │   │   ├── GaleriePhotos.jsx   (IMMO-19)
 │   │   │   │   │   ├── GestionMedias.css   (IMMO-19)
@@ -66,6 +68,7 @@ immobilier/
 │   │   │   │   │   ├── InfosBien.jsx   (IMMO-16, IMMO-20, mise en page, IMMO-15)
 │   │   │   │   │   ├── LocalisationBien.css   (mise en page)
 │   │   │   │   │   ├── LocalisationBien.jsx   (mise en page)
+│   │   │   │   │   ├── PageReserveeAgence.jsx   (IMMO-15, IMMO-16 ; message aux visiteurs)
 │   │   │   │   │   ├── RedactionDescription.jsx   (IMMO-21 ; retoucher le texte généré, passage en manuel)
 │   │   │   │   │   ├── ResultatsBiens.jsx   (IMMO-16, IMMO-17, mise en page)
 │   │   │   │   │   ├── ResumeBien.css   (mise en page)
@@ -78,12 +81,14 @@ immobilier/
 │   │   │   │   │   ├── DetailBienPage.jsx   (IMMO-16, IMMO-19, IMMO-20, mise en page, IMMO-15, formulaire)
 │   │   │   │   │   ├── ListeBiensPage.css   (IMMO-16, IMMO-17, mise en page)
 │   │   │   │   │   ├── ListeBiensPage.jsx   (IMMO-16, IMMO-17, IMMO-18, mise en page, IMMO-15)
-│   │   │   │   │   ├── NouveauBienPage.css   (IMMO-15, formulaire)
-│   │   │   │   │   └── NouveauBienPage.jsx   (IMMO-15, formulaire)
+│   │   │   │   │   ├── ModifierBienPage.jsx   (IMMO-16 ; /biens/:id/modifier)
+│   │   │   │   │   ├── NouveauBienPage.jsx   (IMMO-15, formulaire)
+│   │   │   │   │   └── PageFormulaireBien.css   (IMMO-15, IMMO-16 ; ancien NouveauBienPage.css)
 │   │   │   │   ├── agentsDemo.js   (IMMO-15, formulaire ; liste provisoire, remplacée par le service auth, IMMO-11)
 │   │   │   │   ├── formulaireBien.js   (IMMO-15, formulaire)
 │   │   │   │   ├── libelles.js   (IMMO-15, IMMO-16, IMMO-18, IMMO-19, IMMO-20, formulaire)
 │   │   │   │   ├── messagesErreur.js   (IMMO-19, IMMO-20)
+│   │   │   │   ├── modificationBien.js   (IMMO-16 ; valeurs de départ et champs changés)
 │   │   │   │   └── rechercheUrl.js   (IMMO-16, IMMO-17, mise en page, IMMO-15)
 │   │   │   ├── paiements/
 │   │   │   │   ├── api/
@@ -105,7 +110,9 @@ immobilier/
 │   │   │           └── MesVisitesPage.jsx   (IMMO-26, IMMO-28)
 │   │   ├── shared/
 │   │   │   ├── api/
-│   │   │   │   └── axios.js   (socle frontend)
+│   │   │   │   └── axios.js   (socle frontend, connexion de démo)
+│   │   │   ├── auth/
+│   │   │   │   └── jetonDemo.js   (connexion de démo provisoire, en attendant IMMO-8)
 │   │   │   ├── components/
 │   │   │   │   ├── CarteBien.jsx   (socle frontend)
 │   │   │   │   ├── Icone.jsx   (socle frontend, mise en page, IMMO-15)
@@ -115,7 +122,7 @@ immobilier/
 │   │   │   │   ├── Photo.jsx   (IMMO-19, photos de démo : image par défaut si la photo manque ou ne charge pas)
 │   │   │   │   └── Visuel.jsx   (socle frontend, IMMO-19, photos de démo)
 │   │   │   ├── context/
-│   │   │   │   └── AuthContext.jsx   (socle frontend)
+│   │   │   │   └── AuthContext.jsx   (socle frontend, connexion de démo)
 │   │   │   ├── styles/
 │   │   │   │   ├── base.css   (socle frontend, IMMO-19)
 │   │   │   │   ├── composants.css   (socle frontend, mise en page, IMMO-15, formulaire)
@@ -129,12 +136,14 @@ immobilier/
 │   │   │   └── leaflet.js   (socle frontend, IMMO-18, mise en page)
 │   │   ├── App.jsx   (socle frontend, IMMO-15, formulaire)
 │   │   └── main.jsx   (socle frontend)
-│   ├── .env.example   (socle frontend)
+│   ├── scripts/
+│   │   └── jeton-demo.mjs   (connexion de démo : « npm run jeton-demo »)
+│   ├── .env.example   (socle frontend, connexion de démo)
 │   ├── .gitignore   (IMMO-18, socle frontend)
 │   ├── .oxlintrc.json   (socle frontend)
 │   ├── index.html   (socle frontend)
 │   ├── package-lock.json   (IMMO-18, IMMO-19, IMMO-20)
-│   ├── package.json   (IMMO-18, IMMO-19, IMMO-20)
+│   ├── package.json   (IMMO-18, IMMO-19, IMMO-20, connexion de démo)
 │   └── vite.config.js   (socle frontend)
 ├── infra/
 │   ├── grafana/
@@ -856,6 +865,8 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 
 ### IMMO-16 — [biens] CRUD des annonces avec caractéristiques
 
+- Interface : `frontend/src/features/biens/pages/ModifierBienPage.jsx`, `components/FormulaireBien.jsx`, `components/ActionsBien.jsx`, `components/PageReserveeAgence.jsx`, `modificationBien.js`, `api/biensApi.js` (modifierBien, supprimerBien), `frontend/src/App.jsx` (route /biens/:id/modifier)
+- Connexion de démonstration (provisoire, à retirer avec IMMO-8) : `frontend/scripts/jeton-demo.mjs`, `frontend/src/shared/auth/jetonDemo.js`, `shared/context/AuthContext.jsx`, `shared/api/axios.js`
 - `services/biens/.env.example`
 - `services/biens/composer.json`
 - `services/biens/routes/api.php`

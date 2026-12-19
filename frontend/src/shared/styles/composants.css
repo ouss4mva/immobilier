@@ -94,6 +94,18 @@
   margin-left: auto;
 }
 
+/* Connexion de démonstration (développement) : rappelle sous quel rôle on navigue. */
+.badge-demo {
+  padding: 4px 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
 .avatar {
   display: grid;
   place-items: center;
