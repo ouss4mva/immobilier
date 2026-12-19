@@ -26,9 +26,5 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
-# Modèles 3D (IMMO-20) : jamais dans Git (trop lourds, licences à vérifier), sauf le petit modèle des tests.
-*.glb
-!/tests/fixtures/maison.glb
-
 # Photos de démonstration (IMMO-19, environ 92 Mo) : à récupérer, voir database/seeders/data/photos/README.md
 /database/seeders/data/photos/images/

@@ -67,18 +67,13 @@ class Bien extends Model
 
     public function medias(): HasMany
     {
-        return $this->hasMany(Media::class, 'bien_id')->orderBy('type')->orderBy('ordre');
+        return $this->hasMany(Media::class, 'bien_id')->orderBy('ordre');
     }
 
     /** Photo principale (IMMO-19) : la photo d'ordre 0, ou null si le bien n'a pas de photo. */
     public function photoPrincipale(): HasOne
     {
         return $this->hasOne(Media::class, 'bien_id')
-            ->ofMany(['ordre' => 'min', 'id' => 'min'], fn ($requete) => $requete->where('type', 'photo'));
-    }
-
-    public function modeles3d(): HasMany
-    {
-        return $this->hasMany(Modele3d::class, 'bien_id');
+            ->ofMany(['ordre' => 'min', 'id' => 'min']);
     }
 }

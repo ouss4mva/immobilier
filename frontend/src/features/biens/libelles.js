@@ -36,20 +36,3 @@ export const ETATS = {
   bon_etat: 'Bon état',
   a_renover: 'À rénover',
 }
-
-// Vues 3D (IMMO-20) : type et statut d'un modèle, licences proposées à l'agence.
-export const TYPES_MODELE = {
-  interieur: 'Vue intérieure',
-  exterieur: 'Vue extérieure',
-}
-
-export const STATUTS_MODELE = {
-  a_valider: 'En attente de publication',
-  publie: 'Publié',
-}
-
-export const LICENCES = {
-  CC0: 'CC0 (domaine public)',
-  'CC-BY': 'CC BY (citer l’auteur)',
-  propre: 'Modèle réalisé par l’agence',
-}

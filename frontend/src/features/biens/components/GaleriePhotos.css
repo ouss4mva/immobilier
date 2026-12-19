@@ -64,13 +64,6 @@
   object-fit: cover;
 }
 
-/* Crédit de la photo affichée (photos de démonstration) : discret, sous la galerie. */
-.galerie-credit {
-  margin: 0;
-  font-size: 0.8125rem;
-  color: var(--ink-3);
-}
-
 .galerie-vide {
   aspect-ratio: 16 / 9;
   max-height: min(60vh, 540px);
@@ -80,7 +73,7 @@
 
 /* Plein écran : fond noir, la photo occupe tout l'espace au-dessus des miniatures. */
 .galerie-plein-ecran {
-  grid-template-rows: 1fr auto auto;
+  grid-template-rows: 1fr auto;
   padding: 16px;
   background: #000000;
 }
@@ -96,8 +89,4 @@
 /* En plein écran, la photo entière : rien n'est recadré. */
 .galerie-plein-ecran .galerie-principale img {
   object-fit: contain;
-}
-
-.galerie-plein-ecran .galerie-credit {
-  color: #d0d4dc;
 }

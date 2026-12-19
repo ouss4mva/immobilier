@@ -13,7 +13,7 @@ use Tests\Concerns\CreeDesBiens;
 use Tests\TestCase;
 
 /**
- * Rôle : teste la galerie de photos et le plan 2D (envoi, limites, ordre, suppression, sécurité).
+ * Rôle : teste la galerie de photos (envoi, limites, ordre, suppression, sécurité).
  * Tickets Jira : IMMO-23, IMMO-19
  *
  * Les fichiers sont écrits sur un faux disque (Storage::fake) : rien n'est écrit dans storage/.
@@ -53,11 +53,11 @@ class MediaTest extends TestCase
         $this->assertSame([400, 267], $this->dimensions($media->cheminMiniature()));
     }
 
-    public function test_un_plan_png_est_accepte_et_reste_en_png(): void
+    public function test_une_photo_png_est_acceptee_et_reste_en_png(): void
     {
         $bien = $this->creerBien();
 
-        $this->envoyer($bien, UploadedFile::fake()->image('plan.png', 900, 700), 'plan_2d')->assertCreated();
+        $this->envoyer($bien, UploadedFile::fake()->image('salon.png', 900, 700))->assertCreated();
 
         $this->assertStringEndsWith('.png', Media::sole()->chemin);
     }
@@ -92,7 +92,7 @@ class MediaTest extends TestCase
 
         $this->envoyer($bien, UploadedFile::fake()->image('photo.jpg'), 'video')
             ->assertUnprocessable()
-            ->assertJsonPath('errors.type.0', 'Le type doit être « photo », « plan_2d » ou « photo_360 ».');
+            ->assertJsonPath('errors.type.0', 'Seules les photos sont acceptées (type « photo »).');
     }
 
     public function test_un_script_renomme_en_jpg_est_refuse(): void
@@ -122,21 +122,16 @@ class MediaTest extends TestCase
             ->assertJsonPath('errors.fichier.0', 'Le fichier dépasse 5 Mo.');
     }
 
-    public function test_un_bien_ne_depasse_pas_20_photos_ni_5_plans(): void
+    public function test_un_bien_ne_depasse_pas_20_photos(): void
     {
         $bien = $this->creerBien();
-        $this->creerMedias($bien, 'photo', 20);
-        $this->creerMedias($bien, 'plan_2d', 5);
+        $this->creerMedias($bien, 20);
 
         $this->envoyer($bien, UploadedFile::fake()->image('photo.jpg'))
             ->assertUnprocessable()
             ->assertJsonPath('errors.fichier.0', 'Ce bien a déjà 20 photos : c’est le maximum.');
 
-        $this->envoyer($bien, UploadedFile::fake()->image('plan.png'), 'plan_2d')
-            ->assertUnprocessable()
-            ->assertJsonPath('errors.fichier.0', 'Ce bien a déjà 5 plans : c’est le maximum.');
-
-        $this->assertSame(25, Media::count());
+        $this->assertSame(20, Media::count());
     }
 
     public function test_les_metadonnees_exif_et_la_position_gps_sont_supprimees(): void
@@ -158,26 +153,25 @@ class MediaTest extends TestCase
     public function test_le_nouvel_ordre_est_enregistre_et_la_premiere_photo_devient_principale(): void
     {
         $bien = $this->creerBien(['statut' => 'disponible']);
-        [$p1, $p2, $p3] = $this->creerMedias($bien, 'photo', 3);
-        [$plan] = $this->creerMedias($bien, 'plan_2d', 1);
+        [$p1, $p2, $p3] = $this->creerMedias($bien, 3);
 
-        $this->patchJson("/api/biens/{$bien->id}/medias/ordre", ['ids' => [$p3->id, $plan->id, $p1->id, $p2->id]], $this->entetesPour('agent', self::AGENCE))
+        $this->patchJson("/api/biens/{$bien->id}/medias/ordre", ['ids' => [$p3->id, $p1->id, $p2->id]], $this->entetesPour('agent', self::AGENCE))
             ->assertOk();
 
-        $this->assertSame([0, 1, 2, 0], [$p3->fresh()->ordre, $p1->fresh()->ordre, $p2->fresh()->ordre, $plan->fresh()->ordre]);
+        $this->assertSame([0, 1, 2], [$p3->fresh()->ordre, $p1->fresh()->ordre, $p2->fresh()->ordre]);
 
         $this->getJson("/api/biens/{$bien->id}")
             ->assertOk()
             ->assertJsonPath('data.photo_principale.id', $p3->id)
             ->assertJsonPath('data.photos.*.id', [$p3->id, $p1->id, $p2->id])
-            ->assertJsonPath('data.plans.0.id', $plan->id);
+            ->assertJsonMissingPath('data.plans');
     }
 
     public function test_l_ordre_refuse_une_liste_incomplete_ou_un_media_d_un_autre_bien(): void
     {
         $bien = $this->creerBien();
-        [$p1, $p2] = $this->creerMedias($bien, 'photo', 2);
-        [$etranger] = $this->creerMedias($this->creerBien(), 'photo', 1);
+        [$p1, $p2] = $this->creerMedias($bien, 2);
+        [$etranger] = $this->creerMedias($this->creerBien(), 1);
         $agence = $this->entetesPour('agent', self::AGENCE);
 
         $this->patchJson("/api/biens/{$bien->id}/medias/ordre", ['ids' => [$p2->id]], $agence)
@@ -217,7 +211,7 @@ class MediaTest extends TestCase
     {
         $bien = $this->creerBien();
         $autreBien = $this->creerBien();
-        [$media] = $this->creerMedias($autreBien, 'photo', 1);
+        [$media] = $this->creerMedias($autreBien, 1);
 
         $this->deleteJson("/api/biens/{$bien->id}/medias/{$media->id}", [], $this->entetesPour('agent', self::AGENCE))
             ->assertNotFound();
@@ -243,7 +237,7 @@ class MediaTest extends TestCase
     {
         $avecPhoto = $this->creerBien(['statut' => 'disponible']);
         $sansPhoto = $this->creerBien(['statut' => 'disponible']);
-        [$principale] = $this->creerMedias($avecPhoto, 'photo', 2);
+        [$principale] = $this->creerMedias($avecPhoto, 2);
 
         $this->getJson('/api/biens/recherche')
             ->assertOk()
@@ -282,11 +276,11 @@ class MediaTest extends TestCase
     }
 
     /** Lignes en base sans fichier : suffit pour tester limites et ordre. @return list<Media> */
-    private function creerMedias(Bien $bien, string $type, int $nombre): array
+    private function creerMedias(Bien $bien, int $nombre): array
     {
         return collect(range(0, $nombre - 1))
             ->map(fn (int $ordre) => $bien->medias()->create([
-                'type' => $type,
+                'type' => 'photo',
                 'chemin' => "biens/{$bien->id}/".Str::uuid().'.jpg',
                 'ordre' => $ordre,
             ]))

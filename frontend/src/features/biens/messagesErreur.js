@@ -1,5 +1,5 @@
 // Rôle : transforme une erreur de l'API en message lisible pour l'agence.
-// Tickets Jira : IMMO-19, IMMO-20
+// Ticket Jira : IMMO-19
 
 /** Message lisible pour une erreur de l'API (422 : tous les messages de validation, l'un après l'autre). */
 export function messageErreur(erreur) {

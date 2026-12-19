@@ -44,5 +44,5 @@ php artisan db:seed --class=PhotosDemoSeeder     # ou : php artisan migrate:fres
 ## Licence
 
 Photos de maisons en Californie, issues d'un jeu de données de recherche : **démonstration uniquement**, jamais
-en production. Le crédit (« Houses Dataset, Ahmed et Moustafa, 2016… ») est enregistré avec chaque photo et
-affiché sous l'image sur la fiche du bien.
+en production. Le crédit (« Houses Dataset, Ahmed et Moustafa, 2016… ») est enregistré avec chaque photo (colonne
+`credit` de la table medias, renvoyée par l'API) ; il n'est pas affiché sur la fiche du bien.

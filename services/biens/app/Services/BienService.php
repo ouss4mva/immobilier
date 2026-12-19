@@ -90,10 +90,10 @@ class BienService
         $bienId = $bien->id;
         $agentId = $bien->agent_id;
 
-        // Caractéristiques, localisation, médias et modèles 3D sont supprimés par la base (ON DELETE CASCADE).
+        // Caractéristiques, localisation et photos sont supprimées par la base (ON DELETE CASCADE).
         $bien->delete();
 
-        // La base ne connaît que les lignes : les fichiers des photos et plans sont effacés ici.
+        // La base ne connaît que les lignes : les fichiers des photos sont effacés ici.
         $this->medias->supprimerTousLesFichiers($bienId);
 
         BienSupprime::dispatch($bienId, $agentId);

@@ -13,8 +13,8 @@ use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\EncoderInterface;
 
 /**
- * Rôle : ré-encode une image envoyée (photo, plan, photo 360°) en une grande version et une miniature.
- * Tickets Jira : IMMO-19, IMMO-20
+ * Rôle : ré-encode une photo envoyée en une grande version et une miniature.
+ * Ticket Jira : IMMO-19
  *
  * L'image est décodée puis ré-encodée : le fichier produit ne contient plus rien du fichier d'origine
  * (ni métadonnées EXIF, dont la position GPS du téléphone, ni code caché). Le format est gardé.

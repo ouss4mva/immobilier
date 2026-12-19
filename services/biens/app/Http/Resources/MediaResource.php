@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Rôle : forme JSON d'une photo ou d'un plan 2D (contrat lu par le frontend).
+ * Rôle : forme JSON d'une photo (contrat lu par le frontend).
  * Ticket Jira : IMMO-19 (credit : photos de démonstration)
  *
  * url et miniature sont relatives au site (/api/biens/fichiers/…) : elles marchent derrière

@@ -9,9 +9,10 @@ L'application actuelle reste dans `Projet-devops/`, non modifiée.
 - Frontend : `frontend/src/features/<nom>/{pages,components,api}`. Le code commun à plusieurs features est dans `src/shared/` (`api/axios.js`, `context/AuthContext.jsx`, `components/`, `styles/`, `utils/`), repris de `Projet-devops/frontend` sans la session ni le CSRF de l’ancienne application ; une feature l’importe avec `../../../shared/…`.
 - Gateway : Traefik route `http://localhost:8088/api/<nom>` vers le service `<nom>`.
 - Un dossier sans fichier contient un `.gitkeep` qui explique à quoi il servira.
-- Service biens (IMMO-15 à IMMO-19 faits, IMMO-20 étape 1 faite) : application Laravel complète ; ses tests tournent sur MySQL 8 (base `biens_test`), car le schéma utilise un index spatial et `ST_Distance_Sphere`. Les photos (IMMO-19) demandent l’extension PHP GD (JPEG, PNG, WebP).
-- Envois de fichiers du service biens : PHP refuse par défaut tout fichier de plus de 2 Mo. `services/biens/php/uploads.ini` relève les limites (32 Mo par fichier, 34 Mo par requête, 512 Mo de mémoire pour décoder une grande photo) ; il faudra le copier dans l’image Docker (IMMO-22).
-- Fichiers des photos, plans, photos 360° et modèles 3D `.glb` (IMMO-19, IMMO-20) : disque Laravel `public` (`services/biens/storage/app/public/biens/<id>/`), servis par l’API sous `/api/biens/fichiers/…`. En Docker, ce dossier devra être un volume (IMMO-47), sinon les photos disparaissent à chaque reconstruction du conteneur.
+- La 3D et le plan 2D ont été abandonnés (IMMO-20 et le plan 2D d’IMMO-19 retirés, avec la photo 360°) : la fiche d’un bien n’a plus que sa galerie de photos.
+- Service biens (IMMO-15 à IMMO-19 faits) : application Laravel complète ; ses tests tournent sur MySQL 8 (base `biens_test`), car le schéma utilise un index spatial et `ST_Distance_Sphere`. Les photos (IMMO-19) demandent l’extension PHP GD (JPEG, PNG, WebP).
+- Envois de fichiers du service biens : PHP refuse par défaut tout fichier de plus de 2 Mo. `services/biens/php/uploads.ini` relève les limites (6 Mo par fichier pour les photos de 5 Mo, 8 Mo par requête, 256 Mo de mémoire pour décoder une photo de 25 mégapixels) ; il faudra le copier dans l’image Docker (IMMO-22).
+- Fichiers des photos (IMMO-19) : disque Laravel `public` (`services/biens/storage/app/public/biens/<id>/`), servis par l’API sous `/api/biens/fichiers/…`. En Docker, ce dossier devra être un volume (IMMO-47), sinon les photos disparaissent à chaque reconstruction du conteneur.
 - JWT entre services : le service auth signe en RS256 avec sa clé privée ; chaque service vérifie avec la clé publique (`AUTH_JWT_PUBLIC_KEY`). Claims attendus : `sub` (id utilisateur), `role` (client, agent, admin_agence, super_admin), `agence_id` (ou null), `exp`.
 - Commandes git de chaque branche, de sa création au pull : `gitcmd.md`.
 
@@ -19,8 +20,6 @@ L'application actuelle reste dans `Projet-devops/`, non modifiée.
 
 ```
 immobilier/
-├── docs/
-│   └── modeles-3d-demo.md   (IMMO-20)
 ├── frontend/
 │   ├── public/
 │   │   ├── favicon.svg   (socle frontend)
@@ -39,8 +38,7 @@ immobilier/
 │   │   │   │       └── ProfilPage.jsx   (IMMO-10, IMMO-12)
 │   │   │   ├── biens/
 │   │   │   │   ├── api/
-│   │   │   │   │   ├── biensApi.js   (IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21, IMMO-15, formulaire)
-│   │   │   │   │   └── modeles3d.js   (IMMO-20)
+│   │   │   │   │   └── biensApi.js   (IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21, IMMO-15, formulaire)
 │   │   │   │   ├── components/
 │   │   │   │   │   ├── CarteAnnonce.css   (IMMO-16, IMMO-17, IMMO-19, mise en page)
 │   │   │   │   │   ├── CarteAnnonce.jsx   (IMMO-16, IMMO-17, IMMO-19, mise en page, IMMO-15)
@@ -55,34 +53,20 @@ immobilier/
 │   │   │   │   │   ├── FiltresBiens.css   (IMMO-16, IMMO-17, mise en page, IMMO-15)
 │   │   │   │   │   ├── FiltresBiens.jsx   (IMMO-17, mise en page, IMMO-15)
 │   │   │   │   │   ├── FormulaireBien.css   (IMMO-15, formulaire)
-│   │   │   │   │   ├── FormulaireModele3D.css   (IMMO-20)
-│   │   │   │   │   ├── FormulaireModele3D.jsx   (IMMO-20)
 │   │   │   │   │   ├── GaleriePhotos.css   (IMMO-19, mise en page, IMMO-19, photos de démo)
-│   │   │   │   │   ├── GaleriePhotos.jsx   (IMMO-19, IMMO-19, photos de démo : crédit sous l'image)
+│   │   │   │   │   ├── GaleriePhotos.jsx   (IMMO-19)
 │   │   │   │   │   ├── GestionMedias.css   (IMMO-19)
 │   │   │   │   │   ├── GestionMedias.jsx   (IMMO-19, IMMO-20)
-│   │   │   │   │   ├── GestionModeles3D.css   (IMMO-20)
-│   │   │   │   │   ├── GestionModeles3D.jsx   (IMMO-20)
-│   │   │   │   │   ├── GestionPhoto360.jsx   (IMMO-20)
 │   │   │   │   │   ├── InfosBien.css   (IMMO-16, IMMO-20, mise en page)
 │   │   │   │   │   ├── InfosBien.jsx   (IMMO-16, IMMO-20, mise en page, IMMO-15)
-│   │   │   │   │   ├── ListeModeles3D.jsx   (IMMO-20)
 │   │   │   │   │   ├── LocalisationBien.css   (mise en page)
 │   │   │   │   │   ├── LocalisationBien.jsx   (mise en page)
-│   │   │   │   │   ├── Panorama360.css   (IMMO-20)
-│   │   │   │   │   ├── Panorama360.jsx   (IMMO-20)
-│   │   │   │   │   ├── Plan2D.css   (IMMO-19)
-│   │   │   │   │   ├── Plan2D.jsx   (IMMO-19)
 │   │   │   │   │   ├── ResultatsBiens.jsx   (IMMO-16, IMMO-17, mise en page)
 │   │   │   │   │   ├── ResumeBien.css   (mise en page)
 │   │   │   │   │   ├── ResumeBien.jsx   (mise en page, IMMO-15)
 │   │   │   │   │   ├── SectionAnnonce.jsx   (IMMO-15, formulaire)
 │   │   │   │   │   ├── SectionCaracteristiques.jsx   (IMMO-15, formulaire)
-│   │   │   │   │   ├── SectionLocalisation.jsx   (IMMO-15, formulaire)
-│   │   │   │   │   ├── Visionneuse3D.css   (IMMO-20)
-│   │   │   │   │   ├── Visionneuse3D.jsx   (IMMO-20)
-│   │   │   │   │   ├── VuesDuBien.css   (IMMO-20, mise en page)
-│   │   │   │   │   └── VuesDuBien.jsx   (IMMO-20, mise en page)
+│   │   │   │   │   └── SectionLocalisation.jsx   (IMMO-15, formulaire)
 │   │   │   │   ├── pages/
 │   │   │   │   │   ├── DetailBienPage.css   (IMMO-19, IMMO-20, mise en page)
 │   │   │   │   │   ├── DetailBienPage.jsx   (IMMO-16, IMMO-19, IMMO-20, mise en page, IMMO-15, formulaire)
@@ -234,18 +218,15 @@ immobilier/
 │   │   │   ├── Events/
 │   │   │   │   ├── BienCree.php   (IMMO-16)
 │   │   │   │   ├── BienModifie.php   (IMMO-16, IMMO-15)
-│   │   │   │   ├── BienSupprime.php   (IMMO-16, IMMO-15)
-│   │   │   │   └── Modele3dConverti.php   (IMMO-20)
+│   │   │   │   └── BienSupprime.php   (IMMO-16, IMMO-15)
 │   │   │   ├── Http/
 │   │   │   │   ├── Controllers/
 │   │   │   │   │   ├── BienController.php   (IMMO-16, IMMO-19)
 │   │   │   │   │   ├── Controller.php   (IMMO-2)
 │   │   │   │   │   ├── DescriptionController.php   (IMMO-21)
 │   │   │   │   │   ├── MediaController.php   (IMMO-19, IMMO-20)
-│   │   │   │   │   ├── Modele3dController.php   (IMMO-20)
 │   │   │   │   │   └── RechercheBienController.php   (IMMO-17, IMMO-18, IMMO-19)
 │   │   │   │   ├── Requests/
-│   │   │   │   │   ├── AjouterModele3dRequest.php   (IMMO-20)
 │   │   │   │   │   ├── AutourDeMoiRequest.php   (IMMO-18)
 │   │   │   │   │   ├── CreerBienRequest.php   (IMMO-16, IMMO-15)
 │   │   │   │   │   ├── GenererDescriptionRequest.php   (IMMO-21)
@@ -257,8 +238,7 @@ immobilier/
 │   │   │   │   │   └── TeleverserMediaRequest.php   (IMMO-19, IMMO-20)
 │   │   │   │   └── Resources/
 │   │   │   │       ├── BienResource.php   (IMMO-15, IMMO-16, IMMO-18, IMMO-19, IMMO-20)
-│   │   │   │       ├── MediaResource.php   (IMMO-19, IMMO-19, photos de démo)
-│   │   │   │       └── Modele3dResource.php   (IMMO-20)
+│   │   │   │       └── MediaResource.php   (IMMO-19, IMMO-19, photos de démo)
 │   │   │   ├── Jobs/
 │   │   │   │   └── .gitkeep   (IMMO-2)
 │   │   │   ├── Listeners/
@@ -267,8 +247,7 @@ immobilier/
 │   │   │   │   ├── Bien.php   (IMMO-15, IMMO-16, IMMO-19)
 │   │   │   │   ├── Caracteristique.php   (IMMO-15, IMMO-16)
 │   │   │   │   ├── Localisation.php   (IMMO-15, IMMO-18)
-│   │   │   │   ├── Media.php   (IMMO-15, IMMO-19, IMMO-20, IMMO-19, photos de démo)
-│   │   │   │   └── Modele3d.php   (IMMO-15, IMMO-20)
+│   │   │   │   └── Media.php   (IMMO-15, IMMO-19, IMMO-20, IMMO-19, photos de démo)
 │   │   │   ├── Policies/
 │   │   │   │   └── BienPolicy.php   (IMMO-16, IMMO-15)
 │   │   │   ├── Providers/
@@ -276,12 +255,10 @@ immobilier/
 │   │   │   └── Services/
 │   │   │       ├── AutourDeMoiService.php   (IMMO-18)
 │   │   │       ├── BienService.php   (IMMO-16, IMMO-19, IMMO-15)
-│   │   │       ├── Conversion3dService.php   (IMMO-20)
 │   │   │       ├── DescriptionIaService.php   (IMMO-21)
 │   │   │       ├── EncodageImageService.php   (IMMO-19, IMMO-20)
 │   │   │       ├── FiltreBienService.php   (IMMO-17)
 │   │   │       ├── MediaService.php   (IMMO-19, IMMO-20, IMMO-19, photos de démo)
-│   │   │       ├── Modele3dService.php   (IMMO-20)
 │   │   │       └── VerificationJwtService.php   (IMMO-16, IMMO-8)
 │   │   ├── bootstrap/
 │   │   │   ├── cache/
@@ -291,8 +268,7 @@ immobilier/
 │   │   ├── config/
 │   │   │   ├── auth.php   (IMMO-16)
 │   │   │   ├── jwt.php   (IMMO-16, IMMO-8)
-│   │   │   ├── medias.php   (IMMO-19, IMMO-20, IMMO-19, photos de démo : PHOTOS_LIMIT)
-│   │   │   └── modeles3d.php   (IMMO-20)
+│   │   │   └── medias.php   (IMMO-19, IMMO-20, IMMO-19, photos de démo : PHOTOS_LIMIT)
 │   │   ├── database/
 │   │   │   ├── data/
 │   │   │   │   ├── biens_demo_maroc.csv   (IMMO-15 ; 1 800 biens de démonstration, copié tel quel)
@@ -307,7 +283,8 @@ immobilier/
 │   │   │   │   ├── 2026_12_19_000013_add_origine_to_biens_table.php   (IMMO-15)
 │   │   │   │   ├── 2026_12_19_000014_add_attributs_demo_to_caracteristiques_table.php   (IMMO-15)
 │   │   │   │   ├── 2026_12_19_000015_drop_agence_id_from_biens_table.php   (IMMO-15 ; une seule agence)
-│   │   │   │   └── 2026_12_19_000016_add_credit_to_medias_table.php   (IMMO-19, photos de démo)
+│   │   │   │   ├── 2026_12_19_000016_add_credit_to_medias_table.php   (IMMO-19, photos de démo)
+│   │   │   │   └── 2026_12_19_000017_retirer_3d_plan_et_photo_360.php   (retrait de la 3D, du plan 2D et de la photo 360°)
 │   │   │   └── seeders/
 │   │   │       ├── data/
 │   │   │       │   └── photos/
@@ -318,7 +295,6 @@ immobilier/
 │   │   │       ├── BiensDemoMarocSeeder.php   (IMMO-15)
 │   │   │       ├── DatabaseSeeder.php   (IMMO-15, IMMO-19)
 │   │   │       ├── LigneBienDemo.php   (IMMO-15)
-│   │   │       ├── Modele3dDemoSeeder.php   (IMMO-20)
 │   │   │       └── PhotosDemoSeeder.php   (IMMO-19, photos de démo ; remplace MediasDemoSeeder, supprimé)
 │   │   ├── php/
 │   │   │   └── uploads.ini   (IMMO-20, IMMO-22)
@@ -350,8 +326,7 @@ immobilier/
 │   │   │       └── .gitignore   (IMMO-2)
 │   │   ├── tests/
 │   │   │   ├── Concerns/
-│   │   │   │   ├── CreeDesBiens.php   (IMMO-23, IMMO-16, IMMO-17, IMMO-15)
-│   │   │   │   └── EnvoieDesModeles3d.php   (IMMO-20)
+│   │   │   │   └── CreeDesBiens.php   (IMMO-23, IMMO-16, IMMO-17, IMMO-15)
 │   │   │   ├── Feature/
 │   │   │   │   ├── AgentResponsableTest.php   (IMMO-15, IMMO-23)
 │   │   │   │   ├── AttributsBienTest.php   (IMMO-15, IMMO-23)
@@ -361,14 +336,10 @@ immobilier/
 │   │   │   │   ├── BienTest.php   (IMMO-23, IMMO-16, IMMO-15)
 │   │   │   │   ├── DescriptionTest.php   (IMMO-23, IMMO-21)
 │   │   │   │   ├── LigneBienDemoTest.php   (IMMO-15, IMMO-23)
+│   │   │   │   ├── MediaRefusTest.php   (IMMO-19 ; plan, photo 360° et fichier 3D refusés)
 │   │   │   │   ├── MediaTest.php   (IMMO-23, IMMO-19, IMMO-20)
-│   │   │   │   ├── Modele3dPublicationTest.php   (IMMO-20)
-│   │   │   │   ├── Modele3dTest.php   (IMMO-23, IMMO-20)
-│   │   │   │   ├── Photo360Test.php   (IMMO-20)
 │   │   │   │   ├── PhotosDemoSeederTest.php   (IMMO-19, photos de démo, IMMO-23)
 │   │   │   │   └── RechercheBienTest.php   (IMMO-23, IMMO-17, IMMO-18, IMMO-15)
-│   │   │   ├── fixtures/
-│   │   │   │   └── maison.glb   (IMMO-20 ; seul .glb suivi par Git, 2,5 Ko)
 │   │   │   └── TestCase.php   (IMMO-23, IMMO-16)
 │   │   ├── .editorconfig   (IMMO-2)
 │   │   ├── .env.example   (IMMO-15, IMMO-49, IMMO-16)
@@ -570,13 +541,12 @@ Les chemins backend sont relatifs à `services/<service>/` (dossiers standard ci
 | Biens de démonstration (1 800, CSV ; sans agent responsable, relançable sans doublon) | IMMO-15 | biens | — | — | — | — (DatabaseSeeder → BiensDemoMarocSeeder + LigneBienDemo ; fichier database/data/biens_demo_maroc.csv, colonnes dans LISEZMOI.md) | — | Bien, Caracteristique, Localisation | add_origine_to_biens, add_attributs_demo_to_caracteristiques, drop_agence_id_from_biens | LigneBienDemoTest, BiensDemoMarocSeederTest |
 | Ajouter un bien (mêmes attributs que le CSV ; agent responsable : l’agent connecté, ou celui choisi par l’admin) | IMMO-15 | biens | NouveauBienPage.jsx (/biens/nouveau, lien « Ajouter un bien » de Navbar.jsx) : SectionAnnonce, SectionCaracteristiques, SectionLocalisation (ChoixPosition), ChampSaisie ; formulaireBien.js, agentsDemo.js (provisoire, IMMO-11), shared/utils/roles.js | biensApi.js (creerBien) | routes/api.php (POST/PATCH /api/biens) | BienController + CreerBienRequest, ModifierBienRequest (règles partagées : ReglesCaracteristiques ; messages : MessagesBienEnFrancais) | BienService (agentResponsable, référence AG-00001, source agence) | Bien, Caracteristique | add_origine_to_biens, add_attributs_demo_to_caracteristiques, drop_agence_id_from_biens | AttributsBienTest, AgentResponsableTest |
 | Annonces (CRUD) | IMMO-16 | biens | ListeBiensPage.jsx, DetailBienPage.jsx | biensApi.js | routes/api.php | BienController + CreerBienRequest, ModifierBienRequest (droits : BienPolicy ; JSON : BienResource) | BienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | BienTest |
-| Mise en page de la liste et de la fiche (sans ticket) | — | biens | ListeBiensPage.jsx (filtres en haut, ResultatsBiens à gauche, carte à droite ; bouton Liste / Carte sur écran étroit, useEcranLarge.js), DetailBienPage.jsx (EnteteBien, GaleriePhotos, ResumeBien à droite, InfosBien, VuesDuBien, LocalisationBien) ; largeur commune : --largeur dans shared/styles/tokens.css | biensApi.js | — | — | — | — | — | — |
+| Mise en page de la liste et de la fiche (sans ticket) | — | biens | ListeBiensPage.jsx (filtres en haut, ResultatsBiens à gauche, carte à droite ; bouton Liste / Carte sur écran étroit, useEcranLarge.js), DetailBienPage.jsx (EnteteBien, GaleriePhotos, ResumeBien à droite, InfosBien, LocalisationBien) ; largeur commune : --largeur dans shared/styles/tokens.css | biensApi.js | — | — | — | — | — | — |
 | Vérification du JWT dans biens | IMMO-16 (émis par IMMO-8) | biens | — | — | routes/api.php (middleware auth:jwt) | — (AuthJwtServiceProvider, config/jwt.php, config/auth.php) | VerificationJwtService | UtilisateurJwt (app/Auth, pas de table) | — | BienTest |
 | Filtres de recherche (prix : une seule transaction, IMMO-15) | IMMO-17 | biens | ListeBiensPage.jsx + FiltresBiens.jsx (ChampFiltre.jsx, champsFiltres.js), CarteAnnonce.jsx | biensApi.js | routes/api.php (GET /api/biens/recherche) | RechercheBienController + RechercheBienRequest (JSON : BienResource) | FiltreBienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | RechercheBienTest |
 | Carte / autour de moi | IMMO-18 | biens | ListeBiensPage.jsx + CarteInteractive.jsx | biensApi.js | routes/api.php (GET /api/biens/autour-de-moi, GET /api/biens/carte) | RechercheBienController + AutourDeMoiRequest, RechercheBienRequest (JSON : BienResource avec distance_km) | AutourDeMoiService, FiltreBienService | Bien, Localisation | create_localisations (index spatial sur position) | AutourDeMoiTest |
-| Galerie photos / plan 2D | IMMO-19 | biens | DetailBienPage.jsx + GaleriePhotos.jsx (crédit sous l'image), Plan2D.jsx, GestionMedias.jsx ; photo principale : CarteAnnonce.jsx, CarteInteractive.jsx ; sans photo ou image cassée : shared/components/Photo.jsx → Visuel.jsx | biensApi.js | routes/api.php | MediaController + TeleverserMediaRequest, OrdonnerMediasRequest (JSON : MediaResource, BienResource) | MediaService | Media, Bien (photoPrincipale) | create_medias, add_credit_to_medias | MediaTest |
-| Photos de démonstration (5 672 photos, 1 649 biens ; terrains et bureau sans photo) | IMMO-19 | biens | GaleriePhotos.jsx (crédit), CarteAnnonce.jsx, CarteInteractive.jsx | biensApi.js | — | — (DatabaseSeeder → PhotosDemoSeeder ; database/seeders/data/photos/, images/ hors Git : README.md ; PHOTOS_LIMIT dans .env) | MediaService | Media (credit) | add_credit_to_medias | PhotosDemoSeederTest |
-| Vues 3D, photo 360° et crédit de l’auteur | IMMO-20 | biens | DetailBienPage.jsx + VuesDuBien.jsx, Visionneuse3D.jsx, Panorama360.jsx ; agence : GestionModeles3D.jsx (ListeModeles3D, FormulaireModele3D, GestionPhoto360) | api/modeles3d.js | routes/api.php | Modele3dController + AjouterModele3dRequest (JSON : Modele3dResource) ; photo 360° : MediaController + TeleverserMediaRequest | Modele3dService ; photo 360° : MediaService, EncodageImageService | Modele3d, Media | create_modeles_3d, add_credits_to_modeles_3d, create_medias | Modele3dTest, Modele3dPublicationTest, Photo360Test |
+| Galerie photos | IMMO-19 | biens | DetailBienPage.jsx + GaleriePhotos.jsx, GestionMedias.jsx ; photo principale : CarteAnnonce.jsx, CarteInteractive.jsx ; sans photo ou image cassée : shared/components/Photo.jsx → Visuel.jsx | biensApi.js | routes/api.php | MediaController + TeleverserMediaRequest, OrdonnerMediasRequest (JSON : MediaResource, BienResource) | MediaService | Media, Bien (photoPrincipale) | create_medias, add_credit_to_medias, retirer_3d_plan_et_photo_360 | MediaTest, MediaRefusTest |
+| Photos de démonstration (5 672 photos, 1 649 biens ; terrains et bureau sans photo) | IMMO-19 | biens | GaleriePhotos.jsx, CarteAnnonce.jsx, CarteInteractive.jsx | biensApi.js | — | — (DatabaseSeeder → PhotosDemoSeeder ; database/seeders/data/photos/, images/ hors Git : README.md ; PHOTOS_LIMIT dans .env) | MediaService | Media (credit) | add_credit_to_medias | PhotosDemoSeederTest |
 | Description automatique (Ollama) | IMMO-21 | biens | — (formulaire agence à créer) | biensApi.js | routes/api.php | DescriptionController + GenererDescriptionRequest | DescriptionIaService | Bien | create_biens | DescriptionTest |
 | Créneaux des agents | IMMO-25 | visites | CalendrierAgencePage.jsx + ChoixCreneau.jsx | visitesApi.js | routes/api.php | CreneauController + CreerCreneauRequest, ModifierCreneauRequest | — | Creneau | create_creneaux | CreneauTest |
 | Réserver / confirmer / annuler / reporter | IMMO-26 | visites | MesVisitesPage.jsx + ChoixCreneau.jsx | visitesApi.js | routes/api.php | VisiteController + ReserverVisiteRequest, ReporterVisiteRequest, AnnulerVisiteRequest (droits : VisitePolicy) | ReservationVisiteService | Visite, HistoriqueVisite | create_visites, create_historiques_visites | VisiteTest |
@@ -610,10 +580,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 | Annonce non enregistrée | biens : CreerBienRequest / ModifierBienRequest | BienController, BienPolicy | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Les filtres ne renvoient rien | biens : FiltreBienService | RechercheBienRequest, features/biens/components/FiltresBiens.jsx | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Carte vide / « autour de moi » faux | features/biens/components/CarteInteractive.jsx | biens : AutourDeMoiService, Localisation | `docker compose -f docker-compose.microservices.yml logs -f biens` |
-| Photos ou plan 2D absents | features/biens/components/GaleriePhotos.jsx, Plan2D.jsx | biens : MediaController, Media | `docker compose -f docker-compose.microservices.yml logs -f biens` |
-| Bouton « Voir en 3D » ou « Vue extérieure » absent | features/biens/components/VuesDuBien.jsx (bouton seulement si un modèle est publié, ou une photo 360° pour l’extérieur) | biens : Modele3dService::lister (un visiteur ne voit que les modèles publiés), GET /api/biens/{id}/modeles-3d | `docker compose -f docker-compose.microservices.yml logs -f biens` |
-| Vue 3D ou 360° qui ne se charge pas | features/biens/components/Visionneuse3D.jsx, Panorama360.jsx (console du navigateur) | biens : MediaController::fichier (type model/gltf-binary) ; un .glb compressé Draco ou KTX2 appelle un CDN Google (seul Meshopt est inclus) | `docker compose -f docker-compose.microservices.yml logs -f biens` |
-| Modèle 3D ou photo 360° refusé à l’envoi | biens : AjouterModele3dRequest (octets « glTF », 30 Mo, crédit), TeleverserMediaRequest (360° : JPEG, 15 Mo, largeur = 2 × hauteur) | php/uploads.ini (erreur 413 ou fichier vide : limite PHP), config/modeles3d.php, config/medias.php | `docker compose -f docker-compose.microservices.yml logs -f biens` |
+| Photos absentes | features/biens/components/GaleriePhotos.jsx | biens : MediaController, Media | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Description automatique vide | biens : DescriptionIaService | DescriptionController, OLLAMA_URL | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Impossible de réserver une visite | visites : ReserverVisiteRequest | ReservationVisiteService, VisitePolicy, Creneau | `docker compose -f docker-compose.microservices.yml logs -f visites` |
 | Calendrier agence incomplet | features/visites/pages/CalendrierAgencePage.jsx | visites : VisiteController, CalendrierVisitesRequest | `docker compose -f docker-compose.microservices.yml logs -f visites` |
@@ -818,7 +785,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/app/Models/Caracteristique.php`
 - `services/biens/app/Models/Localisation.php`
 - `services/biens/app/Models/Media.php`
-- `services/biens/app/Models/Modele3d.php`
+- `services/biens/app/Models/Modele3d.php` (supprimé : 3D abandonnée)
 - `services/biens/database/migrations/2026_12_17_000007_create_biens_table.php`
 - `services/biens/database/migrations/2026_12_17_000008_create_caracteristiques_table.php`
 - `services/biens/database/migrations/2026_12_17_000009_create_localisations_table.php`
@@ -936,7 +903,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/routes/api.php`
 - `services/biens/database/seeders/MediasDemoSeeder.php` (supprimé : remplacé par PhotosDemoSeeder)
 - Photos de démonstration : `services/biens/database/seeders/PhotosDemoSeeder.php`, `database/seeders/data/photos/` (`photos_biens_demo_maroc.csv`, `construire_images.py`, `README.md` ; `images/` hors Git, ignoré par `services/biens/.gitignore`), `database/migrations/2026_12_19_000016_add_credit_to_medias_table.php`, `app/Models/Media.php`, `app/Http/Resources/MediaResource.php`, `app/Services/MediaService.php` (crédit), `config/medias.php` et `.env.example` (PHOTOS_LIMIT), `DatabaseSeeder.php`, `tests/Feature/PhotosDemoSeederTest.php`
-- `frontend/src/shared/components/Photo.jsx` (jamais d'image cassée), `Visuel.jsx` (icône selon le type), `frontend/src/features/biens/components/GaleriePhotos.jsx` et `GaleriePhotos.css` (crédit), `CarteAnnonce.jsx`, `CarteInteractive.jsx`, `pages/DetailBienPage.jsx`
+- `frontend/src/shared/components/Photo.jsx` (jamais d'image cassée), `Visuel.jsx` (icône selon le type), `frontend/src/features/biens/components/GaleriePhotos.jsx` et `GaleriePhotos.css`, `CarteAnnonce.jsx`, `CarteInteractive.jsx`, `pages/DetailBienPage.jsx`
 - `services/biens/composer.json`, `services/biens/composer.lock` (intervention/image)
 - `services/biens/tests/Feature/AutourDeMoiTest.php` (champ miniature de la carte)
 - `services/biens/database/migrations/2026_12_17_000010_create_medias_table.php`
@@ -945,8 +912,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `frontend/src/features/biens/pages/DetailBienPage.css`
 - `frontend/src/features/biens/components/GaleriePhotos.jsx`
 - `frontend/src/features/biens/components/GaleriePhotos.css`
-- `frontend/src/features/biens/components/Plan2D.jsx`
-- `frontend/src/features/biens/components/Plan2D.css`
+- `frontend/src/features/biens/components/Plan2D.jsx`, `Plan2D.css` (supprimés : plan 2D abandonné)
 - `frontend/src/features/biens/components/GestionMedias.jsx` (visible pour les agents et admins de l’agence, donc après IMMO-8)
 - `frontend/src/features/biens/components/GestionMedias.css`
 - `frontend/src/features/biens/components/CarteAnnonce.jsx` (photo principale)
@@ -956,55 +922,16 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `frontend/src/shared/styles/base.css` (boutons radio exclus du style des champs texte)
 - `frontend/package.json` (swiper)
 
-### IMMO-20 — [biens] Vue 3D intérieure et vue extérieure
+### IMMO-20 — [biens] Vue 3D intérieure et vue extérieure (abandonné)
 
-Étape 1 faite : modèles .glb envoyés et publiés par l’agence (un seul publié par type et par bien), photo 360° (une par bien), crédit de l’auteur (CC0, CC-BY ou propre).
+La 3D et le plan 2D ont été abandonnés. Modèles 3D, photo 360° et plan 2D (IMMO-19) sont retirés : seule la galerie de photos reste.
 
-- `services/biens/app/Http/Controllers/Modele3dController.php`
-- `services/biens/app/Http/Controllers/MediaController.php` (.glb servis en model/gltf-binary)
-- `services/biens/app/Http/Requests/AjouterModele3dRequest.php`
-- `services/biens/app/Http/Requests/TeleverserMediaRequest.php` (photo 360°)
-- `services/biens/app/Http/Requests/OrdonnerMediasRequest.php` (la photo 360° reste hors de la galerie)
-- `services/biens/app/Http/Resources/Modele3dResource.php`
-- `services/biens/app/Http/Resources/BienResource.php` (champ photo_360)
-- `services/biens/app/Services/Modele3dService.php`
-- `services/biens/app/Services/MediaService.php` (une seule photo 360° par bien)
-- `services/biens/app/Services/EncodageImageService.php` (ré-encodage sorti de MediaService)
-- `services/biens/app/Services/Conversion3dService.php` (squelette, pas encore utilisé)
-- `services/biens/app/Models/Modele3d.php`
-- `services/biens/app/Models/Media.php`
-- `services/biens/app/Events/Modele3dConverti.php` (squelette, pas encore utilisé)
-- `services/biens/config/modeles3d.php`
-- `services/biens/config/medias.php` (limites de la photo 360°)
-- `services/biens/routes/api.php`
-- `services/biens/php/uploads.ini` (limites PHP des envois)
-- `services/biens/phpunit.xml` (mémoire des tests)
-- `services/biens/.gitignore` (*.glb ignorés, sauf le fichier de test)
-- `services/biens/database/migrations/2026_12_17_000011_create_modeles_3d_table.php`
-- `services/biens/database/migrations/2026_12_19_000012_add_credits_to_modeles_3d_table.php`
-- `services/biens/database/seeders/Modele3dDemoSeeder.php` (lit storage/app/demo-3d/*.glb et credits.json)
-- `services/biens/tests/Concerns/EnvoieDesModeles3d.php`
-- `services/biens/tests/Feature/Modele3dTest.php`
-- `services/biens/tests/Feature/Modele3dPublicationTest.php`
-- `services/biens/tests/Feature/Photo360Test.php`
-- `services/biens/tests/Feature/BaseBiensTest.php`, `MediaTest.php` (adaptés)
-- `services/biens/tests/fixtures/maison.glb`
-- `frontend/src/features/biens/pages/DetailBienPage.jsx`
-- `frontend/src/features/biens/pages/DetailBienPage.css`
-- `frontend/src/features/biens/components/InfosBien.jsx`, `InfosBien.css` (sortis de DetailBienPage)
-- `frontend/src/features/biens/components/VuesDuBien.jsx`, `VuesDuBien.css`
-- `frontend/src/features/biens/components/Visionneuse3D.jsx`, `Visionneuse3D.css`
-- `frontend/src/features/biens/components/Panorama360.jsx`, `Panorama360.css`
-- `frontend/src/features/biens/components/GestionModeles3D.jsx`, `GestionModeles3D.css` (visible pour les agents et admins de l’agence, donc après IMMO-8)
-- `frontend/src/features/biens/components/ListeModeles3D.jsx`
-- `frontend/src/features/biens/components/FormulaireModele3D.jsx`, `FormulaireModele3D.css`
-- `frontend/src/features/biens/components/GestionPhoto360.jsx`
-- `frontend/src/features/biens/components/GestionMedias.jsx` (messages d’erreur partagés)
-- `frontend/src/features/biens/api/modeles3d.js`
-- `frontend/src/features/biens/messagesErreur.js`
-- `frontend/src/features/biens/libelles.js`
-- `frontend/package.json`, `frontend/package-lock.json` (@google/model-viewer, pannellum)
-- `docs/modeles-3d-demo.md`
+- `services/biens/database/migrations/2026_12_19_000017_retirer_3d_plan_et_photo_360.php` (efface les plans, photos 360° et modèles, limite medias.type à photo, supprime la table des modèles ; annulable)
+- Supprimés : `Modele3dController`, `AjouterModele3dRequest`, `Modele3dResource`, `Modele3dService`, `Conversion3dService`, `Modele3d`, `Modele3dConverti`, `config/modeles3d.php`, `Modele3dDemoSeeder`, leurs tests et le fichier de test, `docs/`
+- Supprimés côté interface : `VuesDuBien`, `Visionneuse3D`, `Panorama360`, `GestionModeles3D`, `ListeModeles3D`, `FormulaireModele3D`, `GestionPhoto360`, `Plan2D`, `api/modeles3d.js` ; dépendances npm retirées
+- Photos seulement : `TeleverserMediaRequest` (plan ou fichier 3D : erreur 422), `MediaService`, `Media`, `config/medias.php`, `OrdonnerMediasRequest`, `BienResource`, `MediaController`, `routes/api.php`, `Bien.php`, `GestionMedias.jsx`, `DetailBienPage.jsx`, `biensApi.js`, `libelles.js`
+- `services/biens/php/uploads.ini`, `phpunit.xml` (limites ramenées aux photos), `services/biens/.gitignore`
+- `services/biens/tests/Feature/MediaRefusTest.php`, `MediaTest.php`, `BaseBiensTest.php`
 
 ### IMMO-21 — [biens] Description automatique avec Ollama
 
@@ -1016,7 +943,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 
 ### IMMO-22 — [biens] Dockerfile du service
 
-- `services/biens/Dockerfile` (à prévoir : extension PHP GD avec JPEG, PNG et WebP, pour les photos d’IMMO-19 ; copie de `php/uploads.ini` dans `/usr/local/etc/php/conf.d/`, pour les envois d’IMMO-19 et IMMO-20)
+- `services/biens/Dockerfile` (à prévoir : extension PHP GD avec JPEG, PNG et WebP, pour les photos d’IMMO-19 ; copie de `php/uploads.ini` dans `/usr/local/etc/php/conf.d/`, pour les envois de photos d’IMMO-19)
 
 ### IMMO-23 — [biens] Tests du service
 
@@ -1024,7 +951,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/tests/Feature/BienTest.php`
 - `services/biens/tests/Feature/RechercheBienTest.php`
 - `services/biens/tests/Feature/MediaTest.php`
-- `services/biens/tests/Feature/Modele3dTest.php`
+- `services/biens/tests/Feature/MediaRefusTest.php`
 - `services/biens/tests/Feature/DescriptionTest.php`
 - `services/biens/phpunit.xml`
 - `services/biens/tests/Feature/BaseBiensTest.php`

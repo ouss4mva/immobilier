@@ -54,7 +54,7 @@ class BienController extends Controller
     {
         abort_if(Gate::denies('voir', $bien), Response::HTTP_NOT_FOUND);
 
-        // La fiche renvoie aussi toutes les photos et tous les plans (IMMO-19).
+        // La fiche renvoie aussi toutes les photos (IMMO-19).
         return new BienResource($bien->load([...self::RELATIONS, 'medias']));
     }
 
