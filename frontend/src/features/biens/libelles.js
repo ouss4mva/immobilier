@@ -13,6 +13,23 @@ export const UNITES_PRIX = {
   location_courte: ' / nuit',
 }
 
+// Type de bien (valeurs de l'API, Bien::TYPES) → texte affiché dans le formulaire de création.
+export const TYPES_BIEN = {
+  appartement: 'Appartement',
+  villa: 'Villa',
+  maison: 'Maison',
+  riad: 'Riad',
+  studio: 'Studio',
+  duplex: 'Duplex',
+  terrain: 'Terrain',
+  bureau: 'Bureau',
+  local_commercial: 'Local commercial',
+}
+
+// Âge du bâtiment, comme dans les biens de démonstration (Caracteristique::ANCIENNETES).
+// Apostrophe droite : l'API compare le texte exact.
+export const ANCIENNETES = ["Moins d'un an", '1-5 ans', '5-10 ans', '10-20 ans', '20-30 ans', '30-50 ans', '50-70 ans']
+
 // État du bien (valeurs de l'API) → texte affiché sur la fiche.
 export const ETATS = {
   neuf: 'Neuf',

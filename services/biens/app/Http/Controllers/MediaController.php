@@ -23,7 +23,7 @@ class MediaController extends Controller
 {
     public function __construct(private readonly MediaService $medias) {}
 
-    /** POST /api/biens/{bien}/medias (multipart : fichier, type) — agence propriétaire seulement. */
+    /** POST /api/biens/{bien}/medias (multipart : fichier, type) — agents et admins de l'agence seulement. */
     public function store(TeleverserMediaRequest $request, Bien $bien): JsonResponse
     {
         $media = $this->medias->ajouter($bien, $request->validated('type'), $request->file('fichier'));

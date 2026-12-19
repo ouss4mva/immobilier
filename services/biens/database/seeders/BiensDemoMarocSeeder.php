@@ -11,7 +11,7 @@ use RuntimeException;
  * Rôle : importe les 1 800 biens de démonstration de database/data/biens_demo_maroc.csv dans biens_db.
  * Ticket Jira : IMMO-15
  *
- * Tous les biens appartiennent à l'agence de l'application (une seule agence) et sont disponibles.
+ * Tous les biens sont disponibles, sans agent responsable (agent_id NULL) : ce sont des biens de démonstration.
  * Relancer le seeder n'ajoute que les références absentes : jamais de doublon.
  * Lancement : php artisan db:seed --class=BiensDemoMarocSeeder (ou migrate:fresh --seed)
  */
@@ -20,8 +20,6 @@ class BiensDemoMarocSeeder extends Seeder
     private const FICHIER = 'data/biens_demo_maroc.csv';
 
     private const TAILLE_PAQUET = 200;
-
-    private const AGENCE_ID = 1;
 
     public function run(): void
     {
@@ -93,7 +91,7 @@ class BiensDemoMarocSeeder extends Seeder
         DB::transaction(function () use ($lignes) {
             $maintenant = now();
             DB::table('biens')->insert(array_map(fn (LigneBienDemo $ligne) => $ligne->bien() + [
-                'agence_id' => self::AGENCE_ID,
+                'agent_id' => null,
                 'statut' => 'disponible',
                 'created_at' => $maintenant,
                 'updated_at' => $maintenant,

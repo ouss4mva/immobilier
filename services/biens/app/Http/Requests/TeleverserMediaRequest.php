@@ -18,7 +18,7 @@ use Illuminate\Validation\Rule;
  */
 class TeleverserMediaRequest extends FormRequest
 {
-    /** Seule l'agence propriétaire du bien peut lui ajouter des médias (403 sinon). */
+    /** Seuls les agents et admins de l'agence peuvent ajouter des médias (403 sinon). */
     public function authorize(): bool
     {
         return Gate::allows('modifier', $this->route('bien'));

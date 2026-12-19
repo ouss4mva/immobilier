@@ -1,0 +1,150 @@
+/* Rôle : parties du formulaire de création (cartes, champs, unités, équipements, carte). Ticket Jira : IMMO-15 */
+
+/* Une partie du formulaire = une carte blanche avec son numéro. */
+.formulaire-section {
+  min-width: 0;
+  margin: 0;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  box-shadow: var(--ombre);
+}
+
+.formulaire-section legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  float: left;
+  width: 100%;
+  margin-bottom: 20px;
+  padding: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.formulaire-section legend + * {
+  clear: both;
+}
+
+.formulaire-etape {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-size: 0.875rem;
+  color: var(--accent);
+  background: var(--accent-tint);
+  border-radius: 50%;
+}
+
+/* Deux classes : la règle doit l'emporter sur .formulaire-grille (2 colonnes) de pages.css. */
+.formulaire-grille.formulaire-grille-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.champ-requis {
+  color: var(--erreur);
+}
+
+.champ-fixe {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-m);
+}
+
+/* Unité (DH, m²…) collée à droite de la saisie. */
+.saisie-unite {
+  position: relative;
+}
+
+.saisie-unite input {
+  padding-right: 76px;
+}
+
+.saisie-unite-texte {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-3);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.formulaire-equipements {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.formulaire-equipements .aide {
+  margin: 0 0 12px;
+}
+
+.equipements-cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Case à cocher en pastille : toute la pastille est cliquable, l'état coché se voit de loin. */
+.case-pastille {
+  min-height: 40px;
+  padding: 6px 14px 6px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.case-pastille:hover {
+  border-color: var(--accent);
+}
+
+.case-pastille:has(input:checked) {
+  color: var(--accent);
+  background: var(--accent-tint);
+  border-color: var(--accent);
+}
+
+.case-pastille input {
+  width: 18px;
+  height: 18px;
+}
+
+.choix-position {
+  margin-block: 18px;
+}
+
+.choix-position-carte {
+  height: 320px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  cursor: crosshair;
+  /* Les calques de Leaflet (z-index 400 et plus) restent sous la barre des boutons. */
+  isolation: isolate;
+}
+
+@media (max-width: 760px) {
+  .formulaire-grille.formulaire-grille-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .formulaire-section {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 560px) {
+  .formulaire-grille.formulaire-grille-3 {
+    grid-template-columns: 1fr;
+  }
+}

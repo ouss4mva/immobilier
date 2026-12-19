@@ -162,7 +162,6 @@ class BaseBiensTest extends TestCase
     private function creerBien(array $valeurs = []): int
     {
         return DB::table('biens')->insertGetId($valeurs + [
-            'agence_id' => 1,
             'titre' => 'Appartement 3 pièces',
             'type_bien' => 'appartement',
             'transaction' => 'location_longue',

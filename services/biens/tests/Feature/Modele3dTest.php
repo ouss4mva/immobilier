@@ -22,9 +22,7 @@ class Modele3dTest extends TestCase
     use EnvoieDesModeles3d;
     use RefreshDatabase;
 
-    private const AGENCE_A = 10;
-
-    private const AGENCE_B = 20;
+    private const AGENCE = 10;
 
     protected function setUp(): void
     {
@@ -35,7 +33,7 @@ class Modele3dTest extends TestCase
 
     public function test_un_fichier_glb_valide_est_accepte_et_attend_sa_publication(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
 
         $this->envoyerModele($bien, $this->fichierGlb())
             ->assertCreated()
@@ -53,7 +51,7 @@ class Modele3dTest extends TestCase
 
     public function test_un_faux_glb_est_refuse(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
         $script = UploadedFile::fake()->createWithContent('modele.glb', '<?php system($_GET["c"]); ?>');
 
         $this->envoyerModele($bien, $script)
@@ -65,7 +63,7 @@ class Modele3dTest extends TestCase
 
     public function test_un_fichier_de_plus_de_30_mo_est_refuse(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
 
         $this->envoyerModele($bien, UploadedFile::fake()->create('lourd.glb', 30 * 1024 + 1))
             ->assertUnprocessable()
@@ -74,7 +72,7 @@ class Modele3dTest extends TestCase
 
     public function test_un_modele_sans_credit_d_auteur_est_refuse(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
 
         $this->envoyerModele($bien, $this->fichierGlb(), ['credit_auteur' => ''])
             ->assertUnprocessable()
@@ -85,7 +83,7 @@ class Modele3dTest extends TestCase
 
     public function test_une_licence_nc_ou_nd_est_refusee(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
 
         foreach (['CC-BY-NC', 'CC-BY-ND'] as $licence) {
             $this->envoyerModele($bien, $this->fichierGlb(), ['credit_licence' => $licence])
@@ -96,18 +94,18 @@ class Modele3dTest extends TestCase
 
     public function test_un_lien_de_credit_qui_n_est_pas_une_adresse_web_est_refuse(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
 
         $this->envoyerModele($bien, $this->fichierGlb(), ['credit_url' => 'javascript:alert(1)'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('credit_url');
     }
 
-    public function test_une_agence_etrangere_ne_peut_pas_envoyer_de_modele_403(): void
+    public function test_un_client_ne_peut_pas_envoyer_de_modele_403(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
 
-        $this->envoyerModele($bien, $this->fichierGlb(), entetes: $this->entetesPour('agent', self::AGENCE_B))
+        $this->envoyerModele($bien, $this->fichierGlb(), entetes: $this->entetesPour('client'))
             ->assertForbidden();
 
         $this->assertSame(0, Modele3d::count());
@@ -116,14 +114,14 @@ class Modele3dTest extends TestCase
 
     public function test_sans_jeton_l_envoi_renvoie_401(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
 
         $this->envoyerModele($bien, $this->fichierGlb(), entetes: $this->sansJeton())->assertUnauthorized();
     }
 
     public function test_le_fichier_glb_est_servi_avec_le_type_model_gltf_binary(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
         $url = $this->envoyerModele($bien, $this->fichierGlb())->json('data.url');
 
         $this->get($url)

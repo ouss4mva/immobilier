@@ -11,10 +11,13 @@ use Illuminate\Validation\Rule;
  * Rôle : vérifie le droit de créer une annonce, puis valide ses champs, ses caractéristiques et sa localisation.
  * Tickets Jira : IMMO-16, IMMO-15 (mêmes attributs que les biens de démonstration)
  *
- * agence_id et agent_id ne sont pas acceptés : ils viennent du jeton de l'utilisateur connecté.
+ * agent_id : l'agent connecté est responsable du bien. Seul un admin d'agence peut choisir un autre agent ;
+ * envoyé par un agent, ce champ est ignoré. Le service auth (IMMO-11) vérifiera plus tard que cet agent existe.
  */
 class CreerBienRequest extends FormRequest
 {
+    use MessagesBienEnFrancais;
+
     // Vérifié avant la validation : un utilisateur sans droit reçoit 403, pas le détail des champs.
     public function authorize(): bool
     {
@@ -30,6 +33,7 @@ class CreerBienRequest extends FormRequest
             'transaction' => ['required', Rule::in(Bien::TRANSACTIONS)],
             'prix' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999.99'],
             'statut' => ['sometimes', Rule::in(Bien::STATUTS_A_LA_CREATION)],
+            'agent_id' => ['nullable', 'integer', 'min:1'],
 
             'caracteristiques' => ['required', 'array'],
             ...ReglesCaracteristiques::pour(),

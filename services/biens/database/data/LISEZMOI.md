@@ -4,8 +4,8 @@
 Le fichier est copié tel quel : ne pas le modifier, il est relu par `BiensDemoMarocSeeder`.
 
 Import : `php artisan migrate:fresh --seed`, en local seulement. Le seeder peut être relancé : il n'ajoute
-que les références absentes. Tous les biens sont mis à l'agence 1 (l'application sert une seule agence)
-avec le statut `disponible`.
+que les références absentes (la référence est unique). Les biens n'ont pas d'agent responsable
+(`agent_id` vide) et ont le statut `disponible`. L'application sert une seule agence : il n'y a pas de colonne agence.
 
 ## Colonne du CSV → colonne de la table
 

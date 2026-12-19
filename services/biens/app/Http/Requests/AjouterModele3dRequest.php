@@ -17,7 +17,7 @@ use Illuminate\Validation\Rule;
  */
 class AjouterModele3dRequest extends FormRequest
 {
-    /** Seule l'agence propriétaire du bien peut lui ajouter un modèle (403 sinon). */
+    /** Seuls les agents et admins de l'agence peuvent ajouter un modèle (403 sinon). */
     public function authorize(): bool
     {
         return Gate::allows('modifier', $this->route('bien'));

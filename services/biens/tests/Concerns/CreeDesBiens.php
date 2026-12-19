@@ -6,11 +6,11 @@ use App\Models\Bien;
 
 /**
  * Rôle : crée en base, pour les tests, un bien complet (caractéristiques + localisation).
- * Tickets Jira : IMMO-23, IMMO-16, IMMO-17
+ * Tickets Jira : IMMO-23, IMMO-16, IMMO-17, IMMO-15 (une seule agence : pas d'agence à donner)
  */
 trait CreeDesBiens
 {
-    protected function creerBien(int $agenceId, array $bien = [], array $caracteristiques = [], array $localisation = []): Bien
+    protected function creerBien(array $bien = [], array $caracteristiques = [], array $localisation = []): Bien
     {
         $modele = new Bien($bien + [
             'titre' => 'Appartement 3 pièces',
@@ -18,7 +18,6 @@ trait CreeDesBiens
             'transaction' => 'location_longue',
             'prix' => 6500,
         ]);
-        $modele->agence_id = $agenceId;
         $modele->save();
 
         $modele->caracteristique()->create($caracteristiques + ['surface' => 85, 'nb_chambres' => 2, 'nb_salles_bain' => 1]);

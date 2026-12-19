@@ -26,6 +26,12 @@ final class UtilisateurJwt implements Authenticatable
         return in_array($this->role, self::ROLES_AGENCE, true) && $this->agenceId !== null;
     }
 
+    /** L'admin d'agence peut choisir l'agent responsable d'un bien ; un agent est toujours responsable de ses biens. */
+    public function estAdminDAgence(): bool
+    {
+        return $this->role === 'admin_agence' && $this->estMembreDAgence();
+    }
+
     public function getAuthIdentifierName(): string
     {
         return 'id';

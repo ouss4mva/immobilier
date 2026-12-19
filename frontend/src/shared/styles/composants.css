@@ -12,8 +12,10 @@
   flex-direction: column;
 }
 
+/* Plus de pied de page : un espace sous le contenu pour que la page ne s'arrête pas net. */
 .app > main {
   flex: 1;
+  padding-bottom: 64px;
 }
 
 /* ---- Barre de navigation ------------------------------------------------ */
@@ -178,50 +180,6 @@
     align-items: center;
     gap: 28px;
   }
-}
-
-/* ---- Pied de page ------------------------------------------------------- */
-
-.pied {
-  margin-top: 80px;
-  color: var(--ink-2);
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-}
-
-.pied::before {
-  content: '';
-  display: block;
-  height: 28px;
-  background: var(--zellige);
-  background-size: 48px 48px;
-  background-position: center;
-  border-bottom: 1px solid var(--line);
-  opacity: 0.35;
-}
-
-.pied-contenu {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
-  padding-block: 28px;
-  font-size: 0.9375rem;
-}
-
-.pied-liens {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-}
-
-.pied-liens a {
-  color: var(--ink-2);
-}
-
-.pied-liens a:hover {
-  color: var(--accent);
 }
 
 /* ---- Contrôle segmenté (Louer / Acheter) ------------------------------- */

@@ -24,7 +24,6 @@ class BienResource extends JsonResource
             'id' => $this->id,
             'reference' => $this->reference,
             'source' => $this->source,
-            'agence_id' => $this->agence_id,
             'agent_id' => $this->agent_id,
             'titre' => $this->titre,
             'description' => $this->description,

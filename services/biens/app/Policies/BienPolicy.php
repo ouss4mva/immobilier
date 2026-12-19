@@ -7,43 +7,42 @@ use App\Models\Bien;
 
 /**
  * Rôle : décide qui peut voir, créer, modifier ou supprimer une annonce.
- * Ticket Jira : IMMO-16
+ * Tickets Jira : IMMO-16, IMMO-15 (une seule agence)
  *
- * Règle centrale : seule l'agence propriétaire touche à un bien (une agence ne modifie pas les biens d'une autre).
- * Agents et admins d'agence gèrent tous les biens de LEUR agence ; clients et super admin n'en gèrent aucun.
+ * L'application sert une seule agence : ses agents et ses admins gèrent tous les biens.
+ * Les clients et les visiteurs ne voient que les annonces publiées et ne modifient rien.
  */
 class BienPolicy
 {
-    /** Un brouillon n'est visible que par son agence ; les autres statuts sont publics. */
+    /** Un brouillon n'est visible que par l'agence ; les autres statuts sont publics. */
     public function voir(?UtilisateurJwt $utilisateur, Bien $bien): bool
     {
-        return $bien->statut !== 'brouillon' || $this->estProprietaire($utilisateur, $bien);
+        return $bien->statut !== 'brouillon' || $this->estDeLAgence($utilisateur);
     }
 
     public function listerMesBiens(UtilisateurJwt $utilisateur): bool
     {
-        return $utilisateur->estMembreDAgence();
+        return $this->estDeLAgence($utilisateur);
     }
 
     public function creer(UtilisateurJwt $utilisateur): bool
     {
-        return $utilisateur->estMembreDAgence();
+        return $this->estDeLAgence($utilisateur);
     }
 
     public function modifier(UtilisateurJwt $utilisateur, Bien $bien): bool
     {
-        return $this->estProprietaire($utilisateur, $bien);
+        return $this->estDeLAgence($utilisateur);
     }
 
     public function supprimer(UtilisateurJwt $utilisateur, Bien $bien): bool
     {
-        return $this->estProprietaire($utilisateur, $bien);
+        return $this->estDeLAgence($utilisateur);
     }
 
-    private function estProprietaire(?UtilisateurJwt $utilisateur, Bien $bien): bool
+    /** Agent ou admin de l'agence (pas un client, ni un visiteur sans jeton). */
+    private function estDeLAgence(?UtilisateurJwt $utilisateur): bool
     {
-        return $utilisateur !== null
-            && $utilisateur->estMembreDAgence()
-            && $utilisateur->agenceId === $bien->agence_id;
+        return $utilisateur !== null && $utilisateur->estMembreDAgence();
     }
 }
