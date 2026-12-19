@@ -4,10 +4,11 @@ namespace Tests;
 
 use Firebase\JWT\JWT;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Queue;
 
 /**
  * Rôle : classe de base des tests du service biens ; fabrique des jetons JWT comme le ferait le service auth.
- * Tickets Jira : IMMO-23, IMMO-16
+ * Tickets Jira : IMMO-23, IMMO-16, IMMO-21 (file d'attente simulée)
  */
 abstract class TestCase extends BaseTestCase
 {
@@ -19,6 +20,10 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         config(['jwt.cle_publique' => self::cles()['publique']]);
+
+        // Aucun job ne part vraiment (ni appel à Gemini) : les tests vérifient qu'il est mis en file,
+        // et ceux de la description lancent le job eux-mêmes.
+        Queue::fake();
     }
 
     /**

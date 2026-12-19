@@ -1,6 +1,6 @@
 // Rôle : page du détail d'une annonce : en-tête, galerie, puis le détail à gauche (caractéristiques,
-// localisation) et le résumé à droite (prix, chiffres clés) ; enfin le panneau des photos pour l'agence.
-// Tickets Jira : IMMO-16, IMMO-19
+// description, localisation) et le résumé à droite (prix, chiffres clés) ; enfin le panneau des photos pour l'agence.
+// Tickets Jira : IMMO-16, IMMO-19, IMMO-21 (description)
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Icone from '../../../shared/components/Icone'
@@ -9,6 +9,7 @@ import { estDeLAgence } from '../../../shared/utils/roles'
 import { detailBien } from '../api/biensApi'
 import GaleriePhotos from '../components/GaleriePhotos'
 import GestionMedias from '../components/GestionMedias'
+import DescriptionBien from '../components/DescriptionBien'
 import EnteteBien from '../components/EnteteBien'
 import InfosBien from '../components/InfosBien'
 import LocalisationBien from '../components/LocalisationBien'
@@ -100,6 +101,7 @@ export default function DetailBienPage() {
         <ResumeBien bien={bien} />
         <div className="detail-bien-principal">
           <InfosBien bien={bien} />
+          <DescriptionBien bien={bien} gereLeBien={gereLeBien} surChangement={recharger} />
           <LocalisationBien localisation={bien.localisation} />
         </div>
       </div>

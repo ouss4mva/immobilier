@@ -1,0 +1,38 @@
+{
+  "status": "completed",
+  "usage": {
+    "total_tokens": 183,
+    "total_input_tokens": 106,
+    "input_tokens_by_modality": [
+      {
+        "modality": "text",
+        "tokens": 106
+      }
+    ],
+    "total_cached_tokens": 0,
+    "total_output_tokens": 77,
+    "total_tool_use_tokens": 0,
+    "total_thought_tokens": 0,
+    "initial_input_tokens": 106
+  },
+  "created": "2026-12-19T13:46:27Z",
+  "updated": "2026-12-19T13:46:27Z",
+  "service_tier": "standard",
+  "steps": [
+    {
+      "signature": "EqQBCqEBAVjVB3vazmI4OP8cSUZ+wxCPhNYkM+bz83miztrO63AQHCS19XrkSfOh7A0QDJpn9oCkGJyfNr+hKWGWe38a6DfELeMyGshV7T5TI7bW6qmgf6jX/qTdFdA2cLK7kYTXn6bu2GhSTAvQdHreke3vTZBW0z6ffeqGckq4S/Jb3qyZL2zrxvZDQ+//yLfzGNsd8CDyvn4oGjIyBcMCrEhYmVc=",
+      "type": "thought"
+    },
+    {
+      "content": [
+        {
+          "text": "À vendre, un appartement d'une surface de 85 m², situé à Casablanca. Ce bien immobilier comprend deux chambres. L'immeuble dans lequel se trouve cet appartement dispose également d'un ascenseur. Cette offre s'adresse aux personnes recherchant un logement fonctionnel dans cette ville. Pour toute information complémentaire ou pour organiser une visite, veuillez nous contacter.",
+          "type": "text"
+        }
+      ],
+      "type": "model_output"
+    }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.5-flash-lite"
+}

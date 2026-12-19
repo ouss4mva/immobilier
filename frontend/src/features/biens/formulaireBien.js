@@ -1,5 +1,6 @@
 // Rôle : valeurs du formulaire de création d'un bien, et leur conversion vers le corps attendu par l'API.
-// Ticket Jira : IMMO-15 (un bien saisi par l'agence a les mêmes attributs que les biens de démonstration)
+// Tickets Jira : IMMO-15 (un bien saisi par l'agence a les mêmes attributs que les biens de démonstration),
+// IMMO-21 (description rédigée par l'agence ou générée automatiquement)
 //
 // Chaque champ est rangé sous son chemin dans l'API (« caracteristiques.surface ») : les erreurs 422
 // de l'API utilisent les mêmes noms, on les affiche donc directement sous le bon champ.
@@ -32,8 +33,8 @@ const NOMBRES = [
 const PIECES = ['caracteristiques.nb_chambres', 'caracteristiques.nb_salles_bain', 'caracteristiques.etage']
 
 /**
- * Valeurs de départ : tout est vide, sauf le type d'annonce. L'admin choisit l'agent responsable (lui-même
- * par défaut) ; un agent ne l'envoie pas : l'API le désigne d'office.
+ * Valeurs de départ : tout est vide, sauf le type d'annonce et la description, générée automatiquement par défaut.
+ * L'admin choisit l'agent responsable (lui-même par défaut) ; un agent ne l'envoie pas : l'API le désigne d'office.
  */
 export function valeursInitiales(utilisateur) {
   return {
@@ -41,6 +42,7 @@ export function valeursInitiales(utilisateur) {
     type_bien: 'appartement',
     transaction: 'vente',
     prix: '',
+    mode_description: 'auto',
     description: '',
     agent_id: estAdminDAgence(utilisateur) ? String(utilisateur.id) : '',
     'localisation.ville': '',
@@ -53,6 +55,8 @@ export function valeursInitiales(utilisateur) {
 
 /** Le champ est-il affiché pour ce type de bien et ce type d'annonce ? */
 export function estAffiche(nom, valeurs) {
+  // En mode automatique, la zone de texte est masquée et rien n'est envoyé : la description est générée (Gemini ou modèle de phrases).
+  if (nom === 'description') return valeurs.mode_description === 'manuel'
   if (valeurs.type_bien === 'terrain' && PIECES.includes(nom)) return false
   if (nom === 'caracteristiques.nb_voyageurs_max') return valeurs.transaction === 'location_courte'
   return true

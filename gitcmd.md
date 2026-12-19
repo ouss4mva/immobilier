@@ -29,7 +29,7 @@ Dépôt : https://github.com/ouss4mva/immobilier · Branche principale : `main` 
 | IMMO-18 | Carte interactive et « autour de moi » | `IMMO-18-carte-interactive-et-autour-de-moi` | À faire |
 | IMMO-19 | Galerie de photos et plan 2D (plan 2D abandonné) | `IMMO-19-galerie-de-photos-et-plan-2d` | À faire |
 | IMMO-20 | Vue 3D intérieure et vue extérieure | `IMMO-20-vue-3d-interieure-et-vue-exterieure` | Abandonné |
-| IMMO-21 | Description automatique avec Ollama | `IMMO-21-description-automatique-avec-ollama` | À faire |
+| IMMO-21 | Description automatique (Gemini + modèle de phrases) | `description-auto` | Fait, à fusionner |
 | IMMO-22 | Dockerfile du service | `IMMO-22-dockerfile-du-service` | À faire |
 | IMMO-23 | Tests du service | `IMMO-23-tests-du-service` | À faire |
 | IMMO-24 | Créer la base visites_db | `IMMO-24-creer-la-base-visites-db` | À faire |
@@ -604,9 +604,9 @@ git branch -d IMMO-20-vue-3d-interieure-et-vue-exterieure
 git push origin --delete IMMO-20-vue-3d-interieure-et-vue-exterieure
 ```
 
-### IMMO-21 — Description automatique avec Ollama
+### IMMO-21 — Description automatique (Gemini + modèle de phrases)
 
-Branche : `IMMO-21-description-automatique-avec-ollama` · État : **À faire**
+Branche : `description-auto` · État : **Fait, à fusionner** (branche déjà créée : sauter les étapes 1 et 2)
 
 ```bash
 # 1. Partir d'un main à jour
@@ -614,7 +614,7 @@ git checkout main
 git pull origin main
 
 # 2. Créer la branche et aller dessus
-git checkout -b IMMO-21-description-automatique-avec-ollama
+git checkout -b description-auto
 
 # 3. Après le travail : voir ce qui a changé
 git status
@@ -623,23 +623,23 @@ git diff
 # 4. Ajouter uniquement les dossiers du ticket, puis commiter
 git add services/biens frontend/src/features/biens STRUCTURE.md
 git status
-git commit -m "IMMO-21 : Description automatique avec Ollama"
+git commit -m "IMMO-21 : description automatique (Gemini + modèle de phrases)"
 
 # 5. Si main a avancé pendant le travail : le récupérer dans la branche
 git fetch origin
 git merge origin/main
 
 # 6. Pousser la branche (-u seulement au premier push)
-git push -u origin IMMO-21-description-automatique-avec-ollama
+git push -u origin description-auto
 
 # 7. Ouvrir la pull request vers main
-#    https://github.com/ouss4mva/immobilier/compare/main...IMMO-21-description-automatique-avec-ollama?expand=1
+#    https://github.com/ouss4mva/immobilier/compare/main...description-auto?expand=1
 
 # 8. Après la fusion sur GitHub : revenir sur main, récupérer, supprimer la branche
 git checkout main
 git pull origin main
-git branch -d IMMO-21-description-automatique-avec-ollama
-git push origin --delete IMMO-21-description-automatique-avec-ollama
+git branch -d description-auto
+git push origin --delete description-auto
 ```
 
 ### IMMO-22 — Dockerfile du service

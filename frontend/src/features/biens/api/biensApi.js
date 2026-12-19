@@ -86,6 +86,32 @@ export async function supprimerMedia(bienId, mediaId) {
   await api.delete(`/api/biens/${bienId}/medias/${mediaId}`)
 }
 
-const biensApi = { rechercherBiens, pointsCarte, autourDeMoi, detailBien, creerBien, envoyerMedia, ordonnerMedias, supprimerMedia }
+/**
+ * Relance la description automatique (IMMO-21) : la fiche revient avec statut_description = 'a_generer'.
+ * Réservé aux agents et admins de l'agence (403 sinon), 10 demandes par minute au plus (429 au-delà).
+ */
+export async function genererDescription(bienId) {
+  const reponse = await api.post(`/api/biens/${bienId}/description/generer`)
+  return reponse.data.data
+}
+
+/** Description écrite à la main (IMMO-21) : passe le bien en mode manuel. 30 caractères au moins (422 sinon). */
+export async function ecrireDescription(bienId, description) {
+  const reponse = await api.patch(`/api/biens/${bienId}`, { mode_description: 'manuel', description })
+  return reponse.data.data
+}
+
+const biensApi = {
+  rechercherBiens,
+  pointsCarte,
+  autourDeMoi,
+  detailBien,
+  creerBien,
+  envoyerMedia,
+  ordonnerMedias,
+  supprimerMedia,
+  genererDescription,
+  ecrireDescription,
+}
 
 export default biensApi

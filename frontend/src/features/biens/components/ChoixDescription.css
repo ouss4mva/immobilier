@@ -1,0 +1,36 @@
+/* Rôle : choix « Je la rédige / Générée automatiquement » du formulaire d'un bien. Ticket Jira : IMMO-21 */
+
+.choix-description {
+  display: grid;
+  gap: 12px;
+}
+
+.choix-description fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Annule le style des grands titres de partie (.formulaire-section legend). */
+.formulaire-section .choix-description legend {
+  display: block;
+  float: none;
+  margin-bottom: 4px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.choix-description-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+
+.choix-description-auto {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+  background: var(--accent-tint);
+  border-radius: var(--r-s);
+}

@@ -1,0 +1,38 @@
+/* Rôle : description sur la fiche d'un bien (attente, mention, échec, boutons de l'agence). Ticket Jira : IMMO-21 */
+
+.description-bien-attente {
+  margin: 0;
+  color: var(--ink-3);
+  font-style: italic;
+}
+
+.description-bien-mention {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+.description-bien-erreur {
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--erreur);
+  background: var(--erreur-fond);
+  border-radius: var(--r-s);
+}
+
+.description-bien-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.description-bien-redaction {
+  display: grid;
+  gap: 6px;
+  max-width: 62ch;
+}
+
+.description-bien-redaction label {
+  font-weight: 600;
+}

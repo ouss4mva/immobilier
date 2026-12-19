@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 /**
  * Rôle : messages de validation en français pour la création et la modification d'un bien.
- * Tickets Jira : IMMO-15, IMMO-16
+ * Tickets Jira : IMMO-15, IMMO-16, IMMO-21
  *
  * Le service n'a pas de fichiers de traduction : sans ce trait, l'agence lirait « The titre field is required. »
  * Les messages sont génériques (« :attribute ») ; attributes() donne le nom lisible de chaque champ.
@@ -15,6 +15,7 @@ trait MessagesBienEnFrancais
     {
         return [
             'required' => 'Le champ « :attribute » est obligatoire.',
+            'description.required' => 'Écrivez la description (au moins 30 caractères), ou choisissez « Générée automatiquement ».',
             'array' => 'Le champ « :attribute » est obligatoire.',
             'string' => '« :attribute » doit être un texte.',
             'numeric' => '« :attribute » doit être un nombre.',
@@ -47,6 +48,7 @@ trait MessagesBienEnFrancais
         return [
             'titre' => 'titre',
             'description' => 'description',
+            'mode_description' => 'mode de description',
             'type_bien' => 'type de bien',
             'transaction' => 'type d’annonce',
             'prix' => 'prix',
