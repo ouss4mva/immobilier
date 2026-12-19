@@ -8,7 +8,6 @@ use App\Http\Resources\BienResource;
 use App\Models\Bien;
 use App\Services\BienService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -37,13 +36,12 @@ class BienController extends Controller
         return BienResource::collection($biens);
     }
 
-    /** Tous les biens de l'agence connectée, brouillons compris. */
-    public function mesBiens(Request $request): AnonymousResourceCollection
+    /** Tous les biens de l'agence, brouillons compris (une seule agence : ce sont tous les biens). */
+    public function mesBiens(): AnonymousResourceCollection
     {
         Gate::authorize('listerMesBiens', Bien::class);
 
         $biens = Bien::query()
-            ->where('agence_id', $request->user()->agenceId)
             ->with(self::RELATIONS)
             ->orderByDesc('id')
             ->paginate(self::PAR_PAGE);
@@ -51,7 +49,7 @@ class BienController extends Controller
         return BienResource::collection($biens);
     }
 
-    /** Un brouillon d'une autre agence répond 404 : on ne révèle pas son existence. */
+    /** Un brouillon demandé par un visiteur répond 404 : on ne révèle pas son existence. */
     public function show(Bien $bien): BienResource
     {
         abort_if(Gate::denies('voir', $bien), Response::HTTP_NOT_FOUND);

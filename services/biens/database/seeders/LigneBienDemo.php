@@ -39,7 +39,7 @@ final class LigneBienDemo
         return $this->texte('reference') ?? $this->erreur('référence vide');
     }
 
-    /** Colonnes de la table biens (sans agence_id, statut ni dates, posés par le seeder). */
+    /** Colonnes de la table biens (sans agent_id, statut ni dates, posés par le seeder). */
     public function bien(): array
     {
         $transaction = $this->choix('transaction', array_keys(self::TRANSACTIONS));

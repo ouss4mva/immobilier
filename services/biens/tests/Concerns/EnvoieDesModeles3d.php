@@ -13,7 +13,7 @@ use Illuminate\Testing\TestResponse;
  * Rôle : aides des tests des modèles 3D : envoyer un .glb, créer un modèle déjà enregistré.
  * Tickets Jira : IMMO-23, IMMO-20
  *
- * La classe de test qui l'utilise définit AGENCE_A, l'agence propriétaire des biens.
+ * La classe de test qui l'utilise définit AGENCE, l'agence de l'application (claim agence_id du jeton).
  */
 trait EnvoieDesModeles3d
 {
@@ -37,7 +37,7 @@ trait EnvoieDesModeles3d
         return $this->post(
             "/api/biens/{$bien->id}/modeles-3d",
             $donnees,
-            ($entetes ?? $this->entetesPour('agent', self::AGENCE_A)) + ['Accept' => 'application/json'],
+            ($entetes ?? $this->entetesPour('agent', self::AGENCE)) + ['Accept' => 'application/json'],
         );
     }
 

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import Icone from '../../../shared/components/Icone'
 import { useAuth } from '../../../shared/context/AuthContext'
+import { estDeLAgence } from '../../../shared/utils/roles'
 import { detailBien } from '../api/biensApi'
 import { listerModeles3d } from '../api/modeles3d'
 import GaleriePhotos from '../components/GaleriePhotos'
@@ -16,8 +17,6 @@ import LocalisationBien from '../components/LocalisationBien'
 import ResumeBien from '../components/ResumeBien'
 import VuesDuBien from '../components/VuesDuBien'
 import './DetailBienPage.css'
-
-const ROLES_AGENCE = ['agent', 'admin_agence']
 
 /**
  * Charge la fiche du bien et ses modèles 3D. Les vues 3D sont un plus : si leur liste ne répond pas,
@@ -96,9 +95,8 @@ export default function DetailBienPage() {
   }
 
   const { bien, modeles } = etat
-  // Affichage seulement : c'est l'API qui décide (403 pour une autre agence). La connexion arrive avec IMMO-8.
-  const estProprietaire =
-    ROLES_AGENCE.includes(utilisateur?.role) && Number(utilisateur?.agence_id) === Number(bien.agence_id)
+  // Une seule agence : ses agents et ses admins gèrent les médias de tous les biens (l'API vérifie aussi).
+  const gereLeBien = estDeLAgence(utilisateur)
 
   return (
     <div className="conteneur page detail-bien">
@@ -119,8 +117,8 @@ export default function DetailBienPage() {
         </div>
       </div>
 
-      {estProprietaire && <GestionMedias bien={bien} surChangement={recharger} />}
-      {estProprietaire && <GestionModeles3D bien={bien} modeles={modeles} surChangement={recharger} />}
+      {gereLeBien && <GestionMedias bien={bien} surChangement={recharger} />}
+      {gereLeBien && <GestionModeles3D bien={bien} modeles={modeles} surChangement={recharger} />}
     </div>
   )
 }

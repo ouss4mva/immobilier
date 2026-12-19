@@ -8,14 +8,16 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
- * Rôle : vérifie que l'utilisateur est de l'agence propriétaire, puis valide une modification partielle d'annonce.
+ * Rôle : vérifie que l'utilisateur est un agent ou un admin de l'agence, puis valide une modification partielle d'annonce.
  * Tickets Jira : IMMO-16, IMMO-15 (mêmes attributs que les biens de démonstration)
  *
- * Seuls les champs envoyés sont modifiés. agence_id et agent_id ne sont jamais modifiables.
+ * Seuls les champs envoyés sont modifiés. agent_id n'est pas modifiable ici.
  */
 class ModifierBienRequest extends FormRequest
 {
-    // Vérifié avant la validation : l'agence A reçoit 403 sur un bien de l'agence B, quels que soient les champs.
+    use MessagesBienEnFrancais;
+
+    // Vérifié avant la validation : un client reçoit 403, quels que soient les champs envoyés.
     public function authorize(): bool
     {
         return Gate::allows('modifier', $this->route('bien'));

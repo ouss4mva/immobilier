@@ -20,18 +20,17 @@ use Illuminate\Support\Facades\DB;
  */
 class BienService
 {
-    private const RELATIONS = ['caracteristiques', 'localisation'];
+    // Champs non copiés tels quels dans le bien : relations enregistrées à part, et agent_id décidé par agentResponsable().
+    private const CHAMPS_A_PART = ['caracteristiques', 'localisation', 'agent_id'];
 
     public function __construct(private readonly MediaService $medias) {}
 
     public function creer(UtilisateurJwt $auteur, array $donnees): Bien
     {
         $bien = DB::transaction(function () use ($auteur, $donnees) {
-            $bien = new Bien(Arr::except($donnees, self::RELATIONS) + $this->etatDescription($donnees['description'] ?? null));
+            $bien = new Bien(Arr::except($donnees, self::CHAMPS_A_PART) + $this->etatDescription($donnees['description'] ?? null));
             $bien->source = Bien::SOURCE_AGENCE;
-            // Le propriétaire vient du jeton, jamais du corps de la requête.
-            $bien->agence_id = $auteur->agenceId;
-            $bien->agent_id = $auteur->role === 'agent' ? $auteur->id : null;
+            $bien->agent_id = $this->agentResponsable($auteur, isset($donnees['agent_id']) ? (int) $donnees['agent_id'] : null);
             $bien->save();
             // La référence reprend l'id, connu seulement après l'enregistrement.
             $bien->reference = sprintf('AG-%05d', $bien->id);
@@ -43,7 +42,7 @@ class BienService
             return $bien;
         });
 
-        BienCree::dispatch($bien->id, $bien->agence_id);
+        BienCree::dispatch($bien->id, $bien->agent_id);
 
         // refresh : relit les valeurs par défaut posées par MySQL (statut = brouillon) au lieu de renvoyer null.
         return $bien->refresh()->load(['caracteristique', 'localisation']);
@@ -52,7 +51,7 @@ class BienService
     public function modifier(Bien $bien, array $donnees): Bien
     {
         DB::transaction(function () use ($bien, $donnees) {
-            $bien->fill(Arr::except($donnees, self::RELATIONS));
+            $bien->fill(Arr::except($donnees, self::CHAMPS_A_PART));
             if (array_key_exists('description', $donnees)) {
                 $bien->fill($this->etatDescription($donnees['description']));
             }
@@ -67,9 +66,15 @@ class BienService
             }
         });
 
-        BienModifie::dispatch($bien->id, $bien->agence_id);
+        BienModifie::dispatch($bien->id, $bien->agent_id);
 
         return $bien->refresh()->load(['caracteristique', 'localisation']);
+    }
+
+    /** L'agent connecté est responsable du bien ; seul l'admin d'agence peut en désigner un autre. */
+    private function agentResponsable(UtilisateurJwt $auteur, ?int $agentChoisi): int
+    {
+        return $auteur->estAdminDAgence() && $agentChoisi !== null ? $agentChoisi : $auteur->id;
     }
 
     /** Description écrite par l'agence : manuelle et rédigée ; absente : à générer (IMMO-21). */
@@ -83,7 +88,7 @@ class BienService
     public function supprimer(Bien $bien): void
     {
         $bienId = $bien->id;
-        $agenceId = $bien->agence_id;
+        $agentId = $bien->agent_id;
 
         // Caractéristiques, localisation, médias et modèles 3D sont supprimés par la base (ON DELETE CASCADE).
         $bien->delete();
@@ -91,6 +96,6 @@ class BienService
         // La base ne connaît que les lignes : les fichiers des photos et plans sont effacés ici.
         $this->medias->supprimerTousLesFichiers($bienId);
 
-        BienSupprime::dispatch($bienId, $agenceId);
+        BienSupprime::dispatch($bienId, $agentId);
     }
 }

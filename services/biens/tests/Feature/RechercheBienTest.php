@@ -157,7 +157,7 @@ class RechercheBienTest extends TestCase
 
     private function ajouter(string $nom, array $bien, array $caracteristiques, array $localisation): void
     {
-        $this->ids[$nom] = $this->creerBien(10, $bien + ['statut' => 'disponible'], $caracteristiques, $localisation)->id;
+        $this->ids[$nom] = $this->creerBien($bien + ['statut' => 'disponible'], $caracteristiques, $localisation)->id;
     }
 
     private function rechercher(array $filtres): TestResponse

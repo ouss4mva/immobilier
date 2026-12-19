@@ -28,7 +28,7 @@ class Modele3dController extends Controller
         return Modele3dResource::collection($this->modeles->lister($bien, Gate::allows('modifier', $bien)));
     }
 
-    /** POST /api/biens/{bien}/modeles-3d (multipart : fichier, type, credit_*) — agence propriétaire seulement. */
+    /** POST /api/biens/{bien}/modeles-3d (multipart : fichier, type, credit_*) — agents et admins de l'agence seulement. */
     public function store(AjouterModele3dRequest $request, Bien $bien): JsonResponse
     {
         $modele = $this->modeles->ajouter(

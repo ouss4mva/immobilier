@@ -111,7 +111,7 @@ class AutourDeMoiTest extends TestCase
     /** Latitude et longitude inversées donneraient 96,8 km au lieu de 85,2 entre les deux centres-villes. */
     public function test_la_distance_casablanca_rabat_est_d_environ_87_km(): void
     {
-        $rabat = $this->creerBien(10, ['statut' => 'disponible'], [], self::RABAT + ['ville' => 'Rabat'])->id;
+        $rabat = $this->creerBien(['statut' => 'disponible'], [], self::RABAT + ['ville' => 'Rabat'])->id;
 
         // L'API plafonne le rayon à 50 km : le service, lui, accepte 100 km pour mesurer la distance.
         $trouve = app(AutourDeMoiService::class)->rechercher(self::LAT, self::LNG, 100)->get();
@@ -167,7 +167,7 @@ class AutourDeMoiTest extends TestCase
     {
         $location = $this->locationA($this->auNord(1), ['prix' => 6000]);
         $vente = $this->locationA($this->auNord(1), ['transaction' => 'vente', 'prix' => 1500000]);
-        $rabat = $this->creerBien(10, ['statut' => 'disponible'], [], self::RABAT + ['ville' => 'Rabat'])->id;
+        $rabat = $this->creerBien(['statut' => 'disponible'], [], self::RABAT + ['ville' => 'Rabat'])->id;
 
         $this->assertEqualsCanonicalizing([$vente], $this->idsCarte(['transaction' => 'vente']));
         $this->assertEqualsCanonicalizing([$rabat], $this->idsCarte(['ville' => 'Rabat']));
@@ -193,7 +193,7 @@ class AutourDeMoiTest extends TestCase
     /** Crée un bien en location longue, disponible, à cette position ; renvoie son id. */
     private function locationA(array $position, array $bien = []): int
     {
-        return $this->creerBien(10, $bien + ['transaction' => 'location_longue', 'statut' => 'disponible'], [], $position)->id;
+        return $this->creerBien($bien + ['transaction' => 'location_longue', 'statut' => 'disponible'], [], $position)->id;
     }
 
     private function auNord(float $km): array
@@ -221,7 +221,7 @@ class AutourDeMoiTest extends TestCase
     {
         $maintenant = now();
         DB::table('biens')->insert(array_map(fn (int $i) => [
-            'agence_id' => 10, 'titre' => "Bien {$i}", 'type_bien' => 'appartement', 'transaction' => 'location_longue',
+            'titre' => "Bien {$i}", 'type_bien' => 'appartement', 'transaction' => 'location_longue',
             'prix' => 5000, 'statut' => 'disponible', 'created_at' => $maintenant, 'updated_at' => $maintenant,
         ], range(1, $nombre)));
 

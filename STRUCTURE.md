@@ -39,7 +39,7 @@ immobilier/
 │   │   │   │       └── ProfilPage.jsx   (IMMO-10, IMMO-12)
 │   │   │   ├── biens/
 │   │   │   │   ├── api/
-│   │   │   │   │   ├── biensApi.js   (IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21)
+│   │   │   │   │   ├── biensApi.js   (IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21, IMMO-15, formulaire)
 │   │   │   │   │   └── modeles3d.js   (IMMO-20)
 │   │   │   │   ├── components/
 │   │   │   │   │   ├── CarteAnnonce.css   (IMMO-16, IMMO-17, IMMO-19, mise en page)
@@ -47,11 +47,14 @@ immobilier/
 │   │   │   │   │   ├── CarteInteractive.css   (IMMO-18, IMMO-19, mise en page)
 │   │   │   │   │   ├── CarteInteractive.jsx   (IMMO-18, IMMO-19, mise en page)
 │   │   │   │   │   ├── ChampFiltre.jsx   (IMMO-17, IMMO-15)
+│   │   │   │   │   ├── ChampSaisie.jsx   (IMMO-15, formulaire)
 │   │   │   │   │   ├── champsFiltres.js   (IMMO-17, mise en page, IMMO-15)
+│   │   │   │   │   ├── ChoixPosition.jsx   (IMMO-15, formulaire)
 │   │   │   │   │   ├── EnteteBien.css   (mise en page)
 │   │   │   │   │   ├── EnteteBien.jsx   (mise en page)
 │   │   │   │   │   ├── FiltresBiens.css   (IMMO-16, IMMO-17, mise en page, IMMO-15)
 │   │   │   │   │   ├── FiltresBiens.jsx   (IMMO-17, mise en page, IMMO-15)
+│   │   │   │   │   ├── FormulaireBien.css   (IMMO-15, formulaire)
 │   │   │   │   │   ├── FormulaireModele3D.css   (IMMO-20)
 │   │   │   │   │   ├── FormulaireModele3D.jsx   (IMMO-20)
 │   │   │   │   │   ├── GaleriePhotos.css   (IMMO-19, mise en page)
@@ -73,16 +76,23 @@ immobilier/
 │   │   │   │   │   ├── ResultatsBiens.jsx   (IMMO-16, IMMO-17, mise en page)
 │   │   │   │   │   ├── ResumeBien.css   (mise en page)
 │   │   │   │   │   ├── ResumeBien.jsx   (mise en page, IMMO-15)
+│   │   │   │   │   ├── SectionAnnonce.jsx   (IMMO-15, formulaire)
+│   │   │   │   │   ├── SectionCaracteristiques.jsx   (IMMO-15, formulaire)
+│   │   │   │   │   ├── SectionLocalisation.jsx   (IMMO-15, formulaire)
 │   │   │   │   │   ├── Visionneuse3D.css   (IMMO-20)
 │   │   │   │   │   ├── Visionneuse3D.jsx   (IMMO-20)
 │   │   │   │   │   ├── VuesDuBien.css   (IMMO-20, mise en page)
 │   │   │   │   │   └── VuesDuBien.jsx   (IMMO-20, mise en page)
 │   │   │   │   ├── pages/
 │   │   │   │   │   ├── DetailBienPage.css   (IMMO-19, IMMO-20, mise en page)
-│   │   │   │   │   ├── DetailBienPage.jsx   (IMMO-16, IMMO-19, IMMO-20, mise en page)
+│   │   │   │   │   ├── DetailBienPage.jsx   (IMMO-16, IMMO-19, IMMO-20, mise en page, IMMO-15, formulaire)
 │   │   │   │   │   ├── ListeBiensPage.css   (IMMO-16, IMMO-17, mise en page)
-│   │   │   │   │   └── ListeBiensPage.jsx   (IMMO-16, IMMO-17, IMMO-18, mise en page, IMMO-15)
-│   │   │   │   ├── libelles.js   (IMMO-15, IMMO-16, IMMO-18, IMMO-19, IMMO-20)
+│   │   │   │   │   ├── ListeBiensPage.jsx   (IMMO-16, IMMO-17, IMMO-18, mise en page, IMMO-15)
+│   │   │   │   │   ├── NouveauBienPage.css   (IMMO-15, formulaire)
+│   │   │   │   │   └── NouveauBienPage.jsx   (IMMO-15, formulaire)
+│   │   │   │   ├── agentsDemo.js   (IMMO-15, formulaire ; liste provisoire, remplacée par le service auth, IMMO-11)
+│   │   │   │   ├── formulaireBien.js   (IMMO-15, formulaire)
+│   │   │   │   ├── libelles.js   (IMMO-15, IMMO-16, IMMO-18, IMMO-19, IMMO-20, formulaire)
 │   │   │   │   ├── messagesErreur.js   (IMMO-19, IMMO-20)
 │   │   │   │   └── rechercheUrl.js   (IMMO-16, IMMO-17, mise en page, IMMO-15)
 │   │   │   ├── paiements/
@@ -108,25 +118,25 @@ immobilier/
 │   │   │   │   └── axios.js   (socle frontend)
 │   │   │   ├── components/
 │   │   │   │   ├── CarteBien.jsx   (socle frontend)
-│   │   │   │   ├── Footer.jsx   (socle frontend)
 │   │   │   │   ├── Icone.jsx   (socle frontend, mise en page, IMMO-15)
-│   │   │   │   ├── Layout.jsx   (socle frontend)
+│   │   │   │   ├── Layout.jsx   (socle frontend ; sans pied de page)
 │   │   │   │   ├── Marque.jsx   (socle frontend)
-│   │   │   │   ├── Navbar.jsx   (socle frontend)
+│   │   │   │   ├── Navbar.jsx   (socle frontend, IMMO-15, formulaire)
 │   │   │   │   └── Visuel.jsx   (socle frontend)
 │   │   │   ├── context/
 │   │   │   │   └── AuthContext.jsx   (socle frontend)
 │   │   │   ├── styles/
 │   │   │   │   ├── base.css   (socle frontend, IMMO-19)
-│   │   │   │   ├── composants.css   (socle frontend, mise en page)
+│   │   │   │   ├── composants.css   (socle frontend, mise en page, IMMO-15, formulaire)
 │   │   │   │   ├── index.css   (socle frontend)
 │   │   │   │   ├── pages.css   (socle frontend)
 │   │   │   │   └── tokens.css   (socle frontend, mise en page)
 │   │   │   ├── utils/
 │   │   │   │   ├── format.js   (socle frontend)
+│   │   │   │   ├── roles.js   (IMMO-15, formulaire)
 │   │   │   │   └── useEcranLarge.js   (mise en page)
 │   │   │   └── leaflet.js   (socle frontend, IMMO-18, mise en page)
-│   │   ├── App.jsx   (socle frontend)
+│   │   ├── App.jsx   (socle frontend, IMMO-15, formulaire)
 │   │   └── main.jsx   (socle frontend)
 │   ├── .env.example   (socle frontend)
 │   ├── .gitignore   (IMMO-18, socle frontend)
@@ -222,8 +232,8 @@ immobilier/
 │   │   │   │   └── UtilisateurJwt.php   (IMMO-16)
 │   │   │   ├── Events/
 │   │   │   │   ├── BienCree.php   (IMMO-16)
-│   │   │   │   ├── BienModifie.php   (IMMO-16)
-│   │   │   │   ├── BienSupprime.php   (IMMO-16)
+│   │   │   │   ├── BienModifie.php   (IMMO-16, IMMO-15)
+│   │   │   │   ├── BienSupprime.php   (IMMO-16, IMMO-15)
 │   │   │   │   └── Modele3dConverti.php   (IMMO-20)
 │   │   │   ├── Http/
 │   │   │   │   ├── Controllers/
@@ -238,6 +248,7 @@ immobilier/
 │   │   │   │   │   ├── AutourDeMoiRequest.php   (IMMO-18)
 │   │   │   │   │   ├── CreerBienRequest.php   (IMMO-16, IMMO-15)
 │   │   │   │   │   ├── GenererDescriptionRequest.php   (IMMO-21)
+│   │   │   │   │   ├── MessagesBienEnFrancais.php   (IMMO-15, IMMO-16)
 │   │   │   │   │   ├── ModifierBienRequest.php   (IMMO-16, IMMO-15)
 │   │   │   │   │   ├── OrdonnerMediasRequest.php   (IMMO-19, IMMO-20)
 │   │   │   │   │   ├── RechercheBienRequest.php   (IMMO-17, IMMO-15)
@@ -258,7 +269,7 @@ immobilier/
 │   │   │   │   ├── Media.php   (IMMO-15, IMMO-19, IMMO-20)
 │   │   │   │   └── Modele3d.php   (IMMO-15, IMMO-20)
 │   │   │   ├── Policies/
-│   │   │   │   └── BienPolicy.php   (IMMO-16)
+│   │   │   │   └── BienPolicy.php   (IMMO-16, IMMO-15)
 │   │   │   ├── Providers/
 │   │   │   │   └── AuthJwtServiceProvider.php   (IMMO-16)
 │   │   │   └── Services/
@@ -293,7 +304,8 @@ immobilier/
 │   │   │   │   ├── 2026_12_17_000011_create_modeles_3d_table.php   (IMMO-15, IMMO-20)
 │   │   │   │   ├── 2026_12_19_000012_add_credits_to_modeles_3d_table.php   (IMMO-20)
 │   │   │   │   ├── 2026_12_19_000013_add_origine_to_biens_table.php   (IMMO-15)
-│   │   │   │   └── 2026_12_19_000014_add_attributs_demo_to_caracteristiques_table.php   (IMMO-15)
+│   │   │   │   ├── 2026_12_19_000014_add_attributs_demo_to_caracteristiques_table.php   (IMMO-15)
+│   │   │   │   └── 2026_12_19_000015_drop_agence_id_from_biens_table.php   (IMMO-15 ; une seule agence)
 │   │   │   └── seeders/
 │   │   │       ├── BiensDemoMarocSeeder.php   (IMMO-15)
 │   │   │       ├── DatabaseSeeder.php   (IMMO-15)
@@ -330,13 +342,15 @@ immobilier/
 │   │   │       └── .gitignore   (IMMO-2)
 │   │   ├── tests/
 │   │   │   ├── Concerns/
-│   │   │   │   ├── CreeDesBiens.php   (IMMO-23, IMMO-16, IMMO-17)
+│   │   │   │   ├── CreeDesBiens.php   (IMMO-23, IMMO-16, IMMO-17, IMMO-15)
 │   │   │   │   └── EnvoieDesModeles3d.php   (IMMO-20)
 │   │   │   ├── Feature/
+│   │   │   │   ├── AgentResponsableTest.php   (IMMO-15, IMMO-23)
 │   │   │   │   ├── AttributsBienTest.php   (IMMO-15, IMMO-23)
 │   │   │   │   ├── AutourDeMoiTest.php   (IMMO-18, IMMO-19, IMMO-23, IMMO-15)
 │   │   │   │   ├── BaseBiensTest.php   (IMMO-15, IMMO-23, IMMO-20)
-│   │   │   │   ├── BienTest.php   (IMMO-23, IMMO-16)
+│   │   │   │   ├── BiensDemoMarocSeederTest.php   (IMMO-15, IMMO-23)
+│   │   │   │   ├── BienTest.php   (IMMO-23, IMMO-16, IMMO-15)
 │   │   │   │   ├── DescriptionTest.php   (IMMO-23, IMMO-21)
 │   │   │   │   ├── LigneBienDemoTest.php   (IMMO-15, IMMO-23)
 │   │   │   │   ├── MediaTest.php   (IMMO-23, IMMO-19, IMMO-20)
@@ -544,8 +558,8 @@ Les chemins backend sont relatifs à `services/<service>/` (dossiers standard ci
 | CIN et date de naissance chiffrés | IMMO-12 | auth | ProfilPage.jsx | authApi.js | routes/api.php | ProfilController + ModifierProfilRequest | ChiffrementCinService | Client | create_clients | ChiffrementCinTest |
 | Agences (super admin) | IMMO-11 | auth | — (pas de page prévue) | authApi.js | routes/api.php | AgenceController + CreerAgenceRequest, ModifierAgenceRequest | — | Agence | create_agences | AgenceTest |
 | Agents d’une agence | IMMO-11 | auth | — (pas de page prévue) | authApi.js | routes/api.php | AgentController + CreerAgentRequest, ModifierAgentRequest | — | Agent, Utilisateur | create_agents | AgentTest |
-| Biens de démonstration (1 800, CSV) | IMMO-15 | biens | — | — | — | — (DatabaseSeeder → BiensDemoMarocSeeder + LigneBienDemo ; fichier database/data/biens_demo_maroc.csv, colonnes dans LISEZMOI.md) | — | Bien, Caracteristique, Localisation | add_origine_to_biens, add_attributs_demo_to_caracteristiques | LigneBienDemoTest |
-| Attributs d’un bien saisi par l’agence (mêmes que le CSV) | IMMO-15 | biens | — (pas encore de formulaire) | — | routes/api.php (POST/PATCH /api/biens) | BienController + CreerBienRequest, ModifierBienRequest (règles partagées : ReglesCaracteristiques) | BienService (référence AG-00001, source agence) | Bien, Caracteristique | add_origine_to_biens, add_attributs_demo_to_caracteristiques | AttributsBienTest |
+| Biens de démonstration (1 800, CSV ; sans agent responsable, relançable sans doublon) | IMMO-15 | biens | — | — | — | — (DatabaseSeeder → BiensDemoMarocSeeder + LigneBienDemo ; fichier database/data/biens_demo_maroc.csv, colonnes dans LISEZMOI.md) | — | Bien, Caracteristique, Localisation | add_origine_to_biens, add_attributs_demo_to_caracteristiques, drop_agence_id_from_biens | LigneBienDemoTest, BiensDemoMarocSeederTest |
+| Ajouter un bien (mêmes attributs que le CSV ; agent responsable : l’agent connecté, ou celui choisi par l’admin) | IMMO-15 | biens | NouveauBienPage.jsx (/biens/nouveau, lien « Ajouter un bien » de Navbar.jsx) : SectionAnnonce, SectionCaracteristiques, SectionLocalisation (ChoixPosition), ChampSaisie ; formulaireBien.js, agentsDemo.js (provisoire, IMMO-11), shared/utils/roles.js | biensApi.js (creerBien) | routes/api.php (POST/PATCH /api/biens) | BienController + CreerBienRequest, ModifierBienRequest (règles partagées : ReglesCaracteristiques ; messages : MessagesBienEnFrancais) | BienService (agentResponsable, référence AG-00001, source agence) | Bien, Caracteristique | add_origine_to_biens, add_attributs_demo_to_caracteristiques, drop_agence_id_from_biens | AttributsBienTest, AgentResponsableTest |
 | Annonces (CRUD) | IMMO-16 | biens | ListeBiensPage.jsx, DetailBienPage.jsx | biensApi.js | routes/api.php | BienController + CreerBienRequest, ModifierBienRequest (droits : BienPolicy ; JSON : BienResource) | BienService | Bien, Caracteristique, Localisation | create_biens, create_caracteristiques, create_localisations | BienTest |
 | Mise en page de la liste et de la fiche (sans ticket) | — | biens | ListeBiensPage.jsx (filtres en haut, ResultatsBiens à gauche, carte à droite ; bouton Liste / Carte sur écran étroit, useEcranLarge.js), DetailBienPage.jsx (EnteteBien, GaleriePhotos, ResumeBien à droite, InfosBien, VuesDuBien, LocalisationBien) ; largeur commune : --largeur dans shared/styles/tokens.css | biensApi.js | — | — | — | — | — | — |
 | Vérification du JWT dans biens | IMMO-16 (émis par IMMO-8) | biens | — | — | routes/api.php (middleware auth:jwt) | — (AuthJwtServiceProvider, config/jwt.php, config/auth.php) | VerificationJwtService | UtilisateurJwt (app/Auth, pas de table) | — | BienTest |
@@ -581,7 +595,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 | Email de vérification ou de mot de passe non reçu | notifications : Listeners/EnvoyerEmailVerification | auth : Events/UtilisateurInscrit, puis EmailService | `docker compose -f docker-compose.microservices.yml logs -f notifications rabbitmq` |
 | CIN illisible ou mal enregistré | auth : ChiffrementCinService | ModifierProfilRequest, Client, CIN_CLE_CHIFFREMENT | `docker compose -f docker-compose.microservices.yml logs -f auth` |
 | 401 sur toutes les routes protégées de biens | biens : Services/VerificationJwtService (log « Jeton JWT refusé » + raison) | AUTH_JWT_PUBLIC_KEY du .env de biens, claims sub / role / agence_id / exp du jeton | `docker compose -f docker-compose.microservices.yml logs -f biens` |
-| 403 en modifiant ou supprimant un bien | biens : Policies/BienPolicy (agence propriétaire ?) | Auth/UtilisateurJwt::estMembreDAgence (rôle agent ou admin_agence + agence_id) | `docker compose -f docker-compose.microservices.yml logs -f biens` |
+| 403 en modifiant ou supprimant un bien | biens : Policies/BienPolicy (agent ou admin de l’agence ? une seule agence : pas de colonne agence_id) | Auth/UtilisateurJwt::estMembreDAgence (rôle agent ou admin_agence + claim agence_id du jeton) | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Erreur 403 sur une action agence | auth : AgenceController / AgentController | Utilisateur (rôle), puis la Policy du service appelé | `docker compose -f docker-compose.microservices.yml logs -f auth` |
 | Annonce non enregistrée | biens : CreerBienRequest / ModifierBienRequest | BienController, BienPolicy | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Les filtres ne renvoient rien | biens : FiltreBienService | RechercheBienRequest, features/biens/components/FiltresBiens.jsx | `docker compose -f docker-compose.microservices.yml logs -f biens` |
@@ -815,6 +829,11 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/bootstrap/app.php`
 - `services/biens/public/index.php`
 - `services/biens/tests/Feature/BaseBiensTest.php`
+- Une seule agence : `services/biens/database/migrations/2026_12_19_000015_drop_agence_id_from_biens_table.php` (plus de colonne `agence_id` ; tout agent ou admin de l’agence gère tous les biens), `app/Policies/BienPolicy.php`, `app/Auth/UtilisateurJwt.php` (estAdminDAgence), `app/Events/BienCree.php`, `BienModifie.php`, `BienSupprime.php` (agentId), `app/Http/Controllers/BienController.php` (mes-biens = tous les biens)
+- Agent responsable : `app/Services/BienService.php` (l’agent connecté ; l’admin peut en choisir un autre), `app/Http/Requests/CreerBienRequest.php` (agent_id), `MessagesBienEnFrancais.php` ; biens de démonstration sans agent (agent_id NULL)
+- `services/biens/tests/Feature/AgentResponsableTest.php`, `BiensDemoMarocSeederTest.php` (relancé deux fois : pas de doublon), `BienTest.php`, `tests/Concerns/CreeDesBiens.php`
+- Formulaire « Ajouter un bien » : `frontend/src/features/biens/pages/NouveauBienPage.jsx`, `NouveauBienPage.css`, `components/SectionAnnonce.jsx`, `SectionCaracteristiques.jsx`, `SectionLocalisation.jsx`, `ChoixPosition.jsx`, `ChampSaisie.jsx`, `FormulaireBien.css`, `formulaireBien.js`, `agentsDemo.js`, `api/biensApi.js`, `frontend/src/shared/utils/roles.js`, `shared/components/Navbar.jsx`, `frontend/src/App.jsx`
+- Pied de page retiré : `frontend/src/shared/components/Layout.jsx` (Footer.jsx supprimé), `shared/styles/composants.css`
 
 ### IMMO-16 — [biens] CRUD des annonces avec caractéristiques
 
@@ -916,7 +935,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `frontend/src/features/biens/components/GaleriePhotos.css`
 - `frontend/src/features/biens/components/Plan2D.jsx`
 - `frontend/src/features/biens/components/Plan2D.css`
-- `frontend/src/features/biens/components/GestionMedias.jsx` (visible pour l’agence propriétaire, donc après IMMO-8)
+- `frontend/src/features/biens/components/GestionMedias.jsx` (visible pour les agents et admins de l’agence, donc après IMMO-8)
 - `frontend/src/features/biens/components/GestionMedias.css`
 - `frontend/src/features/biens/components/CarteAnnonce.jsx` (photo principale)
 - `frontend/src/features/biens/components/CarteInteractive.jsx` (photo dans la bulle)
@@ -927,7 +946,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 
 ### IMMO-20 — [biens] Vue 3D intérieure et vue extérieure
 
-Étape 1 faite : modèles .glb envoyés par l’agence propriétaire, publiés par elle (un seul publié par type et par bien), photo 360° (une par bien), crédit de l’auteur (CC0, CC-BY ou propre).
+Étape 1 faite : modèles .glb envoyés et publiés par l’agence (un seul publié par type et par bien), photo 360° (une par bien), crédit de l’auteur (CC0, CC-BY ou propre).
 
 - `services/biens/app/Http/Controllers/Modele3dController.php`
 - `services/biens/app/Http/Controllers/MediaController.php` (.glb servis en model/gltf-binary)
@@ -964,7 +983,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `frontend/src/features/biens/components/VuesDuBien.jsx`, `VuesDuBien.css`
 - `frontend/src/features/biens/components/Visionneuse3D.jsx`, `Visionneuse3D.css`
 - `frontend/src/features/biens/components/Panorama360.jsx`, `Panorama360.css`
-- `frontend/src/features/biens/components/GestionModeles3D.jsx`, `GestionModeles3D.css` (visible pour l’agence propriétaire, donc après IMMO-8)
+- `frontend/src/features/biens/components/GestionModeles3D.jsx`, `GestionModeles3D.css` (visible pour les agents et admins de l’agence, donc après IMMO-8)
 - `frontend/src/features/biens/components/ListeModeles3D.jsx`
 - `frontend/src/features/biens/components/FormulaireModele3D.jsx`, `FormulaireModele3D.css`
 - `frontend/src/features/biens/components/GestionPhoto360.jsx`

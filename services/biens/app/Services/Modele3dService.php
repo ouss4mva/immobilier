@@ -21,7 +21,7 @@ use Throwable;
  */
 class Modele3dService
 {
-    /** Les modèles d'un bien : tous pour son agence, seulement les publiés pour les autres. */
+    /** Les modèles d'un bien : tous pour l'agence, seulement les publiés pour les visiteurs et les clients. */
     public function lister(Bien $bien, bool $voirTout): Collection
     {
         return $bien->modeles3d()

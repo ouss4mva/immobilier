@@ -20,7 +20,7 @@ class Photo360Test extends TestCase
     use CreeDesBiens;
     use RefreshDatabase;
 
-    private const AGENCE_A = 10;
+    private const AGENCE = 10;
 
     protected function setUp(): void
     {
@@ -31,7 +31,7 @@ class Photo360Test extends TestCase
 
     public function test_une_photo_360_au_mauvais_format_est_refusee(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
 
         $this->envoyer360($bien, UploadedFile::fake()->image('salon.jpg', 1600, 1000))
             ->assertUnprocessable()
@@ -46,7 +46,7 @@ class Photo360Test extends TestCase
 
     public function test_une_photo_360_de_plus_de_15_mo_est_refusee(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
 
         $this->envoyer360($bien, UploadedFile::fake()->create('vue.jpg', 15 * 1024 + 1, 'image/jpeg'))
             ->assertUnprocessable()
@@ -55,7 +55,7 @@ class Photo360Test extends TestCase
 
     public function test_une_photo_360_est_reduite_a_4096_px_de_large(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
 
         $this->envoyer360($bien, UploadedFile::fake()->image('vue.jpg', 5000, 2500))
             ->assertCreated()
@@ -67,7 +67,7 @@ class Photo360Test extends TestCase
 
     public function test_une_nouvelle_photo_360_remplace_l_ancienne(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
         $this->envoyer360($bien, UploadedFile::fake()->image('ancienne.jpg', 2000, 1000))->assertCreated();
         $ancienne = Media::sole();
 
@@ -80,8 +80,8 @@ class Photo360Test extends TestCase
 
     public function test_la_fiche_renvoie_la_photo_360_a_part_de_la_galerie(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A, ['statut' => 'disponible']);
-        $sansPhoto = $this->creerBien(self::AGENCE_A, ['statut' => 'disponible']);
+        $bien = $this->creerBien(['statut' => 'disponible']);
+        $sansPhoto = $this->creerBien(['statut' => 'disponible']);
         $this->envoyer360($bien, UploadedFile::fake()->image('vue.jpg', 2000, 1000))->assertCreated();
 
         $this->getJson("/api/biens/{$bien->id}", $this->sansJeton())
@@ -95,12 +95,12 @@ class Photo360Test extends TestCase
 
     public function test_la_photo_360_n_entre_pas_dans_l_ordre_de_la_galerie(): void
     {
-        $bien = $this->creerBien(self::AGENCE_A);
+        $bien = $this->creerBien();
         $photo = $bien->medias()->create(['type' => 'photo', 'chemin' => "biens/{$bien->id}/photo.jpg"]);
         $this->envoyer360($bien, UploadedFile::fake()->image('vue.jpg', 2000, 1000))->assertCreated();
 
         // Le panneau d'IMMO-19 n'envoie que les photos et les plans : la liste doit rester complète sans la 360°.
-        $this->patchJson("/api/biens/{$bien->id}/medias/ordre", ['ids' => [$photo->id]], $this->entetesPour('agent', self::AGENCE_A))
+        $this->patchJson("/api/biens/{$bien->id}/medias/ordre", ['ids' => [$photo->id]], $this->entetesPour('agent', self::AGENCE))
             ->assertOk();
     }
 
@@ -109,7 +109,7 @@ class Photo360Test extends TestCase
         return $this->post(
             "/api/biens/{$bien->id}/medias",
             ['type' => 'photo_360', 'fichier' => $fichier],
-            $this->entetesPour('agent', self::AGENCE_A) + ['Accept' => 'application/json'],
+            $this->entetesPour('agent', self::AGENCE) + ['Accept' => 'application/json'],
         );
     }
 }
