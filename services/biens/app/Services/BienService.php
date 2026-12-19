@@ -12,10 +12,11 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Rôle : crée, modifie et supprime une annonce avec ses caractéristiques et sa localisation.
- * Tickets Jira : IMMO-16, IMMO-19 (fichiers des médias effacés avec le bien)
+ * Tickets Jira : IMMO-16, IMMO-19 (fichiers des médias effacés avec le bien), IMMO-15 (référence et origine)
  *
  * Chaque écriture se fait dans une transaction : un bien n'existe jamais sans ses caractéristiques.
  * Les événements partent après le commit, pour ne jamais annoncer un bien qui n'a pas été enregistré.
+ * Un bien saisi par l'agence reçoit la source « agence » et une référence AG-00042 (42 = son id).
  */
 class BienService
 {
@@ -26,10 +27,14 @@ class BienService
     public function creer(UtilisateurJwt $auteur, array $donnees): Bien
     {
         $bien = DB::transaction(function () use ($auteur, $donnees) {
-            $bien = new Bien(Arr::except($donnees, self::RELATIONS));
+            $bien = new Bien(Arr::except($donnees, self::RELATIONS) + $this->etatDescription($donnees['description'] ?? null));
+            $bien->source = Bien::SOURCE_AGENCE;
             // Le propriétaire vient du jeton, jamais du corps de la requête.
             $bien->agence_id = $auteur->agenceId;
             $bien->agent_id = $auteur->role === 'agent' ? $auteur->id : null;
+            $bien->save();
+            // La référence reprend l'id, connu seulement après l'enregistrement.
+            $bien->reference = sprintf('AG-%05d', $bien->id);
             $bien->save();
 
             $bien->caracteristique()->create($donnees['caracteristiques']);
@@ -47,7 +52,11 @@ class BienService
     public function modifier(Bien $bien, array $donnees): Bien
     {
         DB::transaction(function () use ($bien, $donnees) {
-            $bien->fill(Arr::except($donnees, self::RELATIONS))->save();
+            $bien->fill(Arr::except($donnees, self::RELATIONS));
+            if (array_key_exists('description', $donnees)) {
+                $bien->fill($this->etatDescription($donnees['description']));
+            }
+            $bien->save();
 
             if (isset($donnees['caracteristiques'])) {
                 $bien->caracteristique()->updateOrCreate([], $donnees['caracteristiques']);
@@ -61,6 +70,14 @@ class BienService
         BienModifie::dispatch($bien->id, $bien->agence_id);
 
         return $bien->refresh()->load(['caracteristique', 'localisation']);
+    }
+
+    /** Description écrite par l'agence : manuelle et rédigée ; absente : à générer (IMMO-21). */
+    private function etatDescription(?string $description): array
+    {
+        return filled($description)
+            ? ['mode_description' => 'manuel', 'statut_description' => 'redigee']
+            : ['mode_description' => 'auto', 'statut_description' => 'a_generer'];
     }
 
     public function supprimer(Bien $bien): void

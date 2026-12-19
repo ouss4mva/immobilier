@@ -7,8 +7,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Rôle : forme JSON d'une annonce renvoyée par l'API (contrat lu par le frontend).
- * Tickets Jira : IMMO-16, IMMO-18, IMMO-19, IMMO-20
+ * Tickets Jira : IMMO-15, IMMO-16, IMMO-18, IMMO-19, IMMO-20
  *
+ * Une caractéristique inconnue vaut null (pas 0 ni false) : le frontend ne l'affiche pas.
  * prix et surface sont des chaînes décimales ("6500.00") pour ne rien perdre en précision.
  * distance_km n'apparaît que dans les résultats « autour de moi » (IMMO-18).
  * photo_principale, photos, plans (IMMO-19) et photo_360 (IMMO-20) n'apparaissent que si la requête a chargé les médias.
@@ -21,17 +22,22 @@ class BienResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'reference' => $this->reference,
+            'source' => $this->source,
             'agence_id' => $this->agence_id,
             'agent_id' => $this->agent_id,
             'titre' => $this->titre,
             'description' => $this->description,
+            'mode_description' => $this->mode_description,
+            'statut_description' => $this->statut_description,
             'type_bien' => $this->type_bien,
             'transaction' => $this->transaction,
             'prix' => $this->prix,
             'statut' => $this->statut,
             'caracteristiques' => $this->whenLoaded('caracteristique', fn () => $this->caracteristique?->only([
-                'surface', 'nb_chambres', 'nb_salles_bain', 'etage', 'age', 'etat',
-                'ascenseur', 'parking', 'piscine', 'jardin', 'securite',
+                'surface', 'nb_chambres', 'nb_salles_bain', 'nb_voyageurs_max', 'etage',
+                'age', 'anciennete', 'annee_construction', 'etat',
+                'ascenseur', 'parking', 'piscine', 'jardin', 'securite', 'terrasse',
             ])),
             'localisation' => $this->whenLoaded('localisation', fn () => $this->localisation?->only([
                 'ville', 'quartier', 'adresse', 'latitude', 'longitude',

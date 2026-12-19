@@ -1,5 +1,5 @@
 // Rôle : carte d'une annonce dans les résultats de recherche (photo, prix, titre, lieu, surface, chambres).
-// Tickets Jira : IMMO-16, IMMO-17, IMMO-19 (photo principale)
+// Tickets Jira : IMMO-16, IMMO-17, IMMO-19 (photo principale), IMMO-15 (voyageurs d'une location à la nuit)
 import { Link } from 'react-router-dom'
 import Icone from '../../../shared/components/Icone'
 import Visuel from '../../../shared/components/Visuel'
@@ -9,14 +9,15 @@ import './CarteAnnonce.css'
 
 const nombre = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 
-/** Surface, chambres et salles de bain, chacune avec son icône (seulement celles qui sont connues). */
+/** Surface, chambres, salles de bain et voyageurs, chacun avec son icône (seulement ceux qui sont connus). */
 function DetailsAnnonce({ caracteristiques }) {
   if (!caracteristiques) return null
-  const { surface, nb_chambres: chambres, nb_salles_bain: sallesDeBain } = caracteristiques
+  const { surface, nb_chambres: chambres, nb_salles_bain: sallesDeBain, nb_voyageurs_max: voyageurs } = caracteristiques
   const details = [
     surface != null && { icone: 'surface', texte: `${nombre.format(Number(surface))} m²` },
     chambres != null && { icone: 'lit', texte: `${chambres} ch.`, titre: `${chambres} ${chambres > 1 ? 'chambres' : 'chambre'}` },
     sallesDeBain != null && { icone: 'bain', texte: `${sallesDeBain} sdb`, titre: `${sallesDeBain} ${sallesDeBain > 1 ? 'salles de bain' : 'salle de bain'}` },
+    voyageurs != null && { icone: 'personnes', texte: `${voyageurs} voy.`, titre: `${voyageurs} voyageurs au plus` },
   ].filter(Boolean)
 
   return (

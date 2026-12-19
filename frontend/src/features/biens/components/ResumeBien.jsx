@@ -1,5 +1,5 @@
 // Rôle : résumé de la fiche d'un bien, toujours visible à côté du détail : prix, chiffres clés, lien vers la carte.
-// Ticket Jira : IMMO-16 (le prix était dans InfosBien)
+// Tickets Jira : IMMO-16 (le prix était dans InfosBien), IMMO-15 (voyageurs)
 import Icone from '../../../shared/components/Icone'
 import { formaterPrix } from '../../../shared/utils/format'
 import { UNITES_PRIX } from '../libelles'
@@ -8,14 +8,15 @@ import './ResumeBien.css'
 const nombre = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const dateLongue = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
 
-/** Surface, chambres, salles de bain en une ligne courte (le détail est dans « Caractéristiques »). */
+/** Surface, chambres, salles de bain ou voyageurs en une ligne courte (le détail est dans « Caractéristiques »). */
 function chiffresCles(caracteristiques) {
   if (!caracteristiques) return []
-  const { surface, nb_chambres: chambres, nb_salles_bain: sallesDeBain } = caracteristiques
+  const { surface, nb_chambres: chambres, nb_salles_bain: sallesDeBain, nb_voyageurs_max: voyageurs } = caracteristiques
   return [
     surface != null && { icone: 'surface', texte: `${nombre.format(Number(surface))} m²` },
     chambres != null && { icone: 'lit', texte: `${chambres} ${chambres > 1 ? 'chambres' : 'chambre'}` },
     sallesDeBain != null && { icone: 'bain', texte: `${sallesDeBain} sdb` },
+    voyageurs != null && { icone: 'personnes', texte: `${voyageurs} voyageurs` },
   ].filter(Boolean)
 }
 

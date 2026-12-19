@@ -3,14 +3,13 @@
 namespace App\Http\Requests;
 
 use App\Models\Bien;
-use App\Models\Caracteristique;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
  * Rôle : vérifie le droit de créer une annonce, puis valide ses champs, ses caractéristiques et sa localisation.
- * Ticket Jira : IMMO-16
+ * Tickets Jira : IMMO-16, IMMO-15 (mêmes attributs que les biens de démonstration)
  *
  * agence_id et agent_id ne sont pas acceptés : ils viennent du jeton de l'utilisateur connecté.
  */
@@ -33,17 +32,7 @@ class CreerBienRequest extends FormRequest
             'statut' => ['sometimes', Rule::in(Bien::STATUTS_A_LA_CREATION)],
 
             'caracteristiques' => ['required', 'array'],
-            'caracteristiques.surface' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:999999.99'],
-            'caracteristiques.nb_chambres' => ['sometimes', 'integer', 'between:0,50'],
-            'caracteristiques.nb_salles_bain' => ['sometimes', 'integer', 'between:0,50'],
-            'caracteristiques.etage' => ['nullable', 'integer', 'between:-5,120'],
-            'caracteristiques.age' => ['nullable', 'integer', 'between:0,1000'],
-            'caracteristiques.etat' => ['nullable', Rule::in(Caracteristique::ETATS)],
-            'caracteristiques.ascenseur' => ['sometimes', 'boolean'],
-            'caracteristiques.parking' => ['sometimes', 'boolean'],
-            'caracteristiques.piscine' => ['sometimes', 'boolean'],
-            'caracteristiques.jardin' => ['sometimes', 'boolean'],
-            'caracteristiques.securite' => ['sometimes', 'boolean'],
+            ...ReglesCaracteristiques::pour(),
 
             'localisation' => ['required', 'array'],
             'localisation.ville' => ['required', 'string', 'max:100'],

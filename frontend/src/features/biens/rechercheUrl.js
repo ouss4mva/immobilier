@@ -9,7 +9,7 @@ const CHAMPS_AVEC_ERREUR_AFFICHEE = new Set(CHAMPS_FILTRES.map(({ nom }) => nom)
 
 // Filtres sans champ de saisie : leur erreur s'affiche dans la page, précédée de ce libellé.
 const LIBELLES_SANS_CHAMP = {
-  transaction: 'Louer / Acheter',
+  transaction: 'Type d’annonce',
   ascenseur: 'Ascenseur',
   parking: 'Parking',
   piscine: 'Piscine',
