@@ -1,5 +1,5 @@
 /* Rôle : mise en page de la fiche d'un bien (en-tête, galerie, deux colonnes, sections, squelette de chargement).
-   Tickets Jira : IMMO-19, IMMO-20 (informations dans components/InfosBien.css, résumé dans ResumeBien.css) */
+   Tickets Jira : IMMO-16 (boutons de l’agence), IMMO-19, IMMO-20 (informations dans components/InfosBien.css, résumé dans ResumeBien.css) */
 
 .detail-bien {
   display: grid;
@@ -11,9 +11,29 @@
   padding-top: 24px;
 }
 
-.detail-bien .retour {
-  justify-self: start;
+/* Lien de retour à gauche ; pour l'agence, boutons Modifier et Supprimer à droite. */
+.detail-bien-haut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   margin-bottom: -8px;
+}
+
+.detail-bien .retour {
+  margin-bottom: 0;
+}
+
+.actions-bien {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+
+.actions-bien-boutons {
+  display: flex;
+  gap: 8px;
 }
 
 .detail-bien-colonnes {

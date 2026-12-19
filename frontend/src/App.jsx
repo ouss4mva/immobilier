@@ -4,6 +4,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import DetailBienPage from './features/biens/pages/DetailBienPage'
 import ListeBiensPage from './features/biens/pages/ListeBiensPage'
+import ModifierBienPage from './features/biens/pages/ModifierBienPage'
 import NouveauBienPage from './features/biens/pages/NouveauBienPage'
 import Layout from './shared/components/Layout'
 
@@ -21,12 +22,20 @@ export default function App() {
           </Layout>
         }
       />
-      {/* Réservée à l'agence : la page affiche elle-même un message aux autres visiteurs. */}
+      {/* Réservées à l'agence : chaque page affiche elle-même un message aux autres visiteurs. */}
       <Route
         path="/biens/nouveau"
         element={
           <Layout>
             <NouveauBienPage />
+          </Layout>
+        }
+      />
+      <Route
+        path="/biens/:id/modifier"
+        element={
+          <Layout>
+            <ModifierBienPage />
           </Layout>
         }
       />

@@ -1,6 +1,6 @@
 // Rôle : appels HTTP vers le service biens (annonces, recherche, photos, description).
 // Réutilise le client partagé src/shared/api/axios.js.
-// Tickets Jira : IMMO-15, IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21
+// Tickets Jira : IMMO-15, IMMO-16 (création, modification, suppression), IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21
 import api from '../../../shared/api/axios'
 
 // Retire les filtres vides : l'API ne reçoit que les filtres réellement choisis.
@@ -60,6 +60,20 @@ export async function creerBien(corps) {
 }
 
 /**
+ * Modifie une annonce (IMMO-16) : seuls les champs envoyés changent, null vide un champ.
+ * Réservé aux agents et admins de l'agence (403 sinon). Une erreur 422 détaille chaque champ refusé (errors).
+ */
+export async function modifierBien(id, corps) {
+  const reponse = await api.patch(`/api/biens/${id}`, corps)
+  return reponse.data.data
+}
+
+/** Supprime une annonce avec ses caractéristiques, sa localisation et ses photos (IMMO-16). */
+export async function supprimerBien(id) {
+  await api.delete(`/api/biens/${id}`)
+}
+
+/**
  * Envoie UNE photo (IMMO-19). Seul le type « photo » est accepté par l'API.
  * surProgression(pourcentage) est appelée pendant l'envoi, pour la barre de progression.
  */
@@ -107,6 +121,8 @@ const biensApi = {
   autourDeMoi,
   detailBien,
   creerBien,
+  modifierBien,
+  supprimerBien,
   envoyerMedia,
   ordonnerMedias,
   supprimerMedia,
