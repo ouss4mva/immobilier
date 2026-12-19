@@ -7,7 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Rôle : forme JSON d'une photo ou d'un plan 2D (contrat lu par le frontend).
- * Ticket Jira : IMMO-19
+ * Ticket Jira : IMMO-19 (credit : photos de démonstration)
  *
  * url et miniature sont relatives au site (/api/biens/fichiers/…) : elles marchent derrière
  * le proxy de Vite comme derrière la gateway Traefik.
@@ -24,6 +24,7 @@ class MediaResource extends JsonResource
             'url' => $this->url(),
             'miniature' => $this->urlMiniature(),
             'ordre' => $this->ordre,
+            'credit' => $this->credit,
         ];
     }
 }

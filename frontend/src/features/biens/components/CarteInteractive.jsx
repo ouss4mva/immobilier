@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Circle, CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet'
 import { Link } from 'react-router-dom'
 import Icone from '../../../shared/components/Icone'
+import Photo from '../../../shared/components/Photo'
 import { ATTRIBUTION_OSM, TUILES_OSM } from '../../../shared/leaflet'
 import { formaterPrix } from '../../../shared/utils/format'
 import { autourDeMoi, pointsCarte } from '../api/biensApi'
@@ -313,7 +314,8 @@ export default function CarteInteractive({ filtres = {} }) {
           <CircleMarker key={bien.id} center={[bien.latitude, bien.longitude]} radius={7} pathOptions={STYLE_BIEN}>
             <Popup>
               <div className="carte-interactive-bulle">
-                {bien.miniature && <img className="carte-interactive-bulle-photo" src={bien.miniature} alt="" />}
+                {/* Sans photo, ou si elle ne charge pas, la bulle n'a simplement pas d'image. */}
+                <Photo src={bien.miniature} className="carte-interactive-bulle-photo" loading="eager" />
                 <strong>{bien.titre}</strong>
                 <span>
                   {formaterPrix(bien.prix)}

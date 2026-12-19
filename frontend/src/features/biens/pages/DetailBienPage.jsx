@@ -108,7 +108,7 @@ export default function DetailBienPage() {
 
       {/* Mobile : galerie, résumé, détail. Ordinateur : galerie et détail à gauche, résumé à droite (CSS). */}
       <div className="detail-bien-colonnes">
-        <GaleriePhotos bienId={bien.id} titre={bien.titre} photos={bien.photos ?? []} />
+        <GaleriePhotos bienId={bien.id} titre={bien.titre} typeBien={bien.type_bien} photos={bien.photos ?? []} />
         <ResumeBien bien={bien} />
         <div className="detail-bien-principal">
           <InfosBien bien={bien} />

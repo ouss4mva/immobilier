@@ -2,7 +2,7 @@
 // Tickets Jira : IMMO-16, IMMO-17, IMMO-19 (photo principale), IMMO-15 (voyageurs d'une location à la nuit)
 import { Link } from 'react-router-dom'
 import Icone from '../../../shared/components/Icone'
-import Visuel from '../../../shared/components/Visuel'
+import Photo from '../../../shared/components/Photo'
 import { formaterPrix } from '../../../shared/utils/format'
 import { ETIQUETTES, UNITES_PRIX } from '../libelles'
 import './CarteAnnonce.css'
@@ -40,12 +40,8 @@ export default function CarteAnnonce({ bien }) {
     <article className="carte-bien">
       <Link to={`/biens/${bien.id}`} className="carte-bien-lien">
         <div className="carte-bien-visuel">
-          {/* La miniature de la photo principale ; sans photo, le motif de remplacement. */}
-          {bien.photo_principale ? (
-            <img className="visuel" src={bien.photo_principale.miniature} alt="" loading="lazy" />
-          ) : (
-            <Visuel bien={{ id: bien.id, title: bien.titre, image: null }} />
-          )}
+          {/* La miniature de la photo principale ; sans photo (ou si elle ne charge pas), l'image par défaut. */}
+          <Photo src={bien.photo_principale?.miniature} bien={{ id: bien.id, title: bien.titre, type: bien.type_bien }} />
           <span className="etiquette-annonce">{ETIQUETTES[bien.transaction] ?? bien.transaction}</span>
         </div>
 

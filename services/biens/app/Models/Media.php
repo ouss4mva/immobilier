@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $type
  * @property string $chemin
  * @property int $ordre
+ * @property string|null $credit  auteur ou source de la photo (photos de démonstration), affiché sous l'image
  */
 class Media extends Model
 {
@@ -33,6 +34,7 @@ class Media extends Model
         'type',
         'chemin',
         'ordre',
+        'credit',
     ];
 
     protected function casts(): array

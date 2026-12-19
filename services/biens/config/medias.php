@@ -33,4 +33,9 @@ return [
         'plan_2d' => 5,
     ],
 
+    // Photos de démonstration (PhotosDemoSeeder) : le CSV, et le nombre de biens à charger.
+    // PHOTOS_LIMIT vide = tous les biens (environ 270 Mo copiés) ; 50 = les 50 premiers biens du CSV seulement.
+    'photos_demo_csv' => database_path('seeders/data/photos/photos_biens_demo_maroc.csv'),
+    'photos_demo_limite' => env('PHOTOS_LIMIT') ? (int) env('PHOTOS_LIMIT') : null,
+
 ];
