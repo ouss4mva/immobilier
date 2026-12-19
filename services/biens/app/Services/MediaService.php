@@ -32,14 +32,17 @@ class MediaService
 
     public function __construct(private readonly EncodageImageService $encodage) {}
 
-    /** Ajoute une photo ou un plan à la fin de la galerie du bien, ou remplace sa photo 360°. */
-    public function ajouter(Bien $bien, string $type, UploadedFile $fichier): Media
+    /**
+     * Ajoute une photo ou un plan à la fin de la galerie du bien, ou remplace sa photo 360°.
+     * $credit : auteur ou source de la photo (photos de démonstration) ; null pour un envoi de l'agence.
+     */
+    public function ajouter(Bien $bien, string $type, UploadedFile $fichier, ?string $credit = null): Media
     {
         $largeurMax = $type === 'photo_360' ? config('medias.largeur_max_360') : config('medias.largeur_max');
         [$image, $miniature] = $this->encodage->reencoder($fichier, $largeurMax);
         $chemin = "biens/{$bien->id}/".Str::uuid().'.'.self::EXTENSIONS[$fichier->getMimeType()];
 
-        [$media, $remplacees] = DB::transaction(function () use ($bien, $type, $chemin, $image, $miniature) {
+        [$media, $remplacees] = DB::transaction(function () use ($bien, $type, $chemin, $image, $miniature, $credit) {
             // Verrou sur le bien : deux envois simultanés comptent l'un après l'autre et ne dépassent pas la limite.
             Bien::whereKey($bien->id)->lockForUpdate()->first();
 
@@ -50,7 +53,7 @@ class MediaService
             $this->disque()->put(Media::cheminDeLaMiniature($chemin), $miniature);
 
             try {
-                return [$bien->medias()->create(['type' => $type, 'chemin' => $chemin, 'ordre' => $ordre]), $remplacees];
+                return [$bien->medias()->create(['type' => $type, 'chemin' => $chemin, 'ordre' => $ordre, 'credit' => $credit]), $remplacees];
             } catch (Throwable $erreur) {
                 // Pas de ligne en base : on ne laisse pas de fichiers orphelins.
                 $this->supprimerFichiers($chemin);
