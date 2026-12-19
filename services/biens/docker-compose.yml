@@ -1,0 +1,59 @@
+# Rôle : le service biens seul : web (app), file d'attente (queue) et sa base MySQL (biens_db).
+# Tickets Jira : IMMO-22 (image), IMMO-47 (volume des photos)
+#
+# Préparer : cp .env.docker.example .env.docker, puis remplir les valeurs (voir README.md).
+# Lancer   : docker compose up --build -d      → API sur http://localhost:8010/api/biens
+# Arrêter  : docker compose down                (les volumes, donc la base et les photos, restent)
+
+# Réglages communs à app et queue : même image, mêmes variables, même volume des photos.
+x-biens: &biens
+  build: .
+  image: immo-biens:local
+  env_file: .env.docker
+  environment:
+    DB_HOST: biens_db
+    DB_PORT: "3306"
+  volumes:
+    # Les photos (MediaService, disque « public ») : storage/app/public/biens/<id>/.
+    - biens_photos:/var/www/html/storage/app/public
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *biens
+    ports:
+      - "127.0.0.1:8010:8080"
+    depends_on:
+      biens_db:
+        condition: service_healthy
+
+  # Un seul processus par conteneur : la file d'attente rédige les descriptions automatiques.
+  queue:
+    <<: *biens
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=90"]
+    healthcheck:
+      disable: true   # pas d'Apache ici : le contrôle de santé de l'image ne s'applique pas
+    depends_on:
+      app:
+        condition: service_healthy   # les migrations (tables jobs) sont faites par app au démarrage
+
+  biens_db:
+    image: mysql:8.0
+    env_file: .env.docker   # MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD
+    volumes:
+      - biens_db_data:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1 (TCP) et non localhost (socket) : au premier démarrage, MySQL passe par un serveur
+      # temporaire sans réseau ; seul le vrai serveur répond en TCP.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+# Noms fixes (sans le préfixe du projet) : docker volume ls les montre tels quels.
+volumes:
+  biens_db_data:
+    name: biens_db_data
+  biens_photos:
+    name: biens_photos

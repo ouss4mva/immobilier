@@ -28,3 +28,6 @@ Thumbs.db
 
 # Photos de démonstration (IMMO-19, environ 92 Mo) : à récupérer, voir database/seeders/data/photos/README.md
 /database/seeders/data/photos/images/
+
+# Variables du docker-compose du service biens (IMMO-22) : copier .env.docker.example, jamais dans Git.
+.env.docker

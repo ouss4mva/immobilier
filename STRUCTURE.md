@@ -12,8 +12,8 @@ L'application actuelle reste dans `Projet-devops/`, non modifiée.
 - La 3D et le plan 2D ont été abandonnés (IMMO-20 et le plan 2D d’IMMO-19 retirés, avec la photo 360°) : la fiche d’un bien n’a plus que sa galerie de photos.
 - Description automatique (IMMO-21) : `DESCRIPTION_PROVIDER=gemini` (Gemini en ligne, niveau gratuit ; clé GEMINI_API_KEY seulement dans `services/biens/.env`, jamais dans Git) ou `modele` (phrases assemblées en PHP, sans réseau, par défaut). Si Gemini échoue, le modèle de phrases rédige le texte : une description est toujours produite, et `generateur_description` garde son origine. Les descriptions sont rédigées en arrière-plan : file d’attente en base (`QUEUE_CONNECTION=database`, tables jobs et failed_jobs), traitée par `php artisan queue:work` (service worker à prévoir dans IMMO-22). `php artisan biens:generer-descriptions --limit=20` remplit la démonstration.
 - Service biens (IMMO-15 à IMMO-19 et IMMO-21 faits) : application Laravel complète ; ses tests tournent sur MySQL 8 (base `biens_test`), car le schéma utilise un index spatial et `ST_Distance_Sphere`. Les photos (IMMO-19) demandent l’extension PHP GD (JPEG, PNG, WebP).
-- Envois de fichiers du service biens : PHP refuse par défaut tout fichier de plus de 2 Mo. `services/biens/php/uploads.ini` relève les limites (6 Mo par fichier pour les photos de 5 Mo, 8 Mo par requête, 256 Mo de mémoire pour décoder une photo de 25 mégapixels) ; il faudra le copier dans l’image Docker (IMMO-22).
-- Fichiers des photos (IMMO-19) : disque Laravel `public` (`services/biens/storage/app/public/biens/<id>/`), servis par l’API sous `/api/biens/fichiers/…`. En Docker, ce dossier devra être un volume (IMMO-47), sinon les photos disparaissent à chaque reconstruction du conteneur.
+- Envois de fichiers du service biens : PHP refuse par défaut tout fichier de plus de 2 Mo. `services/biens/php/uploads.ini` relève les limites (6 Mo par fichier pour les photos de 5 Mo, 8 Mo par requête, 256 Mo de mémoire pour décoder une photo de 25 mégapixels) ; il est copié dans l’image Docker (IMMO-22), et Apache limite le corps d’une requête à 8 Mo (`docker/apache-biens.conf`).
+- Fichiers des photos (IMMO-19) : disque Laravel `public` (`services/biens/storage/app/public/biens/<id>/`), servis par l’API sous `/api/biens/fichiers/…`. En Docker, ce dossier est le volume nommé `biens_photos` (IMMO-47) : les photos survivent à `docker compose down` et à la reconstruction de l’image. `storage:link` n’est pas nécessaire, car l’API sert elle-même les fichiers.
 - JWT entre services : le service auth signe en RS256 avec sa clé privée ; chaque service vérifie avec la clé publique (`AUTH_JWT_PUBLIC_KEY`). Claims attendus : `sub` (id utilisateur), `role` (client, agent, admin_agence, super_admin), `agence_id` (ou null), `exp`.
 - Commandes git de chaque branche, de sa création au pull : `gitcmd.md`.
 
@@ -264,7 +264,8 @@ immobilier/
 │   │   │   │   └── BienPolicy.php   (IMMO-16, IMMO-15)
 │   │   │   ├── Providers/
 │   │   │   │   ├── AuthJwtServiceProvider.php   (IMMO-16)
-│   │   │   │   └── DescriptionServiceProvider.php   (IMMO-21 ; choix du générateur)
+│   │   │   │   ├── DescriptionServiceProvider.php   (IMMO-21 ; choix du générateur)
+│   │   │   │   └── SanteServiceProvider.php   (IMMO-22 ; /up vérifie aussi la base)
 │   │   │   └── Services/
 │   │   │       ├── Description/   (IMMO-21)
 │   │   │       │   ├── CaracteristiquesConnues.php   (seules données envoyées à l'IA)
@@ -319,7 +320,11 @@ immobilier/
 │   │   │       ├── DatabaseSeeder.php   (IMMO-15, IMMO-19)
 │   │   │       ├── LigneBienDemo.php   (IMMO-15)
 │   │   │       └── PhotosDemoSeeder.php   (IMMO-19, photos de démo ; remplace MediasDemoSeeder, supprimé)
+│   │   ├── docker/
+│   │   │   ├── apache-biens.conf   (IMMO-22 ; port 8080, limite de 8 Mo)
+│   │   │   └── demarrer.sh   (IMMO-22 ; caches et migrations au démarrage)
 │   │   ├── php/
+│   │   │   ├── opcache.ini   (IMMO-22)
 │   │   │   └── uploads.ini   (IMMO-20, IMMO-22)
 │   │   ├── public/
 │   │   │   ├── .htaccess   (IMMO-2)
@@ -368,18 +373,24 @@ immobilier/
 │   │   │   │   ├── MediaTest.php   (IMMO-23, IMMO-19, IMMO-20)
 │   │   │   │   ├── NettoyageDescriptionTest.php   (IMMO-21, IMMO-23)
 │   │   │   │   ├── PhotosDemoSeederTest.php   (IMMO-19, photos de démo, IMMO-23)
-│   │   │   │   └── RechercheBienTest.php   (IMMO-23, IMMO-17, IMMO-18, IMMO-15)
+│   │   │   │   ├── RechercheBienTest.php   (IMMO-23, IMMO-17, IMMO-18, IMMO-15)
+│   │   │   │   └── SanteTest.php   (IMMO-22, IMMO-23)
 │   │   │   ├── Fixtures/
 │   │   │   │   └── gemini-interaction.json   (IMMO-21 ; vraie réponse de Gemini)
 │   │   │   └── TestCase.php   (IMMO-23, IMMO-16, IMMO-21 : Queue::fake)
+│   │   ├── .dockerignore   (IMMO-22 ; ni .env, ni vendor, ni photos de démo dans l’image)
 │   │   ├── .editorconfig   (IMMO-2)
+│   │   ├── .env.docker.example   (IMMO-22, IMMO-47 ; variables du docker-compose, sans secret)
 │   │   ├── .env.example   (IMMO-15, IMMO-49, IMMO-16)
-│   │   ├── .gitignore   (IMMO-2, IMMO-20, IMMO-19, photos de démo)
+│   │   ├── .gitattributes   (IMMO-22 ; scripts .sh en fins de ligne LF)
+│   │   ├── .gitignore   (IMMO-2, IMMO-20, IMMO-19, photos de démo, IMMO-22)
 │   │   ├── artisan   (IMMO-2, IMMO-15)
 │   │   ├── composer.json   (IMMO-2, IMMO-15, IMMO-16, IMMO-19)
 │   │   ├── composer.lock   (IMMO-2, IMMO-15, IMMO-16, IMMO-19)
+│   │   ├── docker-compose.yml   (IMMO-22, IMMO-47 ; app, queue, biens_db)
 │   │   ├── Dockerfile   (IMMO-22)
-│   │   └── phpunit.xml   (IMMO-15, IMMO-23, IMMO-20)
+│   │   ├── phpunit.xml   (IMMO-15, IMMO-23, IMMO-20)
+│   │   └── README.md   (IMMO-22, IMMO-47 ; lancement Docker et import des photos)
 │   ├── notifications/
 │   │   ├── app/
 │   │   │   ├── Console/
@@ -593,6 +604,7 @@ Les chemins backend sont relatifs à `services/<service>/` (dossiers standard ci
 | Rappel 24h avant la visite | IMMO-43 | notifications | — | — | — | — (EnvoyerRappelVisiteJob) | RappelVisiteService | Rappel | create_rappels | RappelVisiteTest |
 | Ajout à Google Calendar | IMMO-44 | notifications | — (fichier .ics joint à l’email) | — | — | — | CalendrierIcsService | — | — | CalendrierIcsTest |
 | Santé du service | IMMO-45 | notifications | — | — | routes/api.php | SanteController | — | — | — | SanteTest |
+| Santé du service (healthcheck Docker) | IMMO-22 | biens | — | — | bootstrap/app.php (GET /up) | — (SanteServiceProvider : vérifie la base) | — | — | — | SanteTest |
 
 ## 3. J'ai un bug sur X → je regarde d'abord ici, puis ici
 
@@ -982,7 +994,12 @@ Choix « Je la rédige / Générée automatiquement » à la création. En autom
 
 ### IMMO-22 — [biens] Dockerfile du service
 
-- `services/biens/Dockerfile` (à prévoir : extension PHP GD avec JPEG, PNG et WebP, pour les photos d’IMMO-19 ; copie de `php/uploads.ini` dans `/usr/local/etc/php/conf.d/`, pour les envois de photos d’IMMO-19)
+- `services/biens/Dockerfile` (PHP 8.4 + Apache, utilisateur www-data, port 8080 ; extensions pdo_mysql, gd avec JPEG, WebP et FreeType, bcmath, opcache ; healthcheck sur `/up`)
+- `services/biens/docker/apache-biens.conf`, `services/biens/docker/demarrer.sh`
+- `services/biens/php/uploads.ini`, `services/biens/php/opcache.ini`
+- `services/biens/.dockerignore`, `services/biens/.gitattributes`
+- `services/biens/app/Providers/SanteServiceProvider.php`, `services/biens/tests/Feature/SanteTest.php`
+- `services/biens/docker-compose.yml`, `services/biens/.env.docker.example`, `services/biens/README.md` (avec IMMO-47)
 
 ### IMMO-23 — [biens] Tests du service
 
@@ -1257,7 +1274,8 @@ Choix « Je la rédige / Générée automatiquement » à la création. En autom
 
 ### IMMO-47 — [infra] Le docker-compose.yml unique
 
-- `docker-compose.microservices.yml` (à prévoir : volume pour `services/biens/storage/app/public`, où sont rangées les photos et plans d’IMMO-19)
+- `docker-compose.microservices.yml` (volume `biens_photos` sur `services/biens/storage/app/public`, service `biens_queue`)
+- `services/biens/docker-compose.yml` (volumes `biens_photos` et `biens_db_data`)
 - `infra/rabbitmq/rabbitmq.conf`
 
 ### IMMO-48 — [infra] API Gateway avec Traefik

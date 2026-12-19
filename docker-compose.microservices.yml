@@ -1,5 +1,5 @@
 # Rôle : docker-compose unique de l'architecture microservices (ne remplace pas docker-compose.yml).
-# Ticket Jira : IMMO-47 (gateway : IMMO-48, secrets : IMMO-49, supervision : IMMO-51)
+# Tickets Jira : IMMO-47 (gateway : IMMO-48, secrets : IMMO-49, supervision : IMMO-51), IMMO-22 (image biens)
 # Lancement : docker compose -f docker-compose.microservices.yml up --build
 # Les secrets viennent de .env (copié depuis .env.example) et de services/<nom>/.env.
 # Ports choisis pour ne pas entrer en conflit avec docker-compose.yml de Projet-devops.
@@ -60,10 +60,27 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.biens.rule=PathPrefix(`/api/biens`)"
-      - "traefik.http.services.biens.loadbalancer.server.port=80"
+      - "traefik.http.services.biens.loadbalancer.server.port=8080"   # Apache non-root (IMMO-22)
+    volumes:
+      - biens_photos:/var/www/html/storage/app/public   # photos des biens (IMMO-47)
     depends_on:
       - mysql
       - rabbitmq
+
+  # File d'attente du service biens (descriptions automatiques, IMMO-21) : même image, un processus par conteneur.
+  biens_queue:
+    build: ./services/biens
+    container_name: immo_biens_queue
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=90"]
+    healthcheck:
+      disable: true
+    env_file:
+      - path: ./services/biens/.env
+        required: false
+    volumes:
+      - biens_photos:/var/www/html/storage/app/public
+    depends_on:
+      - biens
 
   visites:
     build: ./services/visites
@@ -130,3 +147,4 @@ services:
 
 volumes:
   immo_mysql_data:
+  biens_photos:
