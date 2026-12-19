@@ -1,0 +1,3 @@
+# Rôle : fins de ligne LF pour les scripts shell, même sous Windows (sinon /bin/sh refuse de les lancer).
+# Ticket Jira : IMMO-22
+*.sh text eol=lf

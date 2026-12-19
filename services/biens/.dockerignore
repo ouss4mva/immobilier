@@ -1,0 +1,23 @@
+# Rôle : fichiers jamais copiés dans l'image du service biens.
+# Ticket Jira : IMMO-22
+# Secrets : les variables arrivent au démarrage (docker compose), jamais dans l'image.
+.env
+.env.*
+# Dépendances : installées dans l'image (sans les paquets de développement).
+vendor
+node_modules
+# Fichiers produits par l'application, et photos (dans le volume biens_photos).
+storage/logs
+storage/app/public/*
+storage/framework/cache/data
+storage/framework/views/*.php
+bootstrap/cache/*.php
+# Photos de démonstration (92 Mo) : montées seulement pour l'import (README.md).
+database/seeders/data/photos/images
+# Tests et outils : inutiles en production.
+tests
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+docker-compose.yml
+.git
