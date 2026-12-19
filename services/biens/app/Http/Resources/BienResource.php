@@ -29,6 +29,7 @@ class BienResource extends JsonResource
             'description' => $this->description,
             'mode_description' => $this->mode_description,
             'statut_description' => $this->statut_description,
+            'generateur_description' => $this->generateur_description,
             'type_bien' => $this->type_bien,
             'transaction' => $this->transaction,
             'prix' => $this->prix,

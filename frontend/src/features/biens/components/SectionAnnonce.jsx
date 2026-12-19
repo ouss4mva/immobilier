@@ -1,9 +1,10 @@
 // Rôle : première partie du formulaire de création : l'annonce (titre, type, prix, agent responsable, description).
-// Ticket Jira : IMMO-15
+// Tickets Jira : IMMO-15, IMMO-21 (choix de la description : ChoixDescription)
 import { estAdminDAgence } from '../../../shared/utils/roles'
 import { AGENTS_DEMO } from '../agentsDemo'
 import { ETIQUETTES, TYPES_BIEN } from '../libelles'
 import ChampSaisie from './ChampSaisie'
+import ChoixDescription from './ChoixDescription'
 import './FormulaireBien.css'
 import { UNITES_PRIX } from './champsFiltres'
 
@@ -60,14 +61,7 @@ export default function SectionAnnonce({ utilisateur, ...champ }) {
             <p className="champ-fixe">Vous</p>
           </div>
         )}
-        <ChampSaisie
-          nom="description"
-          libelle="Description"
-          type="textarea"
-          maxLength={5000}
-          aide="Facultative : sans description, elle sera rédigée automatiquement plus tard."
-          {...champ}
-        />
+        <ChoixDescription {...champ} />
       </div>
     </fieldset>
   )

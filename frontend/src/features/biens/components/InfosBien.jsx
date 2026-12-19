@@ -1,4 +1,5 @@
-// Rôle : détail d'une annonce sur sa fiche : caractéristiques, équipements et description, chacun dans sa section.
+// Rôle : détail d'une annonce sur sa fiche : caractéristiques et équipements, chacun dans sa section.
+// La description a son propre composant, DescriptionBien (IMMO-21).
 // Tickets Jira : IMMO-16, IMMO-19 (le titre est dans EnteteBien, le prix dans ResumeBien), IMMO-15 (voyageurs, âge, état)
 import Icone from '../../../shared/components/Icone'
 import { ETATS } from '../libelles'
@@ -68,13 +69,6 @@ export default function InfosBien({ bien }) {
               </li>
             ))}
           </ul>
-        </section>
-      )}
-
-      {bien.description && (
-        <section className="detail-bien-section" aria-labelledby="titre-description">
-          <h2 id="titre-description">Description</h2>
-          <p className="description">{bien.description}</p>
         </section>
       )}
     </>

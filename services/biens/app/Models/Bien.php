@@ -30,6 +30,12 @@ class Bien extends Model
     // Statuts qu'une agence peut choisir à la création ; reserve, loue et vendu viennent ensuite.
     public const STATUTS_A_LA_CREATION = ['brouillon', 'disponible'];
 
+    // Description (IMMO-21) : rédigée à la main par l'agence, ou générée automatiquement (Gemini ou modèle de phrases).
+    public const MODES_DESCRIPTION = ['manuel', 'auto'];
+
+    // Une description manuelle fait au moins 30 caractères.
+    public const DESCRIPTION_MIN = 30;
+
     // Source d'un bien saisi par l'agence (les biens de démonstration gardent celle du CSV).
     public const SOURCE_AGENCE = 'agence';
 
@@ -41,6 +47,7 @@ class Bien extends Model
         'description',
         'mode_description',
         'statut_description',
+        'generateur_description',
         'type_bien',
         'transaction',
         'prix',

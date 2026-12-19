@@ -10,7 +10,8 @@ L'application actuelle reste dans `Projet-devops/`, non modifiée.
 - Gateway : Traefik route `http://localhost:8088/api/<nom>` vers le service `<nom>`.
 - Un dossier sans fichier contient un `.gitkeep` qui explique à quoi il servira.
 - La 3D et le plan 2D ont été abandonnés (IMMO-20 et le plan 2D d’IMMO-19 retirés, avec la photo 360°) : la fiche d’un bien n’a plus que sa galerie de photos.
-- Service biens (IMMO-15 à IMMO-19 faits) : application Laravel complète ; ses tests tournent sur MySQL 8 (base `biens_test`), car le schéma utilise un index spatial et `ST_Distance_Sphere`. Les photos (IMMO-19) demandent l’extension PHP GD (JPEG, PNG, WebP).
+- Description automatique (IMMO-21) : `DESCRIPTION_PROVIDER=gemini` (Gemini en ligne, niveau gratuit ; clé GEMINI_API_KEY seulement dans `services/biens/.env`, jamais dans Git) ou `modele` (phrases assemblées en PHP, sans réseau, par défaut). Si Gemini échoue, le modèle de phrases rédige le texte : une description est toujours produite, et `generateur_description` garde son origine. Les descriptions sont rédigées en arrière-plan : file d’attente en base (`QUEUE_CONNECTION=database`, tables jobs et failed_jobs), traitée par `php artisan queue:work` (service worker à prévoir dans IMMO-22). `php artisan biens:generer-descriptions --limit=20` remplit la démonstration.
+- Service biens (IMMO-15 à IMMO-19 et IMMO-21 faits) : application Laravel complète ; ses tests tournent sur MySQL 8 (base `biens_test`), car le schéma utilise un index spatial et `ST_Distance_Sphere`. Les photos (IMMO-19) demandent l’extension PHP GD (JPEG, PNG, WebP).
 - Envois de fichiers du service biens : PHP refuse par défaut tout fichier de plus de 2 Mo. `services/biens/php/uploads.ini` relève les limites (6 Mo par fichier pour les photos de 5 Mo, 8 Mo par requête, 256 Mo de mémoire pour décoder une photo de 25 mégapixels) ; il faudra le copier dans l’image Docker (IMMO-22).
 - Fichiers des photos (IMMO-19) : disque Laravel `public` (`services/biens/storage/app/public/biens/<id>/`), servis par l’API sous `/api/biens/fichiers/…`. En Docker, ce dossier devra être un volume (IMMO-47), sinon les photos disparaissent à chaque reconstruction du conteneur.
 - JWT entre services : le service auth signe en RS256 avec sa clé privée ; chaque service vérifie avec la clé publique (`AUTH_JWT_PUBLIC_KEY`). Claims attendus : `sub` (id utilisateur), `role` (client, agent, admin_agence, super_admin), `agence_id` (ou null), `exp`.
@@ -47,7 +48,11 @@ immobilier/
 │   │   │   │   │   ├── ChampFiltre.jsx   (IMMO-17, IMMO-15)
 │   │   │   │   │   ├── ChampSaisie.jsx   (IMMO-15, formulaire)
 │   │   │   │   │   ├── champsFiltres.js   (IMMO-17, mise en page, IMMO-15)
+│   │   │   │   │   ├── ChoixDescription.css   (IMMO-21)
+│   │   │   │   │   ├── ChoixDescription.jsx   (IMMO-21 ; Je la rédige / Générée automatiquement)
 │   │   │   │   │   ├── ChoixPosition.jsx   (IMMO-15, formulaire)
+│   │   │   │   │   ├── DescriptionBien.css   (IMMO-21)
+│   │   │   │   │   ├── DescriptionBien.jsx   (IMMO-21 ; attente, mention, Régénérer, Retoucher)
 │   │   │   │   │   ├── EnteteBien.css   (mise en page)
 │   │   │   │   │   ├── EnteteBien.jsx   (mise en page)
 │   │   │   │   │   ├── FiltresBiens.css   (IMMO-16, IMMO-17, mise en page, IMMO-15)
@@ -61,6 +66,7 @@ immobilier/
 │   │   │   │   │   ├── InfosBien.jsx   (IMMO-16, IMMO-20, mise en page, IMMO-15)
 │   │   │   │   │   ├── LocalisationBien.css   (mise en page)
 │   │   │   │   │   ├── LocalisationBien.jsx   (mise en page)
+│   │   │   │   │   ├── RedactionDescription.jsx   (IMMO-21 ; retoucher le texte généré, passage en manuel)
 │   │   │   │   │   ├── ResultatsBiens.jsx   (IMMO-16, IMMO-17, mise en page)
 │   │   │   │   │   ├── ResumeBien.css   (mise en page)
 │   │   │   │   │   ├── ResumeBien.jsx   (mise en page, IMMO-15)
@@ -215,10 +221,16 @@ immobilier/
 │   │   ├── app/
 │   │   │   ├── Auth/
 │   │   │   │   └── UtilisateurJwt.php   (IMMO-16)
+│   │   │   ├── Console/
+│   │   │   │   └── Commands/
+│   │   │   │       └── GenererDescriptions.php   (IMMO-21 ; php artisan biens:generer-descriptions)
 │   │   │   ├── Events/
 │   │   │   │   ├── BienCree.php   (IMMO-16)
 │   │   │   │   ├── BienModifie.php   (IMMO-16, IMMO-15)
 │   │   │   │   └── BienSupprime.php   (IMMO-16, IMMO-15)
+│   │   │   ├── Exceptions/
+│   │   │   │   ├── DescriptionImpossible.php   (IMMO-21)
+│   │   │   │   └── IaSurchargee.php   (IMMO-21 ; erreur 429)
 │   │   │   ├── Http/
 │   │   │   │   ├── Controllers/
 │   │   │   │   │   ├── BienController.php   (IMMO-16, IMMO-19)
@@ -240,7 +252,7 @@ immobilier/
 │   │   │   │       ├── BienResource.php   (IMMO-15, IMMO-16, IMMO-18, IMMO-19, IMMO-20)
 │   │   │   │       └── MediaResource.php   (IMMO-19, IMMO-19, photos de démo)
 │   │   │   ├── Jobs/
-│   │   │   │   └── .gitkeep   (IMMO-2)
+│   │   │   │   └── GenererDescriptionBien.php   (IMMO-21 ; 3 essais, 1 appel par seconde, Retry-After)
 │   │   │   ├── Listeners/
 │   │   │   │   └── .gitkeep   (IMMO-2)
 │   │   │   ├── Models/
@@ -251,11 +263,19 @@ immobilier/
 │   │   │   ├── Policies/
 │   │   │   │   └── BienPolicy.php   (IMMO-16, IMMO-15)
 │   │   │   ├── Providers/
-│   │   │   │   └── AuthJwtServiceProvider.php   (IMMO-16)
+│   │   │   │   ├── AuthJwtServiceProvider.php   (IMMO-16)
+│   │   │   │   └── DescriptionServiceProvider.php   (IMMO-21 ; choix du générateur)
 │   │   │   └── Services/
+│   │   │       ├── Description/   (IMMO-21)
+│   │   │       │   ├── CaracteristiquesConnues.php   (seules données envoyées à l'IA)
+│   │   │       │   ├── DescriptionGenerator.php   (interface)
+│   │   │       │   ├── FormatFrancais.php   (surface, étage, pluriels, listes)
+│   │   │       │   ├── GenerateurGemini.php   (API Interactions de Gemini)
+│   │   │       │   ├── GenerateurModele.php   (phrases en PHP, sans réseau ; secours)
+│   │   │       │   ├── NettoyageDescription.php   (texte refusé : vide, trop long, lien, @, numéro, moins de 60 ou plus de 120 mots)
+│   │   │       │   └── PhrasesModele.php
 │   │   │       ├── AutourDeMoiService.php   (IMMO-18)
 │   │   │       ├── BienService.php   (IMMO-16, IMMO-19, IMMO-15)
-│   │   │       ├── DescriptionIaService.php   (IMMO-21)
 │   │   │       ├── EncodageImageService.php   (IMMO-19, IMMO-20)
 │   │   │       ├── FiltreBienService.php   (IMMO-17)
 │   │   │       ├── MediaService.php   (IMMO-19, IMMO-20, IMMO-19, photos de démo)
@@ -264,9 +284,10 @@ immobilier/
 │   │   │   ├── cache/
 │   │   │   │   └── .gitignore   (IMMO-2)
 │   │   │   ├── app.php   (IMMO-2, IMMO-15, IMMO-16)
-│   │   │   └── providers.php   (IMMO-2, IMMO-16)
+│   │   │   └── providers.php   (IMMO-2, IMMO-16, IMMO-21)
 │   │   ├── config/
 │   │   │   ├── auth.php   (IMMO-16)
+│   │   │   ├── description.php   (IMMO-21)
 │   │   │   ├── jwt.php   (IMMO-16, IMMO-8)
 │   │   │   └── medias.php   (IMMO-19, IMMO-20, IMMO-19, photos de démo : PHOTOS_LIMIT)
 │   │   ├── database/
@@ -284,7 +305,9 @@ immobilier/
 │   │   │   │   ├── 2026_12_19_000014_add_attributs_demo_to_caracteristiques_table.php   (IMMO-15)
 │   │   │   │   ├── 2026_12_19_000015_drop_agence_id_from_biens_table.php   (IMMO-15 ; une seule agence)
 │   │   │   │   ├── 2026_12_19_000016_add_credit_to_medias_table.php   (IMMO-19, photos de démo)
-│   │   │   │   └── 2026_12_19_000017_retirer_3d_plan_et_photo_360.php   (retrait de la 3D, du plan 2D et de la photo 360°)
+│   │   │   │   ├── 2026_12_19_000017_retirer_3d_plan_et_photo_360.php   (retrait de la 3D, du plan 2D et de la photo 360°)
+│   │   │   │   ├── 2026_12_19_000018_add_generateur_description_to_biens_table.php   (IMMO-21 ; gemini ou modele)
+│   │   │   │   └── 2026_12_19_000019_create_jobs_tables.php   (IMMO-21 ; file d'attente en base)
 │   │   │   └── seeders/
 │   │   │       ├── data/
 │   │   │       │   └── photos/
@@ -326,7 +349,8 @@ immobilier/
 │   │   │       └── .gitignore   (IMMO-2)
 │   │   ├── tests/
 │   │   │   ├── Concerns/
-│   │   │   │   └── CreeDesBiens.php   (IMMO-23, IMMO-16, IMMO-17, IMMO-15)
+│   │   │   │   ├── CreeDesBiens.php   (IMMO-23, IMMO-16, IMMO-17, IMMO-15)
+│   │   │   │   └── SimuleGemini.php   (IMMO-21 ; Http::fake, aucun appel réel)
 │   │   │   ├── Feature/
 │   │   │   │   ├── AgentResponsableTest.php   (IMMO-15, IMMO-23)
 │   │   │   │   ├── AttributsBienTest.php   (IMMO-15, IMMO-23)
@@ -334,13 +358,20 @@ immobilier/
 │   │   │   │   ├── BaseBiensTest.php   (IMMO-15, IMMO-23, IMMO-20)
 │   │   │   │   ├── BiensDemoMarocSeederTest.php   (IMMO-15, IMMO-23)
 │   │   │   │   ├── BienTest.php   (IMMO-23, IMMO-16, IMMO-15)
+│   │   │   │   ├── DescriptionErreursTest.php   (IMMO-21, IMMO-23)
+│   │   │   │   ├── DescriptionModeTest.php   (IMMO-21, IMMO-23)
+│   │   │   │   ├── DescriptionRouteTest.php   (IMMO-21, IMMO-23)
 │   │   │   │   ├── DescriptionTest.php   (IMMO-23, IMMO-21)
+│   │   │   │   ├── GenerateurModeleTest.php   (IMMO-21, IMMO-23)
 │   │   │   │   ├── LigneBienDemoTest.php   (IMMO-15, IMMO-23)
 │   │   │   │   ├── MediaRefusTest.php   (IMMO-19 ; plan, photo 360° et fichier 3D refusés)
 │   │   │   │   ├── MediaTest.php   (IMMO-23, IMMO-19, IMMO-20)
+│   │   │   │   ├── NettoyageDescriptionTest.php   (IMMO-21, IMMO-23)
 │   │   │   │   ├── PhotosDemoSeederTest.php   (IMMO-19, photos de démo, IMMO-23)
 │   │   │   │   └── RechercheBienTest.php   (IMMO-23, IMMO-17, IMMO-18, IMMO-15)
-│   │   │   └── TestCase.php   (IMMO-23, IMMO-16)
+│   │   │   ├── Fixtures/
+│   │   │   │   └── gemini-interaction.json   (IMMO-21 ; vraie réponse de Gemini)
+│   │   │   └── TestCase.php   (IMMO-23, IMMO-16, IMMO-21 : Queue::fake)
 │   │   ├── .editorconfig   (IMMO-2)
 │   │   ├── .env.example   (IMMO-15, IMMO-49, IMMO-16)
 │   │   ├── .gitignore   (IMMO-2, IMMO-20, IMMO-19, photos de démo)
@@ -547,7 +578,7 @@ Les chemins backend sont relatifs à `services/<service>/` (dossiers standard ci
 | Carte / autour de moi | IMMO-18 | biens | ListeBiensPage.jsx + CarteInteractive.jsx | biensApi.js | routes/api.php (GET /api/biens/autour-de-moi, GET /api/biens/carte) | RechercheBienController + AutourDeMoiRequest, RechercheBienRequest (JSON : BienResource avec distance_km) | AutourDeMoiService, FiltreBienService | Bien, Localisation | create_localisations (index spatial sur position) | AutourDeMoiTest |
 | Galerie photos | IMMO-19 | biens | DetailBienPage.jsx + GaleriePhotos.jsx, GestionMedias.jsx ; photo principale : CarteAnnonce.jsx, CarteInteractive.jsx ; sans photo ou image cassée : shared/components/Photo.jsx → Visuel.jsx | biensApi.js | routes/api.php | MediaController + TeleverserMediaRequest, OrdonnerMediasRequest (JSON : MediaResource, BienResource) | MediaService | Media, Bien (photoPrincipale) | create_medias, add_credit_to_medias, retirer_3d_plan_et_photo_360 | MediaTest, MediaRefusTest |
 | Photos de démonstration (5 672 photos, 1 649 biens ; terrains et bureau sans photo) | IMMO-19 | biens | GaleriePhotos.jsx, CarteAnnonce.jsx, CarteInteractive.jsx | biensApi.js | — | — (DatabaseSeeder → PhotosDemoSeeder ; database/seeders/data/photos/, images/ hors Git : README.md ; PHOTOS_LIMIT dans .env) | MediaService | Media (credit) | add_credit_to_medias | PhotosDemoSeederTest |
-| Description automatique (Ollama) | IMMO-21 | biens | — (formulaire agence à créer) | biensApi.js | routes/api.php | DescriptionController + GenererDescriptionRequest | DescriptionIaService | Bien | create_biens | DescriptionTest |
+| Description automatique (Gemini, ou modèle de phrases) | IMMO-21 | biens | NouveauBienPage.jsx (SectionAnnonce → ChoixDescription) ; DetailBienPage.jsx → DescriptionBien.jsx, RedactionDescription.jsx | biensApi.js (genererDescription, ecrireDescription) | routes/api.php (POST /api/biens/{id}/description/generer, throttle 10/min) | DescriptionController + GenererDescriptionRequest ; CreerBienRequest, ModifierBienRequest (mode_description) | BienService → job GenererDescriptionBien → DescriptionGenerator (GenerateurGemini ou GenerateurModele, choisi par DescriptionServiceProvider) ; commande biens:generer-descriptions | Bien | add_origine_to_biens, add_generateur_description_to_biens, create_jobs_tables | DescriptionTest, DescriptionErreursTest, DescriptionModeTest, DescriptionRouteTest, GenerateurModeleTest, NettoyageDescriptionTest |
 | Créneaux des agents | IMMO-25 | visites | CalendrierAgencePage.jsx + ChoixCreneau.jsx | visitesApi.js | routes/api.php | CreneauController + CreerCreneauRequest, ModifierCreneauRequest | — | Creneau | create_creneaux | CreneauTest |
 | Réserver / confirmer / annuler / reporter | IMMO-26 | visites | MesVisitesPage.jsx + ChoixCreneau.jsx | visitesApi.js | routes/api.php | VisiteController + ReserverVisiteRequest, ReporterVisiteRequest, AnnulerVisiteRequest (droits : VisitePolicy) | ReservationVisiteService | Visite, HistoriqueVisite | create_visites, create_historiques_visites | VisiteTest |
 | Calendrier de l’agence | IMMO-27 | visites | CalendrierAgencePage.jsx | visitesApi.js | routes/api.php | VisiteController + CalendrierVisitesRequest | ReservationVisiteService | Visite | create_visites | VisiteTest |
@@ -581,7 +612,7 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 | Les filtres ne renvoient rien | biens : FiltreBienService | RechercheBienRequest, features/biens/components/FiltresBiens.jsx | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Carte vide / « autour de moi » faux | features/biens/components/CarteInteractive.jsx | biens : AutourDeMoiService, Localisation | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Photos absentes | features/biens/components/GaleriePhotos.jsx | biens : MediaController, Media | `docker compose -f docker-compose.microservices.yml logs -f biens` |
-| Description automatique vide | biens : DescriptionIaService | DescriptionController, OLLAMA_URL | `docker compose -f docker-compose.microservices.yml logs -f biens` |
+| Description restée « en cours », ou rédigée par le modèle au lieu de Gemini | biens : GenererDescriptionBien (log « l’IA a échoué (raison), modèle de phrases utilisé »), GenerateurGemini | DESCRIPTION_PROVIDER et GEMINI_API_KEY dans .env, `php artisan queue:work` lancé ?, table failed_jobs | `docker compose -f docker-compose.microservices.yml logs -f biens` |
 | Impossible de réserver une visite | visites : ReserverVisiteRequest | ReservationVisiteService, VisitePolicy, Creneau | `docker compose -f docker-compose.microservices.yml logs -f visites` |
 | Calendrier agence incomplet | features/visites/pages/CalendrierAgencePage.jsx | visites : VisiteController, CalendrierVisitesRequest | `docker compose -f docker-compose.microservices.yml logs -f visites` |
 | Bon de visite PDF vide | visites : BonVisitePdfService | BonVisiteController, BonVisite | `docker compose -f docker-compose.microservices.yml logs -f visites` |
@@ -620,7 +651,6 @@ Logs applicatifs Laravel d'un service : `docker compose -f docker-compose.micros
 - `services/biens/routes/api.php`
 - `services/biens/app/Http/Controllers/Controller.php`
 - `services/biens/app/Listeners/.gitkeep`
-- `services/biens/app/Jobs/.gitkeep`
 - `STRUCTURE.md`
 - `services/biens/artisan`
 - `services/biens/.gitignore`
@@ -933,12 +963,21 @@ La 3D et le plan 2D ont été abandonnés. Modèles 3D, photo 360° et plan 2D (
 - `services/biens/php/uploads.ini`, `phpunit.xml` (limites ramenées aux photos), `services/biens/.gitignore`
 - `services/biens/tests/Feature/MediaRefusTest.php`, `MediaTest.php`, `BaseBiensTest.php`
 
-### IMMO-21 — [biens] Description automatique avec Ollama
+### IMMO-21 — [biens] Description automatique (Gemini, avec modèle de phrases en secours)
 
-- `services/biens/app/Http/Controllers/DescriptionController.php`
-- `services/biens/app/Http/Requests/GenererDescriptionRequest.php`
-- `services/biens/app/Services/DescriptionIaService.php`
-- `services/biens/tests/Feature/DescriptionTest.php`
+Choix « Je la rédige / Générée automatiquement » à la création. En automatique, Gemini (niveau gratuit) rédige 60 à 120 mots à partir des seules caractéristiques connues, sans remplissage (un texte hors de ces bornes est refusé) ; s’il échoue, ou avec `DESCRIPTION_PROVIDER=modele`, le modèle de phrases (PHP, sans réseau) rédige le texte. Aucun modèle ne tourne en local (Ollama, puis Mistral, abandonnés).
+
+- `services/biens/config/description.php`, `services/biens/.env.example` (DESCRIPTION_PROVIDER, GEMINI_API_KEY vide, GEMINI_MODEL, DESCRIPTION_TIMEOUT ; QUEUE_CONNECTION=database)
+- `services/biens/app/Services/Description/` (DescriptionGenerator, GenerateurGemini, GenerateurModele, PhrasesModele, FormatFrancais, CaracteristiquesConnues, NettoyageDescription), `app/Providers/DescriptionServiceProvider.php`, `bootstrap/providers.php`
+- `services/biens/app/Jobs/GenererDescriptionBien.php`, `app/Exceptions/DescriptionImpossible.php`, `IaSurchargee.php`
+- `services/biens/app/Console/Commands/GenererDescriptions.php`
+- `services/biens/app/Http/Controllers/DescriptionController.php`, `app/Http/Requests/GenererDescriptionRequest.php`, `routes/api.php`
+- `services/biens/app/Http/Requests/CreerBienRequest.php`, `ModifierBienRequest.php`, `MessagesBienEnFrancais.php`, `app/Models/Bien.php`, `app/Services/BienService.php`
+- `services/biens/database/migrations/2026_12_19_000018_add_generateur_description_to_biens_table.php`, `2026_12_19_000019_create_jobs_tables.php`
+- `services/biens/app/Http/Resources/BienResource.php` (generateur_description)
+- `services/biens/tests/Feature/DescriptionTest.php`, `DescriptionErreursTest.php`, `DescriptionModeTest.php`, `DescriptionRouteTest.php`, `GenerateurModeleTest.php`, `NettoyageDescriptionTest.php`, `tests/Concerns/SimuleGemini.php`, `tests/Fixtures/gemini-interaction.json`, `tests/TestCase.php`
+- `frontend/src/features/biens/components/ChoixDescription.jsx`, `ChoixDescription.css`, `SectionAnnonce.jsx`, `formulaireBien.js`
+- `frontend/src/features/biens/components/DescriptionBien.jsx`, `DescriptionBien.css`, `RedactionDescription.jsx`, `InfosBien.jsx`, `pages/DetailBienPage.jsx`
 - `frontend/src/features/biens/api/biensApi.js`
 
 ### IMMO-22 — [biens] Dockerfile du service

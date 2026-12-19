@@ -1,10 +1,11 @@
 <?php
 
 // Rôle : routes HTTP du service biens, exposées par Traefik sous /api/biens (préfixe défini dans bootstrap/app.php).
-// Tickets Jira : IMMO-2, IMMO-16, IMMO-17, IMMO-18, IMMO-19
+// Tickets Jira : IMMO-2, IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-21
 // Les routes des autres tickets seront ajoutées ici (voir STRUCTURE.md).
 
 use App\Http\Controllers\BienController;
+use App\Http\Controllers\DescriptionController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\RechercheBienController;
 use Illuminate\Support\Facades\Route;
@@ -32,4 +33,9 @@ Route::middleware('auth:jwt')->group(function () {
     Route::post('/{bien}/medias', [MediaController::class, 'store'])->whereNumber('bien');
     Route::patch('/{bien}/medias/ordre', [MediaController::class, 'ordonner'])->whereNumber('bien');
     Route::delete('/{bien}/medias/{media}', [MediaController::class, 'destroy'])->whereNumber(['bien', 'media']);
+
+    // Description automatique (IMMO-21) : 10 demandes par minute et par utilisateur au plus.
+    Route::post('/{bien}/description/generer', [DescriptionController::class, 'generer'])
+        ->whereNumber('bien')
+        ->middleware('throttle:10,1');
 });
