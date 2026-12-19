@@ -1,7 +1,6 @@
 // Rôle : galerie des photos d'un bien (grande photo, miniatures, flèches, clavier, plein écran).
 // Ticket Jira : IMMO-19
 // Sans photo, ou si une photo ne charge pas, on montre l'image par défaut (Visuel) : jamais de cadre vide.
-// Le crédit de la photo affichée (photos de démonstration) est écrit sous la galerie.
 import { useEffect, useRef, useState } from 'react'
 import { A11y, Keyboard, Navigation, Thumbs } from 'swiper/modules'
 import { Swiper, SwiperSlide } from 'swiper/react'
@@ -17,7 +16,6 @@ export default function GaleriePhotos({ bienId, titre, typeBien, photos }) {
   const galerie = useRef(null)
   const [bandeau, setBandeau] = useState(null) // le Swiper des miniatures, relié à la grande photo
   const [pleinEcran, setPleinEcran] = useState(false)
-  const [actuelle, setActuelle] = useState(0) // numéro de la photo affichée, pour son crédit
 
   // Suit l'entrée et la sortie du plein écran (bouton, touche Échap…).
   useEffect(() => {
@@ -42,8 +40,6 @@ export default function GaleriePhotos({ bienId, titre, typeBien, photos }) {
     else galerie.current.requestFullscreen()
   }
 
-  const credit = photos[actuelle]?.credit
-
   return (
     <div ref={galerie} className={`galerie${pleinEcran ? ' galerie-plein-ecran' : ''}`}>
       <Swiper
@@ -54,7 +50,6 @@ export default function GaleriePhotos({ bienId, titre, typeBien, photos }) {
         // Swiper détruit et recrée le bandeau au rechargement : on ne relie qu'un bandeau encore vivant.
         thumbs={{ swiper: bandeau && !bandeau.destroyed ? bandeau : null }}
         a11y={{ prevSlideMessage: 'Photo précédente', nextSlideMessage: 'Photo suivante' }}
-        onSlideChange={(swiper) => setActuelle(swiper.activeIndex)}
       >
         {photos.map((photo, index) => (
           <SwiperSlide key={photo.id}>
@@ -93,7 +88,6 @@ export default function GaleriePhotos({ bienId, titre, typeBien, photos }) {
         </Swiper>
       )}
 
-      {credit && <p className="galerie-credit">Photo : {credit}</p>}
     </div>
   )
 }

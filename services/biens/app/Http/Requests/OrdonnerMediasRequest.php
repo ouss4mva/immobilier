@@ -2,13 +2,12 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Media;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Validator;
 
 /**
- * Rôle : valide le nouvel ordre des photos et plans d'un bien : { "ids": [5, 3, 8, …] }.
+ * Rôle : valide le nouvel ordre des photos d'un bien : { "ids": [5, 3, 8, …] }.
  * Ticket Jira : IMMO-19
  *
  * La liste doit contenir TOUS les médias du bien, une fois chacun : on ne peut ni en oublier,
@@ -49,7 +48,6 @@ class OrdonnerMediasRequest extends FormRequest
                 }
 
                 $attendus = $this->route('bien')->medias()
-                    ->whereIn('type', Media::TYPES_GALERIE)
                     ->pluck('id')->sort()->values()->all();
                 $recus = collect($this->input('ids'))->map(fn ($id) => (int) $id)->sort()->values()->all();
 

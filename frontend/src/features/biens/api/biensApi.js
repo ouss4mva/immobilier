@@ -1,4 +1,4 @@
-// Rôle : appels HTTP vers le service biens (annonces, recherche, médias, 3D, description).
+// Rôle : appels HTTP vers le service biens (annonces, recherche, photos, description).
 // Réutilise le client partagé src/shared/api/axios.js.
 // Tickets Jira : IMMO-15, IMMO-16, IMMO-17, IMMO-18, IMMO-19, IMMO-20, IMMO-21
 import api from '../../../shared/api/axios'
@@ -41,7 +41,7 @@ export async function autourDeMoi({ lat, lng, rayonKm, page = 1 }) {
 }
 
 /**
- * Fiche d'un bien (IMMO-16, IMMO-19) : caractéristiques, localisation, photos et plans dans leur ordre.
+ * Fiche d'un bien (IMMO-16, IMMO-19) : caractéristiques, localisation et photos dans leur ordre.
  * Chaque média : { id, type, url, miniature, ordre }. La photo d'ordre 0 est la photo principale.
  */
 export async function detailBien(id) {
@@ -60,12 +60,12 @@ export async function creerBien(corps) {
 }
 
 /**
- * Envoie UNE photo ou UN plan (IMMO-19). type : 'photo' ou 'plan_2d'.
+ * Envoie UNE photo (IMMO-19). Seul le type « photo » est accepté par l'API.
  * surProgression(pourcentage) est appelée pendant l'envoi, pour la barre de progression.
  */
-export async function envoyerMedia(bienId, { fichier, type }, surProgression) {
+export async function envoyerMedia(bienId, fichier, surProgression) {
   const formulaire = new FormData()
-  formulaire.append('type', type)
+  formulaire.append('type', 'photo')
   formulaire.append('fichier', fichier)
 
   const reponse = await api.post(`/api/biens/${bienId}/medias`, formulaire, {
@@ -76,7 +76,7 @@ export async function envoyerMedia(bienId, { fichier, type }, surProgression) {
   return reponse.data.data
 }
 
-/** Nouvel ordre (IMMO-19) : ids de TOUS les médias du bien (photos et plans), dans l'ordre voulu. */
+/** Nouvel ordre (IMMO-19) : ids de TOUTES les photos du bien, dans l'ordre voulu (la première = principale). */
 export async function ordonnerMedias(bienId, ids) {
   const reponse = await api.patch(`/api/biens/${bienId}/medias/ordre`, { ids })
   return reponse.data.data

@@ -1,5 +1,5 @@
-// Rôle : gestion des photos et plans d'un bien par son agence (envoi, ordre, suppression).
-// Tickets Jira : IMMO-19, IMMO-20 (messages d'erreur partagés : messagesErreur.js)
+// Rôle : gestion des photos d'un bien par son agence (envoi, ordre, suppression).
+// Ticket Jira : IMMO-19 (messages d'erreur : messagesErreur.js)
 // Affiché seulement pour l'agence propriétaire ; l'API vérifie de toute façon chaque action (403 sinon).
 // Après chaque changement, surChangement() recharge la fiche : l'affichage suit toujours l'API.
 import { useState } from 'react'
@@ -7,7 +7,7 @@ import { envoyerMedia, ordonnerMedias, supprimerMedia } from '../api/biensApi'
 import { messageErreur } from '../messagesErreur'
 import './GestionMedias.css'
 
-const MAXIMUM = { photo: 20, plan_2d: 5 }
+const MAXIMUM_PHOTOS = 20
 
 const ETATS_ENVOI = {
   attente: 'En attente',
@@ -17,13 +17,11 @@ const ETATS_ENVOI = {
 }
 
 export default function GestionMedias({ bien, surChangement }) {
-  const [type, setType] = useState('photo')
   const [envois, setEnvois] = useState([]) // un élément par fichier choisi : { cle, nom, progression, etat, message }
   const [occupe, setOccupe] = useState(false) // une action est en cours : les boutons attendent
   const [erreur, setErreur] = useState('')
 
   const photos = bien.photos ?? []
-  const plans = bien.plans ?? []
 
   function modifierEnvoi(cle, changements) {
     setEnvois((liste) => liste.map((envoi) => (envoi.cle === cle ? { ...envoi, ...changements } : envoi)))
@@ -50,7 +48,7 @@ export default function GestionMedias({ bien, surChangement }) {
       const { cle } = lot[index]
       modifierEnvoi(cle, { etat: 'envoi' })
       try {
-        await envoyerMedia(bien.id, { fichier, type }, (progression) => modifierEnvoi(cle, { progression }))
+        await envoyerMedia(bien.id, fichier, (progression) => modifierEnvoi(cle, { progression }))
         modifierEnvoi(cle, { etat: 'fini', progression: 100 })
       } catch (raison) {
         modifierEnvoi(cle, { etat: 'erreur', progression: 0, message: messageErreur(raison) })
@@ -75,25 +73,24 @@ export default function GestionMedias({ bien, surChangement }) {
     }
   }
 
-  /** Échange un média avec son voisin (sens : -1 = monter, +1 = descendre), puis envoie l'ordre complet. */
-  function deplacer(liste, index, sens) {
-    const nouvelle = [...liste]
+  /** Échange une photo avec sa voisine (sens : -1 = monter, +1 = descendre), puis envoie l'ordre complet. */
+  function deplacer(index, sens) {
+    const nouvelle = [...photos]
     ;[nouvelle[index], nouvelle[index + sens]] = [nouvelle[index + sens], nouvelle[index]]
-    // L'API attend tous les médias du bien : la liste modifiée, puis l'autre (photos ou plans) inchangée.
-    const autre = liste === photos ? plans : photos
-    executer(() => ordonnerMedias(bien.id, [...nouvelle, ...autre].map((media) => media.id)))
+    executer(() => ordonnerMedias(bien.id, nouvelle.map((photo) => photo.id)))
   }
 
-  function supprimer(media) {
-    const question = media.type === 'photo' ? 'Supprimer définitivement cette photo ?' : 'Supprimer définitivement ce plan ?'
-    if (window.confirm(question)) executer(() => supprimerMedia(bien.id, media.id))
+  function supprimer(photo) {
+    if (window.confirm('Supprimer définitivement cette photo ?')) executer(() => supprimerMedia(bien.id, photo.id))
   }
 
-  function listeDesMedias(titre, liste, maximum) {
+  /** Liste des photos dans leur ordre : la première est la photo principale. */
+  function listeDesPhotos() {
+    const liste = photos
     return (
       <div className="gestion-medias-groupe">
         <h3>
-          {titre} <span className="texte-doux">({liste.length} / {maximum})</span>
+          Photos <span className="texte-doux">({liste.length} / {MAXIMUM_PHOTOS})</span>
         </h3>
         {liste.length === 0 ? (
           <p className="texte-doux">Aucun pour l’instant.</p>
@@ -103,13 +100,13 @@ export default function GestionMedias({ bien, surChangement }) {
               <li key={media.id}>
                 <img src={media.miniature} alt="" />
                 <span className="gestion-medias-rang">
-                  {media.type === 'photo' && index === 0 ? 'Photo principale' : `N° ${index + 1}`}
+                  {index === 0 ? 'Photo principale' : `N° ${index + 1}`}
                 </span>
                 <div className="gestion-medias-actions">
-                  <button type="button" className="btn btn-secondaire btn-petit" disabled={occupe || index === 0} onClick={() => deplacer(liste, index, -1)}>
+                  <button type="button" className="btn btn-secondaire btn-petit" disabled={occupe || index === 0} onClick={() => deplacer(index, -1)}>
                     ↑ Monter
                   </button>
-                  <button type="button" className="btn btn-secondaire btn-petit" disabled={occupe || index === liste.length - 1} onClick={() => deplacer(liste, index, 1)}>
+                  <button type="button" className="btn btn-secondaire btn-petit" disabled={occupe || index === liste.length - 1} onClick={() => deplacer(index, 1)}>
                     ↓ Descendre
                   </button>
                   <button type="button" className="btn btn-danger btn-petit" disabled={occupe} onClick={() => supprimer(media)}>
@@ -126,20 +123,12 @@ export default function GestionMedias({ bien, surChangement }) {
 
   return (
     <section className="panneau gestion-medias" aria-labelledby="titre-gestion-medias">
-      <h2 id="titre-gestion-medias">Photos et plans de l’annonce</h2>
+      <h2 id="titre-gestion-medias">Photos de l’annonce</h2>
 
       <fieldset className="gestion-medias-envoi" disabled={occupe}>
-        <legend>Ajouter des fichiers (JPEG, PNG ou WebP, 5 Mo maximum chacun)</legend>
-        <div className="gestion-medias-type">
-          <label className="case">
-            <input type="radio" name="type-media" value="photo" checked={type === 'photo'} onChange={() => setType('photo')} /> Photos
-          </label>
-          <label className="case">
-            <input type="radio" name="type-media" value="plan_2d" checked={type === 'plan_2d'} onChange={() => setType('plan_2d')} /> Plans 2D
-          </label>
-        </div>
+        <legend>Ajouter des photos (JPEG, PNG ou WebP, 5 Mo maximum chacune)</legend>
         <label className="btn gestion-medias-choisir">
-          Choisir des fichiers…
+          Choisir des photos…
           <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={envoyerLesFichiers} />
         </label>
       </fieldset>
@@ -162,8 +151,7 @@ export default function GestionMedias({ bien, surChangement }) {
         </p>
       )}
 
-      {listeDesMedias('Photos', photos, MAXIMUM.photo)}
-      {listeDesMedias('Plans 2D', plans, MAXIMUM.plan_2d)}
+      {listeDesPhotos()}
     </section>
   )
 }

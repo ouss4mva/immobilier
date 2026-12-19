@@ -27,8 +27,8 @@ Dépôt : https://github.com/ouss4mva/immobilier · Branche principale : `main` 
 | IMMO-16 | CRUD des annonces avec caractéristiques | `CRUD-biens` | Fusionnée (PR #2) |
 | IMMO-17 | Filtres de recherche | `filtre-recherche` | En cours |
 | IMMO-18 | Carte interactive et « autour de moi » | `IMMO-18-carte-interactive-et-autour-de-moi` | À faire |
-| IMMO-19 | Galerie de photos et plan 2D | `IMMO-19-galerie-de-photos-et-plan-2d` | À faire |
-| IMMO-20 | Vue 3D intérieure et vue extérieure | `IMMO-20-vue-3d-interieure-et-vue-exterieure` | À faire |
+| IMMO-19 | Galerie de photos et plan 2D (plan 2D abandonné) | `IMMO-19-galerie-de-photos-et-plan-2d` | À faire |
+| IMMO-20 | Vue 3D intérieure et vue extérieure | `IMMO-20-vue-3d-interieure-et-vue-exterieure` | Abandonné |
 | IMMO-21 | Description automatique avec Ollama | `IMMO-21-description-automatique-avec-ollama` | À faire |
 | IMMO-22 | Dockerfile du service | `IMMO-22-dockerfile-du-service` | À faire |
 | IMMO-23 | Tests du service | `IMMO-23-tests-du-service` | À faire |
@@ -528,7 +528,7 @@ git branch -d IMMO-18-carte-interactive-et-autour-de-moi
 git push origin --delete IMMO-18-carte-interactive-et-autour-de-moi
 ```
 
-### IMMO-19 — Galerie de photos et plan 2D
+### IMMO-19 — Galerie de photos et plan 2D (plan 2D abandonné)
 
 Branche : `IMMO-19-galerie-de-photos-et-plan-2d` · État : **À faire**
 
@@ -568,7 +568,7 @@ git push origin --delete IMMO-19-galerie-de-photos-et-plan-2d
 
 ### IMMO-20 — Vue 3D intérieure et vue extérieure
 
-Branche : `IMMO-20-vue-3d-interieure-et-vue-exterieure` · État : **À faire**
+Branche : `IMMO-20-vue-3d-interieure-et-vue-exterieure` · État : **Abandonné** (la 3D et le plan 2D ont été abandonnés)
 
 ```bash
 # 1. Partir d'un main à jour

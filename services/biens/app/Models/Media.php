@@ -6,8 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Rôle : table medias : photo, plan 2D ou photo 360° d'une annonce. Base biens_db.
- * Tickets Jira : IMMO-15, IMMO-19, IMMO-20
+ * Rôle : table medias : photos d'une annonce. Base biens_db.
+ * Tickets Jira : IMMO-15, IMMO-19
  *
  * Chaque média a deux fichiers sur le disque :
  *   biens/12/3f6c…e1.jpg      l'image (chemin enregistré en base)
@@ -18,15 +18,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $type
  * @property string $chemin
  * @property int $ordre
- * @property string|null $credit  auteur ou source de la photo (photos de démonstration), affiché sous l'image
+ * @property string|null $credit  auteur ou source de la photo (photos de démonstration)
  */
 class Media extends Model
 {
-    /** Types qu'une agence peut envoyer : photos et plans (IMMO-19), photo 360° (IMMO-20). */
-    public const TYPES_TELEVERSABLES = ['photo', 'plan_2d', 'photo_360'];
-
-    /** Types rangés dans un ordre (galerie et plans) ; la photo 360° est unique, elle n'a pas d'ordre. */
-    public const TYPES_GALERIE = ['photo', 'plan_2d'];
+    /** Seul type accepté : la photo (la 3D et le plan 2D ont été abandonnés). */
+    public const TYPES_TELEVERSABLES = ['photo'];
 
     protected $table = 'medias';
 

@@ -25,12 +25,6 @@
   font-weight: 600;
 }
 
-.gestion-medias-type {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-}
-
 /* Le vrai champ fichier est caché : on clique sur le bouton qui l'entoure. */
 .gestion-medias-choisir {
   justify-self: start;
